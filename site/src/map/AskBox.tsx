@@ -1,35 +1,39 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { formatNumber } from '../charts/ChartCard'
-import type { AccidentFile } from './accidents'
-import { countAnswer, months, parseQuestion, type Answer, type Localities, type Question } from './ask'
+import type { AccidentFile, Localities } from './accidents'
+import { countAnswer, months, parseQuestion, type Answer, type Question } from './ask'
+import { useSpeech } from './useSpeech'
 
-const examples = ['באיזה כביש יש הכי הרבה תאונות קטלניות?', 'כמה הולכי רגל נפגעו בחיפה ב-2024?', 'באיזה חודש יש הכי הרבה תאונות?']
+const examples = ['באיזה כביש יש הכי הרבה תאונות קטלניות?', 'כמה הולכי רגל נפגעו בחיפה ב-2024?', 'באיזה מחוז משטרתי יש הכי הרבה תאונות?']
 const severityNames = { accidents: 'תאונות', fatal: 'תאונות קטלניות', severe: 'תאונות קשות', light: 'תאונות קלות' }
-const help = 'אפשר לשאול על תאונות לפי חומרה, הולכי רגל, שנה, חודש, כביש ועיר. למשל: "כמה תאונות קטלניות היו בכביש 90 ב-2023?"'
+const help = 'אפשר לשאול על תאונות לפי חומרה, הולכי רגל, שנה, חודש, כביש, עיר, מרחב ומחוז משטרתי. למשל: "כמה תאונות קטלניות היו בכביש 90 ב-2023?"'
 
 interface AskBoxProps {
   file: AccidentFile | null
+  localities: Localities | null
   /** Shows the question on the map too. */
-  onAnswer: (question: Question, city: string | null) => void
+  onAnswer: (question: Question) => void
+  /** Undoes that. */
+  onClear: () => void
 }
 
-type Reply = { question: Question; city: string | null; answer: Answer } | { error: string }
+type Reply = { question: Question; answer: Answer } | { error: string }
 
 /** What the question was understood as, so a misunderstanding is easy to see. */
-function describe(question: Question, city: string | null) {
+function describe(question: Question) {
   return [
     severityNames[question.severity],
     question.who === 'pedestrian' && 'הולכי רגל',
     question.who === 'vehicle' && 'רכבים בלבד',
     question.road !== null && `כביש ${question.road}`,
-    city,
+    question.place && (question.place.kind === 'city' ? question.place.name : `${question.place.name} (משטרה)`),
     question.month !== null && months[question.month - 1],
     question.year !== null && String(question.year),
   ].filter(Boolean).join(' · ')
 }
 
 function notesFor({ question }: { question: Question }) {
-  const byPlace = ['road', 'junction', 'city', 'region'].includes(question.topic)
+  const byPlace = ['road', 'junction', 'city', 'region', 'district'].includes(question.topic)
   return [
     question.severity === 'fatal' && 'הספירה היא של תאונות, לא של אנשים שנהרגו.',
     byPlace && 'זה מספר התאונות, לא רמת הסיכון: הוא אינו מותאם לתנועה או לאוכלוסייה.',
@@ -37,54 +41,77 @@ function notesFor({ question }: { question: Question }) {
   ].filter(Boolean) as string[]
 }
 
-export function AskBox({ file, onAnswer }: AskBoxProps) {
+export function AskBox({ file, localities, onAnswer, onClear }: AskBoxProps) {
   const [text, setText] = useState('')
   const [reply, setReply] = useState<Reply | null>(null)
-  const localities = useRef<Promise<Localities> | null>(null)
+  const ready = file !== null && localities !== null
 
-  const ask = async (asked: string) => {
-    if (!file || !asked.trim()) return
-    // Loaded with the first question, because most visitors don't need it.
-    localities.current ??= fetch(`${import.meta.env.BASE_URL}map_localities.json`).then((response) => {
-      if (!response.ok) throw new Error(String(response.status))
-      return response.json()
-    })
-    let places: Localities
-    try {
-      places = await localities.current
-    } catch {
-      localities.current = null
-      setReply({ error: 'הנתונים לא נטענו. נסו שוב.' })
-      return
-    }
-    const question = parseQuestion(asked, places)
+  const ask = (asked: string) => {
+    if (!file || !localities || !asked.trim()) return
+    const question = parseQuestion(asked, localities, file.regions)
     if (!question) return setReply({ error: `לא הבנתי את השאלה. ${help}` })
     if (question.year !== null && (question.year < file.firstYear || question.year > file.lastYear)) {
       return setReply({ error: `יש נתונים רק לשנים ${file.firstYear}–${file.lastYear}.` })
     }
-    const city = question.city === null ? null : places.names[question.city]
-    setReply({ question, city, answer: countAnswer(file, places, question) })
-    onAnswer(question, city)
+    setReply({ question, answer: countAnswer(file, localities, question) })
+    onAnswer(question)
+  }
+
+  const speech = useSpeech(
+    (heard, final) => {
+      setText(heard)
+      if (final) ask(heard)
+    },
+    (error) => setReply({ error }),
+  )
+
+  const clear = () => {
+    speech.cancel()
+    setText('')
+    // Without an answer the map wasn't changed by a question.
+    if (reply && 'question' in reply) onClear()
+    setReply(null)
   }
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
+    speech.cancel()
     ask(text)
   }
 
   return (
     <section aria-label="שאלות על הנתונים" className="mb-[16px]">
-      <form onSubmit={submit} className="flex gap-[8px]">
-        <input
-          type="text"
-          className="flex-1 min-w-0 ticket-small bg-ig-panel text-ig-text text-[16px] px-[14px] py-[9px]"
-          placeholder="שאלו את הנתונים"
-          aria-label="שאלה על התאונות"
-          maxLength={200}
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-        />
-        <button type="submit" disabled={!file} className="ticket-small bg-ig-red text-[#fffaf0] text-[16px] px-[20px] cursor-pointer disabled:opacity-60">שאלו</button>
+      <form onSubmit={submit} className="flex flex-wrap gap-[8px]">
+        <div className="relative flex-1 min-w-0 max-ig-mobile:basis-full">
+          <input
+            type="text"
+            className="w-full ticket-small bg-ig-panel text-ig-text text-[16px] ps-[14px] pe-[46px] py-[9px]"
+            placeholder={speech.listening ? 'מקשיב…' : 'שאלו את הנתונים'}
+            aria-label="שאלה על התאונות"
+            maxLength={200}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+          />
+          {(text || reply) && (
+            <button type="button" className="absolute end-[4px] inset-y-0 w-[40px] text-[17px] text-ig-red cursor-pointer" aria-label="ניקוי השאלה" title="ניקוי השאלה" onClick={clear}>✕</button>
+          )}
+        </div>
+        {speech.supported && (
+          <button
+            type="button"
+            className={`flex-none w-[46px] min-h-[42px] grid place-items-center ticket-small cursor-pointer disabled:opacity-60 ${speech.listening ? 'bg-ig-red text-[#fffaf0] animate-pulse motion-reduce:animate-none' : 'bg-ig-panel text-ig-text'}`}
+            aria-label={speech.listening ? 'סיום ההקלטה' : 'שאלה בקול'}
+            title={speech.listening ? 'סיום ההקלטה' : 'שאלה בקול'}
+            aria-pressed={speech.listening}
+            disabled={!ready}
+            onClick={speech.toggle}
+          >
+            <svg className="w-[20px] h-[20px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 2.500a3 3 0 0 1 3 3V11a3 3 0 0 1-6 0V5.500a3 3 0 0 1 3-3zM5.500 10.500V11a6.500 6.500 0 0 0 13 0v-.5M12 17.500v4M8.500 21.500h7" />
+            </svg>
+          </button>
+        )}
+        <button type="submit" disabled={!ready} className="ticket-small bg-ig-red text-[#fffaf0] text-[16px] px-[20px] max-ig-mobile:flex-1 cursor-pointer disabled:opacity-60">שאלו</button>
       </form>
       <div className="flex flex-wrap gap-x-[16px] gap-y-[4px] mt-[8px] text-[14px]">
         {examples.map((example) => (
@@ -93,6 +120,7 @@ export function AskBox({ file, onAnswer }: AskBoxProps) {
           </button>
         ))}
       </div>
+      {speech.supported && <p className="mt-[6px] mb-0 text-[13px] text-ig-text-muted">בשאלה בקול, הדפדפן עשוי לשלוח את ההקלטה לשירות זיהוי הדיבור שלו.</p>}
       <div aria-live="polite">
         {reply && (
           <div className="mt-[12px] px-[16px] py-[12px] bg-ig-bg border-s-[4px] border-ig-red text-[15px] leading-[1.6] drop-in">
@@ -102,7 +130,7 @@ export function AskBox({ file, onAnswer }: AskBoxProps) {
                 {reply.question.ignored.length > 0 && (
                   <div className="font-semibold text-ig-amber-text">התשובה לא מתחשבת ב: {reply.question.ignored.join(', ')}</div>
                 )}
-                <div className="text-[14px] text-ig-text-muted">{describe(reply.question, reply.city)}</div>
+                <div className="text-[14px] text-ig-text-muted">{describe(reply.question)}</div>
                 {reply.question.topic === 'count' || reply.answer.top.length === 0 ? (
                   <div className="font-poster text-[28px] leading-[1.35] text-ig-line">{formatNumber(reply.answer.total)}</div>
                 ) : (

@@ -1,22 +1,11 @@
 // Turns a question in Hebrew into filters with fixed rules, and counts the answer from the accidents.
 // (Chrome's built-in model was tried for this: it understood 5 of 10 questions and took 10 seconds for each.)
-import { PEDESTRIAN, SEVERITY, type AccidentFile, type Severity, type Who } from './accidents'
+import { inPlace, PEDESTRIAN, SEVERITY, type AccidentFile, type Filters, type Localities, type Place, type Severity } from './accidents'
 
-export type Topic = 'count' | 'road' | 'junction' | 'city' | 'region' | 'year' | 'month'
+export type Topic = 'count' | 'road' | 'junction' | 'city' | 'region' | 'district' | 'year' | 'month'
 
-export interface Localities {
-  names: string[]
-  locality: number[] // per accident, as in AccidentFile. -1 = outside localities
-}
-
-export interface Question {
+export interface Question extends Filters {
   topic: Topic
-  severity: Severity
-  who: Who
-  year: number | null
-  month: number | null
-  road: number | null
-  city: number | null
   /** Words that no rule used, so the reader knows what the answer leaves out. */
   ignored: string[]
 }
@@ -41,14 +30,16 @@ const topicRules: [Topic, RegExp][] = [
   ['road', word('כביש|כבישים')],
   ['junction', word('צומת|צמתים')],
   ['city', word('עיר|ערים|יי?שוב|יי?שובים|איפה|היכן')],
-  ['region', word('מרחב(?:י)?(?: ה?משטר(?:תי|תיים|ה))?|מחוז')],
+  ['region', word('מרחב(?:ים|י)?(?: ה?משטר(?:תי|תיים|ה))?|אזור|אזורים|איזור')],
+  ['district', word('מחוז(?:ות)?(?: ה?משטר(?:תי|תיים|ה))?')],
   ['year', word('שנה|שנים')],
   ['month', word('חודש|חודשים')],
 ]
-const which = word('איזה|איזו|אילו')
+// "By year" and "in every year" ask for a list, like "which year".
+const which = word('איזה|איזו|אילו|לפי|כל (?=שנה|חודש|עיר|מחוז|מרחב)')
 const superlative = word('הכי|ביותר|מסוכן|מסוכנת|מסוכנים|מסוכנות|מוביל|מובילה|שיא|רוב')
 const about = word('תאונ(?:ה|ות|ת)(?: דרכים)?|פגיע(?:ה|ות)|נפגע(?:ו|ים)?|פצוע(?:ים)?|נפצעו|דריס(?:ה|ות)|נדרסו')
-const filler = word('כמה|מה|מהו|מהי|מי|היו|היה|היתה|הייתה|יש|קרו|קורות|קרתה|הרבה|מספר|עם|של|את|על|בין|זה|זו|כל|סך|הכל|אנשים|שנת|תאריך|בישראל|ישראל|בארץ|ארץ|דרכים|דרך|קורה|לי|תראה|הראה|הצג|אירעו|התרחשו|נרשמו|ו|ב|ל|ה|מ|ש')
+const filler = word('כמה|מה|מהו|מהי|מי|היו|היה|היתה|הייתה|יש|קרו|קורות|קרתה|הרבה|מספר|עם|של|את|על|בין|זה|זו|כל|סך|הכל|אנשים|שנת|תאריך|בישראל|ישראל|בארץ|ארץ|דרכים|דרך|קורה|לי|תראה|הראה|הצג|אירעו|התרחשו|נרשמו|משטרה|משטרת|משטרתי|ו|ב|ל|ה|מ|ש')
 
 const clean = (text: string) =>
   text.replace(/[\u0591-\u05c7"'״׳]/g, '').replace(/[?!.,:;()\-–־/]/g, ' ').replace(/קריית/g, 'קרית').replace(/תקוה/g, 'תקווה').replace(/\s+/g, ' ').trim()
@@ -60,8 +51,38 @@ function spellings(name: string) {
   return short[full] ? [full, short[full]] : [full]
 }
 
-export function parseQuestion(text: string, localities: Localities): Question | null {
-  let rest = ` ${clean(text)} `
+// Speech recognition can write a road number in words.
+const digits: Record<string, number> = { אחד: 1, אחת: 1, שתיים: 2, שתים: 2, שלוש: 3, ארבע: 4, חמש: 5, שש: 6, שבע: 7, שמונה: 8, תשע: 9 }
+const tens: Record<string, number> = { עשר: 10, עשרים: 20, שלושים: 30, ארבעים: 40, חמישים: 50, שישים: 60, שבעים: 70, שמונים: 80, תשעים: 90 }
+const numberInWords = new RegExp(`(כביש(?: מספר)?) (?:(${Object.keys(tens).join('|')})(?: ו(${Object.keys(digits).join('|')}))?|(${Object.keys(digits).join('|')}))(?![א-ת])`, 'g')
+const withDigits = (text: string) =>
+  text.replace(numberInWords, (_, road, ten, unit, single) => `${road} ${(tens[ten] ?? 0) + (digits[unit ?? single] ?? 0)}`)
+
+const aliases: Record<string, string> = { תא: 'תל אביב', 'יהודה ושומרון': 'שי' }
+// These are clear without the word for region or district. The others are also names of cities or people.
+const clearAlone = ['צפון', 'דרום', 'מרכז', 'שרון', 'שפלה', 'גליל', 'נגב מערבי', 'נתבג']
+
+/** Police regions and districts by name. A name can be both, so the word before it decides. */
+function findPlace(rest: string, regions: AccidentFile['regions'], alone: boolean): { place: Place; rule: RegExp } | null {
+  const districts = [...new Set(regions.map(([, district]) => district))]
+  const all = [
+    ...districts.map((name): Place => ({ kind: 'district', name: `מחוז ${name}`, city: null, regions: regions.flatMap(([, district], i) => (district === name ? [i] : [])) })),
+    ...regions.map(([name], i): Place => ({ kind: 'region', name: `מרחב ${name}`, city: null, regions: [i] })),
+  ]
+  for (const place of all) {
+    const name = clean(place.name.slice(place.name.indexOf(' ')))
+    if (alone && !clearAlone.includes(name)) continue
+    const names = [name, ...Object.keys(aliases).filter((alias) => aliases[alias] === name)].join('|')
+    const before = alone ? '(?:ב|ב?אי?זור )' : `[ושהבלמ]{0,2}${place.kind === 'district' ? 'מחוז' : 'מרחב'} (?:ה?משטר(?:תי|ה|ת) )?`
+    // "In the center of the city" is not the Center district.
+    const rule = new RegExp(`(?<![א-ת])${before}ה?(?:${names})(?![א-ת])(?! ה?עיר)`, 'g')
+    if (rule.test(rest)) return { place, rule: new RegExp(rule.source, 'g') }
+  }
+  return null
+}
+
+export function parseQuestion(text: string, localities: Localities, regions: AccidentFile['regions']): Question | null {
+  let rest = ` ${withDigits(clean(text))} `
   /** Finds a rule in the question and removes its words. */
   const take = (rule: RegExp) => {
     const found = [...rest.matchAll(rule)]
@@ -74,18 +95,28 @@ export function parseQuestion(text: string, localities: Localities): Question | 
   const numbered = take(roadNumber)
   if (numbered.length) road = Number(numbered[0][1])
 
-  // "in <place>", or after the word for city. The longest name wins: "Nof HaGalil" before "HaGalil".
+  // "in <place>", or after the word for city. The 100 with the most accidents also without either. The longest name wins: "Nof HaGalil" before "HaGalil".
+  // A name after "district" or "region" comes first: Jerusalem is also a city.
+  let found = findPlace(rest, regions, false)
+  const isNamedRegion = found !== null
+  if (found) take(found.rule)
   let city: number | null = null
   let longest = 0
   let cityRule: RegExp | null = null
   localities.names.forEach((name, index) => {
     for (const spelling of spellings(name)) {
       if (spelling.length <= longest || !rest.includes(spelling)) continue
-      const rule = new RegExp(`(?<![א-ת])(?:[וש]?ב|(?:ב?עיר|ב?יי?שוב|ב?מושב|ב?קיבוץ) )${spelling}(?![א-ת])`, 'g')
+      const rule = new RegExp(`(?<![א-ת])(?:[וש]?ב|${index < 100 ? '|' : ''}(?:ב?ה?עיר|ב?יי?שוב|ב?מושב|ב?קיבוץ) )${spelling}(?![א-ת])`, 'g')
       if (rule.test(rest)) [city, longest, cityRule] = [index, spelling.length, new RegExp(rule.source, 'g')]
     }
   })
   if (cityRule) take(cityRule)
+  if (!found && city === null) {
+    found = findPlace(rest, regions, true)
+    if (found) take(found.rule)
+  }
+  // One place at a time: a city is smaller than a region, so it wins.
+  const place: Place | null = city === null ? found?.place ?? null : { kind: 'city', name: localities.names[city], city, regions: [] }
 
   const yearFound = [...rest.matchAll(/(?<!\d)(20\d\d)(?!\d)/g)]
   const year = yearFound.length === 1 ? Number(yearFound[0][1]) : null
@@ -100,6 +131,7 @@ export function parseQuestion(text: string, localities: Localities): Question | 
   const isAbout = take(about).length > 0
   // "Which road" is enough, also without "the most".
   const isWhich = take(which).length > 0
+  take(word('כל השנים|כל התקופה'))
   const isTop = take(superlative).length > 0 || isWhich
   const topicWords: string[] = []
   const topics = topicRules.filter(([, rule]) => {
@@ -110,13 +142,14 @@ export function parseQuestion(text: string, localities: Localities): Question | 
   take(filler)
 
   const topic: Topic = isTop && topics.length ? topics[0] : 'count'
-  if (!isAbout && !severity.length && !isPedestrian && topic === 'count' && road === null) return null
+  if (!isAbout && !severity.length && !isPedestrian && topic === 'count' && road === null && !isNamedRegion) return null
   const ignored = rest.split(' ').filter(Boolean)
   if (topic === 'count') ignored.push(...topicWords) // such as "in every year" or "at junctions"
-  // Two severities, a comparison of years, or "most" without saying of what, are more than one question.
+  if (city !== null && found) ignored.push(found.place.name)
+  // Two severities or two years are more than one question.
   if (severity.length > 1) ignored.push('יותר מחומרה אחת')
   if (yearFound.length > 1) ignored.splice(0, ignored.length, 'יותר משנה אחת')
-  return { topic, severity: severity.length === 1 ? severity[0] : 'accidents', who: isVehicle ? 'vehicle' : isPedestrian ? 'pedestrian' : 'all', year, month, road, city, ignored }
+  return { topic, severity: severity.length === 1 ? severity[0] : 'accidents', who: isVehicle ? 'vehicle' : isPedestrian ? 'pedestrian' : 'all', year, month, road, place, ignored }
 }
 
 export interface Answer {
@@ -126,6 +159,7 @@ export interface Answer {
 }
 
 export function countAnswer(file: AccidentFile, localities: Localities, question: Question): Answer {
+  const districts = [...new Set(file.regions.map(([, district]) => district))]
   const counts = new Map<number, number>()
   let total = 0
   for (let i = 0; i < file.month.length; i++) {
@@ -138,18 +172,19 @@ export function countAnswer(file: AccidentFile, localities: Localities, question
     if (question.year !== null && year !== question.year) continue
     if (question.month !== null && month !== question.month) continue
     if (question.road !== null && file.road[i] !== question.road && file.road2[i] !== question.road) continue
-    if (question.city !== null && localities.locality[i] !== question.city) continue
+    if (question.place && !inPlace(file, localities, question.place, i)) continue
     total++
     const keys = {
       count: [], road: [...new Set([file.road[i], file.road2[i]])].filter((road) => road > 0), junction: [file.junction[i]],
-      city: [localities.locality[i]], region: [file.region[i]], year: [year], month: [month],
+      city: [localities.locality[i]], region: [file.region[i]],
+      district: file.region[i] >= 0 ? [districts.indexOf(file.regions[file.region[i]][1])] : [], year: [year], month: [month],
     }[question.topic]
     for (const key of keys) if (key >= 0) counts.set(key, (counts.get(key) ?? 0) + 1)
   }
   const name = (key: number) => ({
     count: () => '', road: () => `כביש ${key}`, junction: () => file.junctions[key][0], city: () => localities.names[key],
-    region: () => `מרחב ${file.regions[key][0]}`, year: () => String(key), month: () => months[key - 1],
+    region: () => `מרחב ${file.regions[key][0]}`, district: () => `מחוז ${districts[key]}`, year: () => String(key), month: () => months[key - 1],
   })[question.topic]()
-  const top = [...counts].sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 3).map(([key, count]) => ({ name: name(key), count }))
+  const top = [...counts].sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, question.topic === 'district' || question.topic === 'year' ? 10 : 3).map(([key, count]) => ({ name: name(key), count }))
   return { total, top }
 }

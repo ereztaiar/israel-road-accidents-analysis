@@ -15,8 +15,22 @@ export interface AccidentFile {
   road2: number[]
 }
 
+/** The locality of each accident, from notebooks/08_llms_txt. In its own file, so the map doesn't wait for it. */
+export interface Localities {
+  names: string[] // most accidents first
+  locality: number[] // per accident, as in AccidentFile. -1 = outside localities
+}
+
 export type Severity = 'accidents' | 'fatal' | 'severe' | 'light'
 export type Who = 'all' | 'pedestrian' | 'vehicle'
+
+/** A city, or one or more police regions. A district is all of its regions. */
+export interface Place {
+  kind: 'city' | 'region' | 'district'
+  name: string
+  city: number | null
+  regions: number[]
+}
 
 export interface Filters {
   severity: Severity
@@ -24,6 +38,7 @@ export interface Filters {
   year: number | null
   month: number | null // 1-12
   road: number | null
+  place: Place | null
 }
 
 export type Counts = Record<Severity, number>
@@ -35,9 +50,13 @@ const EXACT = 8
 
 export const empty = (): Counts => ({ accidents: 0, fatal: 0, severe: 0, light: 0 })
 
-export function applyFilters(file: AccidentFile, filters: Filters) {
+export const inPlace = (file: AccidentFile, localities: Localities | null, place: Place, i: number) =>
+  place.city === null ? place.regions.includes(file.region[i]) : localities?.locality[i] === place.city
+
+export function applyFilters(file: AccidentFile, localities: Localities | null, filters: Filters) {
   const regions = file.regions.map(empty)
   const junctions = file.junctions.map(empty)
+  const cities = localities?.names.map(empty) ?? []
   const roads: Record<number, Counts> = {} // by road number
   const total = empty()
   const points: number[] = [] // positions of the accidents for the heat map
@@ -48,6 +67,7 @@ export function applyFilters(file: AccidentFile, filters: Filters) {
     if (filters.year !== null && file.firstYear + Math.floor(file.month[i] / 12) !== filters.year) continue
     if (filters.month !== null && (file.month[i] % 12) + 1 !== filters.month) continue
     if (filters.who !== 'all' && isPedestrian !== (filters.who === 'pedestrian')) continue
+    if (filters.place && !inPlace(file, localities, filters.place, i)) continue
 
     const road = file.road[i]
     const road2 = file.road2[i]
@@ -68,8 +88,9 @@ export function applyFilters(file: AccidentFile, filters: Filters) {
     add(total)
     add(regions[file.region[i]])
     add(junctions[file.junction[i]])
+    if (localities) add(cities[localities.locality[i]])
     const matches = filters.severity === 'accidents' || severity === filters.severity
     if (matches && flags & EXACT) points.push(i)
   }
-  return { regions, junctions, roads, total, points }
+  return { regions, junctions, cities, roads, total, points }
 }

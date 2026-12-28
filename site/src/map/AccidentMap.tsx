@@ -7,7 +7,7 @@ import type { ChartDataEntry } from '../data/chartData.generated'
 import { ChartCard, formatNumber, type ColumnLabels } from '../charts/ChartCard'
 import { categoricalPalette } from '../charts/chartTokens'
 import { useChartTheme } from '../charts/useChartTheme'
-import { applyFilters, empty, type AccidentFile, type Filters, type Severity, type Who } from './accidents'
+import { applyFilters, empty, type AccidentFile, type Filters, type Localities, type Severity, type Who } from './accidents'
 import { months, type Question } from './ask'
 import { AskBox } from './AskBox'
 import { FilterIcon, type FilterIconName } from './FilterIcon'
@@ -33,7 +33,7 @@ const people: { value: Who; label: string; icon: FilterIconName }[] = [
   { value: 'pedestrian', label: 'הולכי רגל', icon: 'pedestrian' },
   { value: 'vehicle', label: 'רכבים בלבד', icon: 'vehicle' },
 ]
-const noFilters: Filters = { severity: 'accidents', who: 'all', year: null, month: null, road: null }
+const noFilters: Filters = { severity: 'accidents', who: 'all', year: null, month: null, road: null, place: null }
 
 // The same poster colors as the page. `ramp` is one hue, from the land color to the strongest value. The canvas can't read CSS variables.
 const palettes = {
@@ -64,16 +64,19 @@ const roomForSearch = (element: HTMLElement | null) => ({ top: element && elemen
 
 interface City {
   name: string
-  population: number
+  population: number // 0 = only known from the accidents
+  index: number // in Localities
   by_sea: boolean
 }
+
+const quantile = (values: number[], share: number) => [...values].sort((a, b) => a - b)[Math.floor((values.length - 1) * share)]
 
 interface Hovered {
   title: string
   detail: string
   // Which numbers to show. Looked up when drawn, so they follow the filters.
   // For a road, `index` is its number.
-  counts?: { of: 'regions' | 'junctions' | 'roads'; index: number }
+  counts?: { of: 'regions' | 'junctions' | 'cities' | 'roads'; index: number }
 }
 
 // The numbers are for the whole road, so the region under the pointer isn't mentioned.
@@ -196,7 +199,9 @@ export function AccidentMap({ entry, labels }: { entry: ChartDataEntry; labels: 
   const [filters, setFilters] = useState<Filters>(noFilters)
   const [ranking, setRanking] = useState<'roads' | 'junctions' | 'regions'>('roads')
   const [view, setView] = useState<View>('heat')
-  const [cities, setCities] = useState<FeatureCollection<Point, City> | null>(null)
+  const [bigCities, setBigCities] = useState<FeatureCollection<Point, City> | null>(null)
+  const [localities, setLocalities] = useState<Localities | null>(null)
+  const [askKey, setAskKey] = useState(0) // a new key empties the question box
   const [routes, setRoutes] = useState<FeatureCollection<Geometry, { number: number }> | null>(null)
   const [showCities, setShowCities] = useState(true)
   const [showRoutes, setShowRoutes] = useState(true)
@@ -205,17 +210,37 @@ export function AccidentMap({ entry, labels }: { entry: ChartDataEntry; labels: 
   const [openRow, setOpenRow] = useState<string | null>(null) // one row at a time
   const [hovered, setHovered] = useState<Hovered | null>(null)
 
-  const result = useMemo(() => (file ? applyFilters(file, filters) : null), [file, filters])
+  const result = useMemo(() => (file ? applyFilters(file, localities, filters) : null), [file, localities, filters])
   const latest = useRef({ file, view, theme })
   latest.current = { file, view, theme }
 
   useEffect(() => {
     const load = (name: string) => fetch(`${base}${name}`).then((response) => response.json())
     load('map_accidents.json').then(setFile).catch(() => setFailed(true))
-    // The map still works without these two.
-    load('map_cities.geojson').then(setCities).catch(console.error)
+    // The map still works without these.
+    load('map_cities.geojson').then(setBigCities).catch(console.error)
+    load('map_localities.json').then(setLocalities).catch(console.error)
     load('map_routes.geojson').then(setRoutes).catch(console.error)
   }, [])
+
+  // The big cities have an official location. The other localities are placed in the middle of their accidents.
+  const cities = useMemo(() => {
+    if (!bigCities || !file || !localities) return bigCities
+    const official = new Set(bigCities.features.map(({ properties }) => properties.name))
+    const positions = localities.names.map((): number[] => [])
+    localities.locality.forEach((index, i) => { if (index >= 0) positions[index].push(i) })
+    const features: typeof bigCities.features = bigCities.features.map((feature) => ({
+      ...feature, properties: { ...feature.properties, index: localities.names.indexOf(feature.properties.name) },
+    }))
+    localities.names.forEach((name, index) => {
+      if (official.has(name)) return
+      features.push({
+        type: 'Feature', properties: { name, population: 0, by_sea: false, index },
+        geometry: { type: 'Point', coordinates: [quantile(positions[index].map((i) => file.longitude[i]), 0.5) / 1e5, quantile(positions[index].map((i) => file.latitude[i]), 0.5) / 1e5] },
+      })
+    })
+    return { ...bigCities, features }
+  }, [bigCities, file, localities])
 
   useEffect(() => {
     if (!container.current) return
@@ -254,6 +279,7 @@ export function AccidentMap({ entry, labels }: { entry: ChartDataEntry; labels: 
             { id: 'regions', type: 'fill', source: 'regions', paint: { 'fill-color': palettes[latest.current.theme].land } },
             { id: 'roads', type: 'line', source: 'roads', layout: { 'line-cap': 'round', 'line-join': 'round' } },
             { id: 'borders', type: 'line', source: 'regions' },
+            { id: 'chosen-regions', type: 'line', source: 'regions', filter: ['==', ['get', 'police_region'], ''] },
             { id: 'selected-region', type: 'line', source: 'regions', filter: ['==', ['get', 'police_region'], ''] },
             { id: 'routes', type: 'line', source: 'routes', layout: { 'line-cap': 'round', 'line-join': 'round' } },
             { id: 'selected-road', type: 'line', source: 'roads', filter: ['==', ['get', 'number'], -1], layout: { 'line-cap': 'round', 'line-join': 'round' } },
@@ -293,7 +319,12 @@ export function AccidentMap({ entry, labels }: { entry: ChartDataEntry; labels: 
         const index = Number(junction.properties.index)
         setHovered({ title: file.junctions[index][0], detail: place, counts: { of: 'junctions', index } })
       } else if (city) {
-        setHovered({ title: String(city.properties.name), detail: `${formatNumber(city.properties.population)} תושבים` })
+        const { name, population, index } = city.properties as City
+        setHovered({
+          title: name,
+          detail: population ? `${formatNumber(population)} תושבים` : 'המיקום משוער, לפי מיקומי התאונות',
+          ...(index >= 0 && { counts: { of: 'cities', index } }),
+        })
       } else if (road) {
         setHovered(roadDetails(Number(road.properties.number)))
       } else if (name) {
@@ -329,6 +360,11 @@ export function AccidentMap({ entry, labels }: { entry: ChartDataEntry; labels: 
     map.setPaintProperty('selected-region', 'line-color', palette.selected)
     map.setPaintProperty('selected-region', 'line-width', 2)
 
+    const chosen = filters.place?.regions.map((index) => file.regions[index][0]) ?? []
+    map.setFilter('chosen-regions', ['in', ['get', 'police_region'], ['literal', chosen]])
+    map.setPaintProperty('chosen-regions', 'line-color', palette.junction)
+    map.setPaintProperty('chosen-regions', 'line-width', 2.5)
+
     map.setLayoutProperty('roads', 'visibility', visible(showRoads))
     map.setPaintProperty('roads', 'line-color', palette.road)
     map.setPaintProperty('roads', 'line-opacity', 0.75)
@@ -353,7 +389,7 @@ export function AccidentMap({ entry, labels }: { entry: ChartDataEntry; labels: 
     // The busiest junctions first, and all of them once the map is close enough.
     map.setFilter('junctions', ['<', ['get', 'rank'], ['step', ['zoom'], 60, 8.5, 250, 10, 1000, 12, 100000]])
     map.setPaintProperty('junctions', 'circle-radius', ['interpolate', ['linear'], ['sqrt', ['get', 'share']], 0, 2.5, 1, 11])
-  }, [ready, file, result, theme, view, showRoads, showJunctions, filters.severity, filters.road])
+  }, [ready, file, result, theme, view, showRoads, showJunctions, filters.severity, filters.road, filters.place])
 
   useEffect(() => {
     const map = mapRef.current
@@ -402,9 +438,15 @@ export function AccidentMap({ entry, labels }: { entry: ChartDataEntry; labels: 
   useEffect(() => {
     const map = mapRef.current
     if (!map || !ready) return
-    for (const id of ['cities', 'city-names']) map.setLayoutProperty(id, 'visibility', showCities ? 'visible' : 'none')
+    const chosen = filters.place?.city ?? -1
+    const isChosen: ExpressionSpecification = ['==', ['get', 'index'], chosen]
+    for (const id of ['cities', 'city-names']) {
+      map.setLayoutProperty(id, 'visibility', showCities || chosen >= 0 ? 'visible' : 'none')
+      // Big cities always, the others when the map is close enough. Their index goes from most accidents to fewest.
+      map.setFilter(id, !showCities ? isChosen : ['any', isChosen, ['>', ['get', 'population'], 0], ['<', ['get', 'index'], ['step', ['zoom'], 0, 9, 80, 10.5, 200, 12, 100000]]])
+    }
     for (const id of ['routes', 'route-numbers']) map.setLayoutProperty(id, 'visibility', showRoutes ? 'visible' : 'none')
-  }, [ready, showCities, showRoutes])
+  }, [ready, showCities, showRoutes, filters.place])
 
   useEffect(() => {
     const map = mapRef.current
@@ -506,19 +548,24 @@ export function AccidentMap({ entry, labels }: { entry: ChartDataEntry; labels: 
   }
 
   // Color the map by police region, and move to this one.
-  const showRegion = async (index: number) => {
+  const showRegion = (index: number) => {
     const map = mapRef.current
     if (!file || !map) return
     const name = file.regions[index][0]
     setView('regions')
     setHovered(regionDetails(file, index))
     map.setFilter('selected-region', ['==', ['get', 'police_region'], name])
-    const regions = (await map.getSource<GeoJSONSource>('regions')?.getData()) as FeatureCollection<Polygon | MultiPolygon> | undefined
+    fitRegions([name])
+  }
+
+  const fitRegions = async (names: string[]) => {
+    const map = mapRef.current
+    const regions = (await map?.getSource<GeoJSONSource>('regions')?.getData()) as FeatureCollection<Polygon | MultiPolygon> | undefined
     const bounds = new LngLatBounds()
     for (const { properties, geometry } of regions?.features ?? []) {
-      if (properties?.police_region === name) extend(bounds, geometry.coordinates)
+      if (names.includes(properties?.police_region)) extend(bounds, geometry.coordinates)
     }
-    if (!bounds.isEmpty()) map.fitBounds(bounds, { padding: 40 })
+    if (!bounds.isEmpty()) map?.fitBounds(bounds, { padding: 40 })
   }
 
   const showCountry = () => mapRef.current?.fitBounds(ISRAEL, { padding: roomForSearch(container.current) })
@@ -526,6 +573,7 @@ export function AccidentMap({ entry, labels }: { entry: ChartDataEntry; labels: 
   // Everything as it was when the page opened.
   const reset = () => {
     setFilters(noFilters)
+    setAskKey(askKey + 1)
     setView('heat')
     setRanking('roads')
     setShowCities(true)
@@ -534,6 +582,13 @@ export function AccidentMap({ entry, labels }: { entry: ChartDataEntry; labels: 
     setShowJunctions(false)
     setHovered(null)
     mapRef.current?.setFilter('selected-region', ['==', ['get', 'police_region'], ''])
+    showCountry()
+  }
+
+  // Undo what a question did to the map. The view and the layers stay.
+  const clearQuestion = () => {
+    setFilters(noFilters)
+    setHovered(null)
     showCountry()
   }
 
@@ -553,16 +608,27 @@ export function AccidentMap({ entry, labels }: { entry: ChartDataEntry; labels: 
     if (!bounds.isEmpty()) mapRef.current?.fitBounds(bounds, { padding: 40, maxZoom: 13 })
   }
 
-  // Show the question on the map. The map has no city filter, so it only moves to the city.
-  const showQuestion = ({ topic, severity, who, year, month, road }: Question, cityName: string | null) => {
+  // Show the question on the map.
+  const showQuestion = ({ topic, severity, who, year, month, road, place }: Question) => {
     if (topic === 'junction') setRanking('junctions')
     if (topic === 'road') setRanking('roads')
-    if (topic === 'region') setRanking('regions')
+    if (topic === 'region' || topic === 'district') setRanking('regions')
+    // Accidents inside cities have no road number.
+    if (topic === 'count' && place?.kind === 'city') setRanking('junctions')
     setHovered(null)
-    chooseRoad(road, { severity, who, year, month, road })
-    const city = cities?.features.find(({ properties }) => properties.name === cityName)
-    if (city) mapRef.current?.flyTo({ center: city.geometry.coordinates as [number, number], zoom: 11 })
-    else if (road === null) showCountry()
+    chooseRoad(road, { severity, who, year, month, road, place })
+    if (road !== null) return
+    if (!place) showCountry()
+    else if (place.city === null) fitRegions(place.regions.map((index) => file?.regions[index][0] ?? ''))
+    else if (file && localities) {
+      // Without the farthest accidents, which can be recorded in the wrong place.
+      const inCity = localities.locality.flatMap((index, i) => (index === place.city ? [i] : []))
+      const [longitudes, latitudes] = [inCity.map((i) => file.longitude[i] / 1e5), inCity.map((i) => file.latitude[i] / 1e5)]
+      mapRef.current?.fitBounds(
+        [[quantile(longitudes, 0.03), quantile(latitudes, 0.03)], [quantile(longitudes, 0.97), quantile(latitudes, 0.97)]],
+        { padding: 60, maxZoom: 13.5 },
+      )
+    }
   }
 
   const legend = view === 'hotspots'
@@ -605,7 +671,7 @@ export function AccidentMap({ entry, labels }: { entry: ChartDataEntry; labels: 
   return (
     <ChartCard entry={table} labels={labels}>
       <div dir="rtl">
-        <AskBox file={file} onAnswer={showQuestion} />
+        <AskBox key={askKey} file={file} localities={localities} onAnswer={showQuestion} onClear={clearQuestion} />
         <div className="grid gap-[8px] ig-mobile:grid-cols-5 mb-[12px]">
           <FilterRow {...row('תצוגה', views.filter(({ value }) => value === view))}>
             <Choice value={view} onChange={setView} options={views} />
@@ -649,6 +715,13 @@ export function AccidentMap({ entry, labels }: { entry: ChartDataEntry; labels: 
             <FilterIcon name="reset" />
             איפוס הכול
           </button>
+          {filters.place && (
+            <button type="button" className={buttonClass} aria-label={`הסרת הסינון: ${filters.place.name}`} onClick={() => setFilters({ ...filters, place: null })}>
+              <FilterIcon name={filters.place.kind === 'city' ? 'cities' : 'regions'} />
+              {filters.place.name}
+              <span className="text-ig-red" aria-hidden="true">✕</span>
+            </button>
+          )}
         </div>
 
         <div className="grid grid-cols-[minmax(0,1fr)_280px] gap-[28px] max-ig-mobile:grid-cols-1">
@@ -665,7 +738,7 @@ export function AccidentMap({ entry, labels }: { entry: ChartDataEntry; labels: 
           <div className="text-[15px]">
             <div className="text-[14px] text-ig-text-muted">בסינון הנוכחי</div>
             <div className="font-poster text-[34px] leading-[1.3] text-ig-line">{formatNumber(result?.total[filters.severity])}</div>
-            <div className="text-[14px] text-ig-text-muted">{labels.accidents}{filters.severity === 'accidents' ? '' : ` ${labels[filters.severity]}`}{filters.road === null ? '' : ` בכביש ${filters.road}`}</div>
+            <div className="text-[14px] text-ig-text-muted">{labels.accidents}{filters.severity === 'accidents' ? '' : ` ${labels[filters.severity]}`}{filters.road === null ? '' : ` בכביש ${filters.road}`}{filters.place && ` · ${filters.place.name}`}</div>
 
             {/* Fixed height, so the list below stays put while the pointer moves over the map. */}
             <div className="h-[192px] overflow-hidden mt-[18px] pt-[14px] border-t border-ig-border" aria-live="polite">
