@@ -8,7 +8,7 @@ import { InfoTip } from '../components/InfoTip'
 import { ChartCard, formatNumber, type ColumnLabels } from '../charts/ChartCard'
 import { categoricalPalette } from '../charts/chartTokens'
 import { useChartTheme } from '../charts/useChartTheme'
-import { applyFilters, empty, type AccidentFile, type Filters, type Localities, type Severity, type Who } from './accidents'
+import { applyFilters, empty, junctionPlaces, type AccidentFile, type Filters, type Localities, type Severity, type Who } from './accidents'
 import { months, type Question } from './ask'
 import { AskBox } from './AskBox'
 import { FilterIcon, type FilterIconName } from './FilterIcon'
@@ -58,6 +58,9 @@ const hotspotRamp: [density: number, color: string][] = [
 // Where each color of the one-hue ramp starts, as a share of the busiest place. The low steps are close
 // together, so quiet roads still show, and only the busiest place gets the darkest color.
 const heatSteps = [0.015, 0.06, 0.2, 0.5, 1]
+
+/** How many roads or junctions the lists show. */
+const listLength = 30
 
 /** Moves the map at once for those who don't want animations. */
 const still = () => (wantsNoMotion() ? { animate: false } : {})
@@ -310,6 +313,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
             { id: 'route-numbers', type: 'symbol', source: 'routes', filter: ['>', ['get', 'number'], 0] },
             // On top, so a name wins over a road number where they meet.
             { id: 'city-names', type: 'symbol', source: 'cities' },
+            { id: 'junction-numbers', type: 'symbol', source: 'junctions', filter: ['>', ['get', 'number'], 0] },
           ],
         },
       })
@@ -406,10 +410,12 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     map.setPaintProperty('junctions', 'circle-opacity', 0.85)
     map.setPaintProperty('junctions', 'circle-stroke-color', palette.background)
     map.setPaintProperty('junctions', 'circle-stroke-width', 1)
+    // The numbers of the list beside the map, because most city junctions have no name.
+    map.setLayoutProperty('junction-numbers', 'visibility', visible(showJunctions && ranking === 'junctions'))
     // The busiest junctions first, and all of them once the map is close enough.
     map.setFilter('junctions', ['<', ['get', 'rank'], ['step', ['zoom'], 60, 8.5, 250, 10, 1000, 12, 100000]])
     map.setPaintProperty('junctions', 'circle-radius', ['interpolate', ['linear'], ['sqrt', ['get', 'share']], 0, 2.5, 1, 11])
-  }, [ready, file, result, theme, view, showRoads, showJunctions, filters.severity, filters.road, filters.place])
+  }, [ready, file, result, theme, view, showRoads, showJunctions, ranking, filters.severity, filters.road, filters.place])
 
   useEffect(() => {
     const map = mapRef.current
@@ -417,6 +423,8 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     const palette = palettes[theme]
     const family = getComputedStyle(container.current).fontFamily
     const colors = { text: palette.text, background: palette.background, border: palette.border }
+    // Red, so they aren't taken for road numbers. The same as --ig-red.
+    const numberColors = { text: '#fffaf0', background: theme === 'light' ? '#c0463f' : '#b8443f', border: '#fffaf0' }
     let cancelled = false
 
     // The circles and lines don't wait for the font, only the names do.
@@ -430,6 +438,8 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
       if (cancelled) return
       addLabels(map, `city-${theme}`, cities.features.map((city) => city.properties.name), cityFont, colors, false)
       addLabels(map, `road-${theme}`, routes.features.map((road) => String(road.properties.number)), roadFont, colors, true)
+      addLabels(map, `junction-${theme}`, Array.from({ length: listLength }, (_, i) => String(i + 1)), roadFont, numberColors, true)
+      map.setLayoutProperty('junction-numbers', 'icon-image', ['concat', `junction-${theme}-`, ['to-string', ['get', 'number']]])
       map.setLayoutProperty('city-names', 'icon-image', ['concat', `city-${theme}-`, ['get', 'name']])
       map.setLayoutProperty('route-numbers', 'icon-image', ['concat', `road-${theme}-`, ['to-string', ['get', 'number']]])
     })
@@ -446,6 +456,10 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     map.setPaintProperty('routes', 'line-color', palette.route)
     map.setPaintProperty('routes', 'line-opacity', 0.85)
     map.setPaintProperty('routes', 'line-width', ['interpolate', ['linear'], ['zoom'], 6, 1.1, 10, 2.2, 14, 4])
+    // From far, the busiest get their number first. From close all have one, and the busiest are drawn on top.
+    map.setLayoutProperty('junction-numbers', 'symbol-sort-key', ['step', ['zoom'], ['get', 'number'], 12, ['-', 0, ['get', 'number']]])
+    map.setLayoutProperty('junction-numbers', 'icon-padding', 0)
+    map.setLayoutProperty('junction-numbers', 'icon-overlap', ['step', ['zoom'], 'never', 12, 'always'])
     map.setLayoutProperty('route-numbers', 'symbol-placement', 'line')
     map.setLayoutProperty('route-numbers', 'symbol-spacing', 160)
     map.setLayoutProperty('route-numbers', 'icon-rotation-alignment', 'viewport')
@@ -495,13 +509,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     }
   }, [ready, file, result, theme, view])
 
-  const junctionRegion = useMemo(() => {
-    const names: string[] = []
-    file?.junction.forEach((junction, i) => {
-      if (junction >= 0) names[junction] = file.regions[file.region[i]]?.[0] ?? ''
-    })
-    return names
-  }, [file])
+  const junctionPlace = useMemo(() => (file ? junctionPlaces(file, localities) : []), [file, localities])
 
   const topJunctions = useMemo(() => {
     if (!result) return []
@@ -517,7 +525,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     const collection = (features: FeatureCollection<Point>['features']): FeatureCollection<Point> => ({ type: 'FeatureCollection', features })
     const most = topJunctions[0]?.count ?? 1
     map.getSource<GeoJSONSource>('junctions')?.setData(collection(topJunctions.map(({ index, count }, rank) => ({
-      type: 'Feature', properties: { index, rank, share: count / most },
+      type: 'Feature', properties: { index, rank, share: count / most, number: count > 1 && rank < listLength ? rank + 1 : 0 },
       geometry: { type: 'Point', coordinates: [file.junctions[index][1], file.junctions[index][2]] },
     }))))
   }, [ready, file, result, topJunctions])
@@ -537,14 +545,14 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
   // A road with no accidents in this filter isn't in the result.
   const shown = hovered?.counts && result && (result[hovered.counts.of][hovered.counts.index] ?? empty())
   // One accident is not a pattern, so the lists start at two.
-  const listed = topJunctions.filter(({ count }) => count > 1).slice(0, 30)
+  const listed = topJunctions.filter(({ count }) => count > 1).slice(0, listLength)
   const topRoads = useMemo(() => {
     if (!result) return []
     return Object.entries(result.roads)
       .map(([number, counts]) => ({ number: Number(number), count: counts[filters.severity] }))
       .filter(({ count }) => count > 1)
       .sort((a, b) => b.count - a.count || a.number - b.number)
-      .slice(0, 30)
+      .slice(0, listLength)
   }, [result, filters.severity])
   // Every road that has accidents, also when the filters leave none of them.
   const roadOptions = useMemo(() => {
@@ -628,13 +636,18 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     if (!bounds.isEmpty()) mapRef.current?.fitBounds(bounds, { padding: 40, maxZoom: 13, ...still() })
   }
 
+  // The list and the map together, so the numbers can be found on both.
+  const listJunctions = () => {
+    setRanking('junctions')
+    setShowJunctions(true)
+  }
+
   // Show the question on the map.
   const showQuestion = ({ topic, severity, who, year, month, road, place }: Question) => {
-    if (topic === 'junction') setRanking('junctions')
     if (topic === 'road') setRanking('roads')
     if (topic === 'region' || topic === 'district') setRanking('regions')
     // Accidents inside cities have no road number.
-    if (topic === 'count' && place?.kind === 'city') setRanking('junctions')
+    if (topic === 'junction' || (topic === 'count' && place?.kind === 'city')) listJunctions()
     setHovered(null)
     chooseRoad(road, { severity, who, year, month, road, place })
     if (road !== null) return
@@ -691,7 +704,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     if (!file) return
     const [name, longitude, latitude] = file.junctions[index]
     setShowJunctions(true)
-    setHovered({ title: name, detail: `מרחב משטרתי ${junctionRegion[index]}`, counts: { of: 'junctions', index } })
+    setHovered({ title: name, detail: junctionPlace[index], counts: { of: 'junctions', index } })
     mapRef.current?.flyTo({ center: [longitude, latitude], zoom: 13, ...still() })
   }
 
@@ -816,7 +829,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
               {/* One row: the note below the list says these are police regions. */}
               <div className="grid grid-cols-3 gap-[6px] mb-[8px]" role="group" aria-label="הכי הרבה תאונות">
                 {([['roads', 'כבישים'], ['junctions', 'צמתים'], ['regions', 'מרחבים']] as const).map(([value, label]) => (
-                  <button key={value} type="button" className={`${buttonClass} justify-center px-[4px]! whitespace-nowrap`} title={value === 'regions' ? 'מרחבי משטרה' : undefined} aria-pressed={ranking === value} onClick={() => setRanking(value)}><FilterIcon name={value} />{label}</button>
+                  <button key={value} type="button" className={`${buttonClass} justify-center px-[4px]! whitespace-nowrap`} title={value === 'regions' ? 'מרחבי משטרה' : undefined} aria-pressed={ranking === value} onClick={() => (value === 'junctions' ? listJunctions() : setRanking(value))}><FilterIcon name={value} />{label}</button>
                 ))}
               </div>
               {/* Fixed height with scrolling, so the filters don't move the page. */}
@@ -843,11 +856,12 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
                         </button>
                       </li>
                     ))
-                  : listed.map(({ index, count }) => (
+                  : listed.map(({ index, count }, rank) => (
                       <li key={index}>
                         <button type="button" className="w-full flex justify-between gap-[10px] py-[3px] cursor-pointer text-start hover:underline" onClick={() => flyTo(index)}>
                           <span>
-                            {file?.junctions[index][0]} <span className="text-[13px] text-ig-text-muted">{junctionRegion[index]}</span>
+                            <span className="inline-block min-w-[24px] me-[8px] px-[4px] bg-ig-red text-[#fffaf0] rounded-[4px] text-center text-[12px] font-semibold leading-[1.5]">{rank + 1}</span>
+                            {file?.junctions[index][0]} <span className="text-[13px] text-ig-text-muted">{junctionPlace[index]}</span>
                           </span>
                           <span className="font-semibold">{formatNumber(count)}</span>
                         </button>
@@ -860,7 +874,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
               <p className="text-[13px] text-ig-text-muted mt-[8px] mb-0 min-h-[52px]">
                 {{
                   roads: 'רק תאונות מחוץ לערים. כבישים ארוכים ועמוסים יופיעו ראשונים.',
-                  junctions: 'ליד כל צומת מופיע המרחב המשטרתי שבו הוא נמצא.',
+                  junctions: 'לרוב הצמתים בערים אין שם בנתונים. המספר מופיע גם על המפה, ולחיצה מראה את המקום.',
                   regions: 'החלוקה היא לפי מרחבים של משטרת ישראל, לא לפי ערים או נפות.',
                 }[ranking]}
               </p>

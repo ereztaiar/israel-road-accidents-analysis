@@ -53,6 +53,18 @@ export const empty = (): Counts => ({ accidents: 0, fatal: 0, severe: 0, light: 
 export const inPlace = (file: AccidentFile, localities: Localities | null, place: Place, i: number) =>
   place.city === null ? place.regions.includes(file.region[i]) : localities?.locality[i] === place.city
 
+/** The city of each junction, or its police region outside cities. */
+export function junctionPlaces(file: AccidentFile, localities: Localities | null) {
+  const places: string[] = []
+  file.junction.forEach((junction, i) => {
+    if (junction < 0) return
+    const city = localities?.names[localities.locality[i]]
+    if (city) places[junction] = city
+    else places[junction] ??= `מרחב ${file.regions[file.region[i]]?.[0] ?? ''}`
+  })
+  return places
+}
+
 export function applyFilters(file: AccidentFile, localities: Localities | null, filters: Filters) {
   const regions = file.regions.map(empty)
   const junctions = file.junctions.map(empty)

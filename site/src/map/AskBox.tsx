@@ -37,6 +37,7 @@ function notesFor({ question }: { question: Question }, located: number) {
   return [
     question.severity === 'fatal' && 'הספירה היא של תאונות, לא של אנשים שנהרגו.',
     byPlace && 'זה מספר התאונות, לא רמת הסיכון: הוא אינו מותאם לתנועה או לאוכלוסייה.',
+    question.topic === 'junction' && 'לרוב הצמתים בערים אין שם בנתונים. המספרים על המפה הם לפי הסדר ברשימה שלידה.',
     (question.topic === 'road' || question.road !== null) && 'מספר כביש נרשם רק בתאונות מחוץ לערים.',
     `נספרו רק ${formatNumber(located)} התאונות שמיקומן נרשם, ולכן המספר עשוי להיות נמוך מעט מזה שבגרפים.`,
   ].filter(Boolean) as string[]

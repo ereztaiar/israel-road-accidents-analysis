@@ -34,6 +34,7 @@ export function useSpeech(onText: (text: string, final: boolean) => void, onErro
   const toggle = () => {
     if (!Recognizer) return
     if (running.current) return running.current.stop()
+    if (!window.isSecureContext) return latest.current.onError('שאלה בקול עובדת רק בכתובת מאובטחת (https). כאן אפשר להקליד את השאלה.')
     const recognition = new Recognizer()
     recognition.lang = 'he-IL'
     recognition.interimResults = true

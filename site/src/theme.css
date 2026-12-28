@@ -23,7 +23,8 @@
 }
 
 :root[data-theme='light'] {
-  color-scheme: light;
+  /* "only": some phone browsers recolor light pages by themselves in dark mode. */
+  color-scheme: only light;
   --ig-bg: #f4eee2;
   --ig-paper-edge: #e4d9c1;
   --ig-panel: #faf7f0;

@@ -1,6 +1,6 @@
 // Turns a question in Hebrew into filters with fixed rules, and counts the answer from the accidents.
 // (Chrome's built-in model was tried for this: it understood 5 of 10 questions and took 10 seconds for each.)
-import { inPlace, PEDESTRIAN, SEVERITY, type AccidentFile, type Filters, type Localities, type Place, type Severity } from './accidents'
+import { inPlace, junctionPlaces, PEDESTRIAN, SEVERITY, type AccidentFile, type Filters, type Localities, type Place, type Severity } from './accidents'
 
 export type Topic = 'count' | 'road' | 'junction' | 'city' | 'region' | 'district' | 'year' | 'month'
 
@@ -182,7 +182,7 @@ export function countAnswer(file: AccidentFile, localities: Localities, question
     for (const key of keys) if (key >= 0) counts.set(key, (counts.get(key) ?? 0) + 1)
   }
   const name = (key: number) => ({
-    count: () => '', road: () => `כביש ${key}`, junction: () => file.junctions[key][0], city: () => localities.names[key],
+    count: () => '', road: () => `כביש ${key}`, junction: () => `${file.junctions[key][0]}, ${junctionPlaces(file, localities)[key]}`, city: () => localities.names[key],
     region: () => `מרחב ${file.regions[key][0]}`, district: () => `מחוז ${districts[key]}`, year: () => String(key), month: () => months[key - 1],
   })[question.topic]()
   const top = [...counts].sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, question.topic === 'district' || question.topic === 'year' ? 10 : 3).map(([key, count]) => ({ name: name(key), count }))
