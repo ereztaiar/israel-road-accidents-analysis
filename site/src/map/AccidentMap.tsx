@@ -760,9 +760,10 @@ export function AccidentMap({ entry, labels }: { entry: ChartDataEntry; labels: 
 
             <div className="mt-[14px] pt-[14px] border-t border-ig-border">
               <div className="font-semibold mb-[8px]">הכי הרבה תאונות</div>
-              <div className="flex flex-wrap gap-[8px] mb-[8px]" role="group" aria-label="הכי הרבה תאונות">
-                {([['roads', 'כבישים'], ['junctions', 'צמתים'], ['regions', 'מרחבי משטרה']] as const).map(([value, label]) => (
-                  <button key={value} type="button" className={buttonClass} aria-pressed={ranking === value} onClick={() => setRanking(value)}><FilterIcon name={value} />{label}</button>
+              {/* One row: the note below the list says these are police regions. */}
+              <div className="grid grid-cols-3 gap-[6px] mb-[8px]" role="group" aria-label="הכי הרבה תאונות">
+                {([['roads', 'כבישים'], ['junctions', 'צמתים'], ['regions', 'מרחבים']] as const).map(([value, label]) => (
+                  <button key={value} type="button" className={`${buttonClass} justify-center px-[4px]! whitespace-nowrap`} aria-pressed={ranking === value} onClick={() => setRanking(value)}><FilterIcon name={value} />{label}</button>
                 ))}
               </div>
               {/* Fixed height with scrolling, so the filters don't move the page. */}
