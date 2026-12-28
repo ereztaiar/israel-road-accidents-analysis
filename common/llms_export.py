@@ -65,7 +65,7 @@ Read this before using the numbers:
 - These are counts, not risk. They are not adjusted for population or traffic, so they do not show which place or road is more dangerous.
 - Only accidents reported to the police and investigated are included. According to the CBS, changes in when the police open a case affect comparisons between years. 2020 was also a COVID-19 year.
 - fatal_percent is the share of fatal accidents among the recorded accidents in that row.
-- Road numbers are recorded only outside localities. An accident at a junction of two numbered roads counts for both.
+- Road numbers are recorded only outside localities. An accident at a junction of two numbered roads counts for both. The road tables leave out the {table['x'].isna().sum()} accidents without a recorded location, as on the map.
 
 ## Pages and files
 

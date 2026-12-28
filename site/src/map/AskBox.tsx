@@ -32,12 +32,13 @@ function describe(question: Question) {
   ].filter(Boolean).join(' · ')
 }
 
-function notesFor({ question }: { question: Question }) {
+function notesFor({ question }: { question: Question }, located: number) {
   const byPlace = ['road', 'junction', 'city', 'region', 'district'].includes(question.topic)
   return [
     question.severity === 'fatal' && 'הספירה היא של תאונות, לא של אנשים שנהרגו.',
     byPlace && 'זה מספר התאונות, לא רמת הסיכון: הוא אינו מותאם לתנועה או לאוכלוסייה.',
     (question.topic === 'road' || question.road !== null) && 'מספר כביש נרשם רק בתאונות מחוץ לערים.',
+    `נספרו רק ${formatNumber(located)} התאונות שמיקומן נרשם, ולכן המספר עשוי להיות נמוך מעט מזה שבגרפים.`,
   ].filter(Boolean) as string[]
 }
 
@@ -141,7 +142,7 @@ export function AskBox({ file, localities, onAnswer, onClear }: AskBoxProps) {
                     {reply.answer.top.length > 1 && <div>אחר כך: {reply.answer.top.slice(1).map(({ name, count }) => `${name} (${formatNumber(count)})`).join(', ')}</div>}
                   </>
                 )}
-                {notesFor(reply).map((note) => <div key={note} className="text-[14px] text-ig-text-muted">{note}</div>)}
+                {notesFor(reply, file?.month.length ?? 0).map((note) => <div key={note} className="text-[14px] text-ig-text-muted">{note}</div>)}
               </>
             )}
           </div>

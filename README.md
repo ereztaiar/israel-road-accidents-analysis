@@ -16,7 +16,7 @@ docker compose restart site    # the site reads new data when it starts
 - Site: http://localhost:5174
 - Jupyter MCP server: http://localhost:4042
 
-Tests: `docker compose exec -w /home/jovyan/work jupn python -m pytest common/tests`
+Tests: `docker compose exec -w /home/jovyan/work jupn python -m pytest common/tests`, and for the question box: `docker compose exec site npm test`
 
 ## New data
 
