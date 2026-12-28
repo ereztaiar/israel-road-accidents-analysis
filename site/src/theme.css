@@ -144,7 +144,8 @@ input[type='checkbox']:checked {
 
 /* The hidden state is only for people who haven't turned animations off in their system. */
 @media screen and (prefers-reduced-motion: no-preference) {
-  .reveal {
+  /* Only while coming in. Hiding happens off the screen, at once. */
+  .reveal[data-shown='true'] {
     transition: opacity 0.7s ease-out, transform 0.7s cubic-bezier(0.2, 0.8, 0.3, 1);
   }
 

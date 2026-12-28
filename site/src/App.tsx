@@ -4,6 +4,7 @@ import { StackedBarChart } from './charts/StackedBarChart'
 import { TrendChart } from './charts/TrendChart'
 import { WeekHeatmap } from './charts/WeekHeatmap'
 import { ConsentNotice } from './components/ConsentNotice'
+import { ProfileLinks } from './components/ProfileLinks'
 import { Reveal } from './components/Reveal'
 import { ThemeToggle } from './components/ThemeToggle'
 import { AccidentMap } from './map/AccidentMap'
@@ -190,6 +191,7 @@ export default function App() {
         <span>אוכלוסייה: רשות האוכלוסין וההגירה, data.gov.il</span>
         <ConsentNotice />
       </footer>
+      <ProfileLinks />
       <ThemeToggle />
     </main>
   )
