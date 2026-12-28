@@ -57,7 +57,7 @@ export function RoadSearch({ options, value, onChange }: RoadSearchProps) {
         aria-activedescendant={open && shown[active] ? `${id}-${shown[active].number}` : undefined}
         autoComplete="off"
         placeholder="חיפוש כביש"
-        className="w-[170px] ps-[10px] pe-[34px] py-[6px] ticket-small bg-ig-panel text-ig-text text-[14px]"
+        className="w-[calc(170px/var(--size,1))] ps-[10px] pe-[34px] py-[6px] ticket-small bg-ig-panel text-ig-text text-[14px]"
         value={text ?? (value === null ? '' : `כביש ${value}`)}
         onFocus={() => {
           setText('')

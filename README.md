@@ -23,6 +23,8 @@ docker compose restart site    # the site reads new data when it starts
 
 Tests: `docker compose exec -w /home/jovyan/work jupn python -m pytest common/tests`, and for the question box: `docker compose exec site npm test`
 
+The pictures in the map guide (`site/src/map/guide/`) are taken from the running site. After a change in the map or the data, take them again, on the computer itself: `node site/scripts/map-guide-images.mjs` (Node 22 or newer, and Chrome)
+
 ## New data
 
 `python check_new_data.py` compares data.gov.il with `config/source_versions.json` and lists new, updated and removed files.

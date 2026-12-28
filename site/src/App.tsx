@@ -6,8 +6,10 @@ import { TrendChart } from './charts/TrendChart'
 import { WeekHeatmap } from './charts/WeekHeatmap'
 import { ConsentNotice } from './components/ConsentNotice'
 import { ProfileLinks } from './components/ProfileLinks'
+import { AccessibilityMenu } from './components/Accessibility/AccessibilityMenu'
 import { Reveal } from './components/Reveal'
 import { SectionNav } from './components/SectionNav'
+import { keepTogether, sentencePerLine } from './lineBreaks'
 import { ThemeToggle } from './components/ThemeToggle'
 import { AccidentMap } from './map/AccidentMap'
 import { chartData } from './data/chartData.generated'
@@ -46,7 +48,7 @@ const years = `${summary.first_year}–${summary.last_year}`
 // Shown only while it is true, so new data can't leave a wrong claim on the page.
 const onlyLightFell =
   summary.light_change < 0 && summary.fatal_change >= 0 && summary.severe_change >= 0
-    ? `הירידה היא רק בתאונות קלות (ירידה של ${Math.abs(summary.light_change)}%). ייתכן שחלק ממנה נובע משינויים ברישום במשטרה.`
+    ? `הירידה היא רק בתאונות קלות (ירידה של ${Math.abs(summary.light_change)}%).\nייתכן שחלק ממנה נובע משינויים ברישום במשטרה.`
     : null
 
 // Written from the data, so the sentences always match the lines.
@@ -85,12 +87,13 @@ const [slowest, fastest] = [bySpeed[0], bySpeed[bySpeed.length - 1]]
 
 const findings = {
   trend: `בין ${summary.first_year} ל-${summary.last_year}: ${formatChange(summary.accidents_change)} במספר התאונות עם נפגעים, ו${formatChange(summary.fatal_change)} במספר התאונות הקטלניות.`,
-  map: `${percent(deadliestRoad.fatal, summary.fatal)} מהתאונות הקטלניות קרו בדרך ${deadliestRoad.road}. בדרכים האלה קרו ${percent(deadliestRoad.accidents, summary.accidents)} מכלל התאונות עם נפגעים.`,
-  hours: `הכי הרבה תאונות קורות ${hourRange(busiestHour)}. החלק הקטלני הגבוה ביותר הוא ${hourRange(deadliestHour)}: ${percent(deadliestHour.fatal, deadliestHour.accidents)} (${deadliestHour.fatal} מתוך ${deadliestHour.accidents.toLocaleString('he-IL')}).`,
-  roads: `בדרכים שבהן מותר לנסוע ${String(fastest.speed).replace('+', '')} קמ"ש ומעלה, ${percent(fastest.fatal, fastest.accidents)} מהתאונות עם נפגעים היו קטלניות, לעומת ${percent(slowest.fatal, slowest.accidents)} במהירות מותרת של ${slowest.speed}.`,
+  map: `${percent(deadliestRoad.fatal, summary.fatal)} מהתאונות הקטלניות קרו בדרך ${deadliestRoad.road}.\nבדרכים האלה קרו ${percent(deadliestRoad.accidents, summary.accidents)} מכלל התאונות עם נפגעים.`,
+  hours: `הכי הרבה תאונות קורות ${hourRange(busiestHour)}, אבל התאונות ${hourRange(deadliestHour)} הן הקטלניות ביותר.\nמתוך ${deadliestHour.accidents.toLocaleString('he-IL')} תאונות שקרו בשעה הזו, ${deadliestHour.fatal} היו קטלניות (${percent(deadliestHour.fatal, deadliestHour.accidents)}).`,
+  roads: `בדרכים שבהן מותר לנסוע ${String(fastest.speed).replace('+', '')} קמ"ש ומעלה, ${percent(fastest.fatal, fastest.accidents)} מהתאונות עם נפגעים היו קטלניות,\nלעומת ${percent(slowest.fatal, slowest.accidents)} במהירות מותרת של ${slowest.speed}.`,
 }
 
 const pageSections = [
+  { id: 'top', label: 'ראשי' },
   { id: 'trend', label: 'מגמה' },
   { id: 'map', label: 'מפה' },
   { id: 'hours', label: 'שעות' },
@@ -107,20 +110,49 @@ const stats: { label: string; value: string; note: string; warning?: string | nu
   { label: 'תאונות קשות', value: summary.severe.toLocaleString('he-IL'), note: formatChange(summary.severe_change) },
 ]
 
-const notes = [
-  peopleNote,
-  'הקובץ כולל רק תאונות שדווחו למשטרה ונחקרו. לפי הלמ"ס, שינויים בקריטריונים של המשטרה לפתיחת תיקים משפיעים על ההשוואה בין שנים.',
-  'חומרת התאונה נקבעת משילוב של נתוני המשטרה ובתי החולים.',
-  'המפה והתשובות לשאלות כוללות רק תאונות שמיקומן נרשם. לכן המספרים בהן נמוכים מעט מאלה שבגרפים.',
-  'במפה, תאונת הולכי רגל היא תאונה שסוגה "פגיעה בהולך רגל". כל שאר הסוגים מופיעים כ"רכבים בלבד".',
-  'במפה מוצגים המרחבים המשטרתיים שלפני הקמת מרחב אייל ב-2026, גם אם גבולותיהם השתנו מאז 2020.',
-  'במפה מוצגות תמיד 15 הערים עם מספר התושבים הרשומים הגדול ביותר, ועוד 10 ערים קטנות יותר ברחבי הארץ. שאר היישובים מופיעים בהגדלת המפה, ומיקומם משוער לפי מיקומי התאונות בהם. הכבישים בין 25 הערים הם הדרך הקצרה ביותר במרחק בין כל שתי ערים, בכבישים ממוספרים בלבד. אפליקציית ניווט עשויה לבחור דרך אחרת, לפי זמן הנסיעה.',
-  'במפה, המספרים של כביש כוללים רק תאונות מחוץ לערים, כי לתאונות בתוך ערים לא נרשם מספר כביש. תאונה בצומת של שני כבישים ממוספרים נספרת בשניהם.',
-  'הנתונים אינם מותאמים לגודל האוכלוסייה או לנפח התנועה, ולכן אי אפשר להסיק מהם איזה אזור מסוכן יותר.',
+interface Note { title: string; text: string }
+
+const dataNotes: Note[] = [
+  { title: 'תאונות, לא אנשים', text: peopleNote.slice(peopleNote.indexOf('.') + 2) },
+  { title: 'רק תאונות שדווחו', text: 'הקובץ כולל רק תאונות שדווחו למשטרה ונחקרו. לפי הלמ"ס, שינויים בקריטריונים של המשטרה לפתיחת תיקים משפיעים על ההשוואה בין שנים.' },
+  { title: 'חומרת התאונה', text: 'נקבעת משילוב של נתוני המשטרה ובתי החולים.' },
+  { title: 'לא מדד לסיכון', text: 'הנתונים אינם מותאמים לגודל האוכלוסייה או לנפח התנועה, ולכן אי אפשר להסיק מהם איזה אזור מסוכן יותר.' },
 ]
 
-// The margin keeps the heading below the menu after a jump.
-const sectionClass = 'scroll-mt-[44px] border-b border-ig-border last:border-b-0 px-[80px] py-[56px] max-ig-mobile:px-[20px] max-ig-mobile:py-[36px]'
+const mapNotes: Note[] = [
+  { title: 'רק תאונות עם מיקום', text: 'המפה והתשובות לשאלות כוללות רק תאונות שמיקומן נרשם. לכן המספרים בהן נמוכים מעט מאלה שבגרפים.' },
+  { title: 'הולכי רגל', text: 'תאונה שסוגה "פגיעה בהולך רגל". כל שאר הסוגים מופיעים כ"רכבים בלבד".' },
+  { title: 'מרחבים משטרתיים', text: 'מוצגים המרחבים שלפני הקמת מרחב אייל ב-2026, גם אם גבולותיהם השתנו מאז 2020.' },
+  { title: 'ערים ויישובים', text: 'מוצגות תמיד 15 הערים עם מספר התושבים הרשומים הגדול ביותר, ועוד 10 ערים קטנות יותר ברחבי הארץ. שאר היישובים מופיעים בהגדלת המפה, ומיקומם משוער לפי מיקומי התאונות בהם.' },
+  { title: 'הכבישים בין הערים', text: 'הדרך הקצרה ביותר במרחק בין כל שתי ערים מתוך ה-25, בכבישים ממוספרים בלבד. אפליקציית ניווט עשויה לבחור דרך אחרת, לפי זמן הנסיעה.' },
+  { title: 'מספרים של כביש', text: 'כוללים רק תאונות מחוץ לערים, כי לתאונות בתוך ערים לא נרשם מספר כביש. תאונה בצומת של שני כבישים ממוספרים נספרת בשניהם.' },
+]
+
+const sources: { label: string; name: string; href?: string }[] = [
+  { label: 'תאונות', name: 'הלמ"ס, data.gov.il', href: 'https://data.gov.il/he/datasets/lamas/2023-puf' },
+  { label: 'גבולות המרחבים', name: 'משטרת ישראל', href: 'https://data.gov.il/he/datasets/israel-police/police_boundaries' },
+  { label: 'כבישים וצמתים', name: 'משרד התחבורה', href: 'https://data.gov.il/he/datasets/ministry_of_transport/roadnumbers' },
+  { label: 'אוכלוסייה', name: 'רשות האוכלוסין וההגירה, data.gov.il' },
+]
+
+function NotesCard({ title, notes }: { title: string; notes: Note[] }) {
+  return (
+    <div className="bg-ig-panel ticket px-[26px] py-[22px] h-full min-w-0">
+      <h3 className="font-poster font-normal text-[20px] leading-[1.3] text-ig-text mt-0 mb-[14px]">{title}</h3>
+      <dl className="m-0 grid gap-[14px]">
+        {notes.map((note) => (
+          <div key={note.title}>
+            <dt className="text-[15px] font-semibold text-ig-text">{note.title}</dt>
+            <dd className="m-0 text-[14px] leading-[1.55] text-ig-body text-pretty">{note.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )
+}
+
+// On a phone, the margin keeps the heading below the menu after a jump.
+const sectionClass = 'max-ig-mobile:scroll-mt-[44px] border-b border-ig-border last:border-b-0 px-[80px] py-[56px] max-ig-mobile:px-[20px] max-ig-mobile:py-[36px]'
 const headingClass = 'ribbon text-[26px] leading-[1.3] m-0 max-ig-mobile:text-[22px]'
 const gridClass = 'grid grid-cols-2 gap-[20px] max-ig-mobile:grid-cols-1'
 
@@ -133,7 +165,7 @@ function SectionHeading({ children, finding }: { children: string; finding?: str
     </Reveal>
     {finding && (
       <Reveal from="right" delay={120} className="mb-[28px]">
-        <p className="m-0 max-w-[900px] text-[20px] leading-[1.5] font-semibold text-ig-text max-ig-mobile:text-[17px]">{finding}</p>
+        <p className="m-0 max-w-[900px] whitespace-pre-line text-[20px] leading-[1.5] font-semibold text-ig-text max-ig-mobile:text-[17px]">{keepTogether(finding)}</p>
       </Reveal>
     )}
     </>
@@ -142,8 +174,9 @@ function SectionHeading({ children, finding }: { children: string; finding?: str
 
 export default function App() {
   return (
-    <main className="font-sans text-ig-text max-w-[1400px] mx-auto overflow-x-clip">
-      <header className={`${sectionClass} text-center`}>
+    <main className="font-sans text-ig-text max-w-[1488px] mx-auto overflow-x-clip ig-mobile:ps-[88px]">
+      <a href="#trend" className="sr-only focus:not-sr-only focus:fixed focus:z-60 focus:top-[8px] focus:start-[8px] focus:px-[16px] focus:py-[10px] focus:bg-ig-panel focus:text-ig-text focus:border-2 focus:border-ig-line">דילוג לתוכן</a>
+      <header id="top" className={`${sectionClass} text-center`}>
         <Reveal from="top">
           <div className="flex justify-center mb-[18px]"><Ornament kind="dot" /></div>
           <h1 className="poster-title text-[68px] leading-[1.1] m-0 max-ig-mobile:text-[38px]">תאונות דרכים עם נפגעים בישראל</h1>
@@ -159,12 +192,12 @@ export default function App() {
                 <div className="text-[14px] text-ig-body">
                   {stat.note} בין {summary.first_year} ל-{summary.last_year}
                 </div>
-                {stat.warning && <div className="text-[14px] text-ig-amber-text leading-[1.45] mt-[8px]">{stat.warning}</div>}
+                {stat.warning && <div className="whitespace-pre-line text-[14px] text-ig-amber-text leading-[1.45] mt-[8px]">{stat.warning}</div>}
               </div>
             </Reveal>
           ))}
         </div>
-        <p className="text-[15px] text-ig-body leading-[1.6] max-w-[760px] mt-[26px] mb-0 mx-auto">{peopleNote}</p>
+        <p className="whitespace-pre-line text-[15px] text-ig-body leading-[1.6] max-w-[760px] mt-[26px] mb-0 mx-auto">{sentencePerLine(peopleNote)}</p>
       </header>
       <SectionNav sections={pageSections} />
 
@@ -181,7 +214,7 @@ export default function App() {
       </section>
 
       <section id="map" className={sectionClass}>
-        <SectionHeading finding={findings.map}>איפה קורות התאונות</SectionHeading>
+        <SectionHeading finding={findings.map}>מפת התאונות</SectionHeading>
         <Reveal className="h-full">
           <AccidentMap entry={entry('accident-map')} labels={labels} recorded={summary.accidents} />
         </Reveal>
@@ -219,24 +252,26 @@ export default function App() {
 
       <footer id="notes" className={sectionClass}>
         <SectionHeading>מה חשוב לדעת על הנתונים</SectionHeading>
-        <ul className="text-[16px] leading-[1.7] text-ig-body max-w-[760px] ps-[20px] list-disc">
-          {notes.map((note) => (
-            <li key={note}>{note}</li>
+        <div className={gridClass}>
+          <Reveal><NotesCard title="על הנתונים" notes={dataNotes} /></Reveal>
+          <Reveal delay={120}><NotesCard title="על המפה" notes={mapNotes} /></Reveal>
+        </div>
+        <h3 className="font-poster font-normal text-[20px] leading-[1.3] text-ig-text mt-[36px] mb-[14px]">מקורות</h3>
+        <dl className="m-0 grid grid-cols-4 gap-x-[20px] gap-y-[14px] border-t-[1.5px] border-ig-line pt-[14px] max-ig-mobile:grid-cols-1">
+          {sources.map(({ label, name, href }) => (
+            <div key={label}>
+              <dt className="text-[13px] text-ig-text-muted">{label}</dt>
+              <dd className="m-0 text-[15px] text-ig-text">{href ? <a className="text-ig-mono-accent underline underline-offset-[3px]" href={href}>{name}</a> : name}</dd>
+            </div>
           ))}
-        </ul>
-        <a className="text-ig-mono-accent" href="https://data.gov.il/he/datasets/lamas/2023-puf">מקור הנתונים: data.gov.il</a>
-        {' · '}
-        <a className="text-ig-mono-accent" href="https://data.gov.il/he/datasets/israel-police/police_boundaries">גבולות המרחבים: משטרת ישראל</a>
-        {' · '}
-        <a className="text-ig-mono-accent" href="https://data.gov.il/he/datasets/ministry_of_transport/roadnumbers">כבישים וצמתים: משרד התחבורה</a>
-        {' · '}
-        <span>אוכלוסייה: רשות האוכלוסין וההגירה, data.gov.il</span>
-        {' · '}
-        <a className="text-ig-mono-accent" href={`${import.meta.env.BASE_URL}llms.txt`}>הנתונים באנגלית לכלי AI: llms.txt</a>
-        {' · '}
-        <a className="text-ig-mono-accent" href={`${import.meta.env.BASE_URL}fonts-license.txt`}>רישיון הגופנים</a>
+        </dl>
+        <div className="flex flex-wrap gap-x-[24px] gap-y-[10px] mt-[22px] text-[14px] max-ig-mobile:flex-col max-ig-mobile:items-start">
+          <a className="text-ig-mono-accent underline underline-offset-[3px]" href={`${import.meta.env.BASE_URL}llms.txt`}>הנתונים באנגלית לכלי AI (llms.txt)</a>
+          <a className="text-ig-mono-accent underline underline-offset-[3px]" href={`${import.meta.env.BASE_URL}fonts-license.txt`}>רישיון הגופנים</a>
+        </div>
         <ConsentNotice />
       </footer>
+      <AccessibilityMenu />
       <ProfileLinks />
       <ThemeToggle />
     </main>

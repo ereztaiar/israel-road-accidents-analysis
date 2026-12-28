@@ -50,6 +50,7 @@ export function SimpleBarChart({ entry, labels, categoryKey, valueKey, layout, s
     <ChartCard entry={entry} labels={labels}>
       <ResponsiveContainer width="100%" height={rows ? entry.data.length * (wholeKey ? 46 : 34) + 20 : 280}>
         <BarChart
+          aria-label={`${entry.title}. המספרים מופיעים בטבלה שמתחת.`}
           data={data}
           layout={rows ? 'vertical' : 'horizontal'}
           margin={{ top: rows ? 8 : 36, right: rows ? 72 : 8, bottom: 8, left: 8 }}
@@ -97,7 +98,7 @@ export function SimpleBarChart({ entry, labels, categoryKey, valueKey, layout, s
           <svg width="16" height="16" aria-hidden="true"><Star x={8} y={8.5} size={7} fill={red} /></svg>
           הערך הגבוה ביותר
         </span>
-        {wholeKey && !rows && <span>המספר הקטן שמתחת לציר: כמה תאונות עם נפגעים היו.</span>}
+        {wholeKey && !rows && <span>מתחת לציר: מספר התאונות עם נפגעים.</span>}
       </div>
     </ChartCard>
   )

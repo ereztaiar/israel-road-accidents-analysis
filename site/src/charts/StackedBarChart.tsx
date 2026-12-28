@@ -24,7 +24,7 @@ export function StackedBarChart({ entry, labels, categoryKey, valueKeys, totalKe
   return (
     <ChartCard entry={entry} labels={labels}>
       <ResponsiveContainer width="100%" height={300}>
-        <BarChart data={entry.data} margin={{ top: 20, right: 8, bottom: 8, left: 8 }}>
+        <BarChart aria-label={`${entry.title}. המספרים מופיעים בטבלה שמתחת.`} data={entry.data} margin={{ top: 20, right: 8, bottom: 8, left: 8 }}>
           <CartesianGrid vertical={false} stroke={chrome.gridline} strokeDasharray="1 5" strokeLinecap="round" />
           <XAxis dataKey={categoryKey} tick={tick} axisLine={groundLine(theme)} tickLine={false} tickMargin={6} />
           <YAxis tick={tick} tickFormatter={formatNumber} axisLine={false} tickLine={false} width={56} />

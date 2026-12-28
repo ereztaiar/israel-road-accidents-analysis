@@ -14,6 +14,8 @@ import { AskBox } from './AskBox'
 import { FilterIcon, type FilterIconName } from './FilterIcon'
 import { findHotspots } from './hotspots'
 import { addLabels } from './labels'
+import { wantsNoMotion } from '../components/Accessibility/settings'
+import { MapGuide } from './MapGuide'
 import { RoadSearch } from './RoadSearch'
 
 // Vite moves the library, so it can't find its own worker file.
@@ -56,6 +58,9 @@ const hotspotRamp: [density: number, color: string][] = [
 // Where each color of the one-hue ramp starts, as a share of the busiest place. The low steps are close
 // together, so quiet roads still show, and only the busiest place gets the darkest color.
 const heatSteps = [0.015, 0.06, 0.2, 0.5, 1]
+
+/** Moves the map at once for those who don't want animations. */
+const still = () => (wantsNoMotion() ? { animate: false } : {})
 
 const buttonClass = 'inline-flex items-center gap-[7px] px-[12px] py-[5px] ticket-small text-[14px] cursor-pointer aria-pressed:bg-ig-red aria-pressed:text-[#fffaf0]'
 const selectClass = 'ps-[34px] pe-[10px] py-[5px] ticket-small bg-ig-panel text-ig-text text-[14px]'
@@ -271,6 +276,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
         // The page scrolls past the map: zooming needs Ctrl, or two fingers on a phone.
         cooperativeGestures: true,
         locale: {
+          'Map.Title': 'מפת התאונות',
           'CooperativeGesturesHandler.WindowsHelpText': 'להגדלת המפה: Ctrl וגלילה',
           'CooperativeGesturesHandler.MacHelpText': 'להגדלת המפה: ⌘ וגלילה',
           'CooperativeGesturesHandler.MobileHelpText': 'להזזת המפה: שתי אצבעות',
@@ -579,10 +585,10 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     for (const { properties, geometry } of regions?.features ?? []) {
       if (names.includes(properties?.police_region)) extend(bounds, geometry.coordinates)
     }
-    if (!bounds.isEmpty()) map?.fitBounds(bounds, { padding: 40 })
+    if (!bounds.isEmpty()) map?.fitBounds(bounds, { padding: 40, ...still() })
   }
 
-  const showCountry = () => mapRef.current?.fitBounds(ISRAEL, { padding: roomForSearch(container.current) })
+  const showCountry = () => mapRef.current?.fitBounds(ISRAEL, { padding: roomForSearch(container.current), ...still() })
 
   // Everything as it was when the page opened.
   const reset = () => {
@@ -619,7 +625,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
       for (const [longitude, latitude] of lines.flat()) bounds.extend([longitude, latitude])
     }
     // A few road numbers in the accidents aren't in the road file.
-    if (!bounds.isEmpty()) mapRef.current?.fitBounds(bounds, { padding: 40, maxZoom: 13 })
+    if (!bounds.isEmpty()) mapRef.current?.fitBounds(bounds, { padding: 40, maxZoom: 13, ...still() })
   }
 
   // Show the question on the map.
@@ -640,7 +646,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
       const [longitudes, latitudes] = [inCity.map((i) => file.longitude[i] / 1e5), inCity.map((i) => file.latitude[i] / 1e5)]
       mapRef.current?.fitBounds(
         [[quantile(longitudes, 0.03), quantile(latitudes, 0.03)], [quantile(longitudes, 0.97), quantile(latitudes, 0.97)]],
-        { padding: 60, maxZoom: 13.5 },
+        { padding: 60, maxZoom: 13.5, ...still() },
       )
     }
   }
@@ -686,12 +692,13 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     const [name, longitude, latitude] = file.junctions[index]
     setShowJunctions(true)
     setHovered({ title: name, detail: `מרחב משטרתי ${junctionRegion[index]}`, counts: { of: 'junctions', index } })
-    mapRef.current?.flyTo({ center: [longitude, latitude], zoom: 13 })
+    mapRef.current?.flyTo({ center: [longitude, latitude], zoom: 13, ...still() })
   }
 
   return (
     <ChartCard entry={table} labels={labels}>
       <div dir="rtl">
+        <MapGuide />
         <AskBox key={askKey} file={file} localities={localities} onAnswer={showQuestion} onClear={clearQuestion} />
         <button
           type="button"
@@ -757,7 +764,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
             <button type="button" className={buttonClass} aria-label={`הסרת הסינון: ${filters.place.name}`} onClick={() => setFilters({ ...filters, place: null })}>
               <FilterIcon name={filters.place.kind === 'city' ? 'cities' : 'regions'} />
               {filters.place.name}
-              <span className="text-ig-red" aria-hidden="true">✕</span>
+              <span className="text-ig-amber-text" aria-hidden="true">✕</span>
             </button>
           )}
         </div>

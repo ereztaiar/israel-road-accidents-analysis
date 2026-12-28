@@ -13,7 +13,7 @@ export function WeekHeatmap({ entry, labels }: { entry: ChartDataEntry; labels: 
 
   return (
     <ChartCard entry={entry} labels={labels}>
-      <div className="overflow-x-auto @container">
+      <div className="overflow-x-auto @container" tabIndex={0} role="img" aria-label={`${entry.title}. המספרים מופיעים בטבלה שמתחת.`}>
         <div className="grid gap-[2px] min-w-[640px] px-[8px]" style={{ gridTemplateColumns: 'repeat(24, minmax(0, 1fr)) 56px' }}>
           {days.map((day, row) => [
             // Drawn first, so it frames the whole row from behind.

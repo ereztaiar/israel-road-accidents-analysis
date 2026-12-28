@@ -19,6 +19,7 @@
   --ig-red: #b8443f;
   --ig-line: #6fa3ab;
   --ig-heat: #6fc3d2;
+  --ig-title: #dd6a63;
 }
 
 :root[data-theme='light'] {
@@ -39,6 +40,38 @@
   --ig-red: #c0463f;
   --ig-line: #1f5f6b;
   --ig-heat: #14505c;
+  --ig-title: #c0463f;
+}
+
+/* High contrast, from the accessibility menu. */
+:root[data-contrast] {
+  --ig-bg: #000;
+  --ig-paper-edge: #000;
+  --ig-panel: #0b0b0b;
+  --ig-text: #fff;
+  --ig-text-muted: #f0f0f0;
+  --ig-mono-accent: #9be7f5;
+  --ig-body: #fff;
+  --ig-amber-text: #ffb3ad;
+  --ig-border: #b5b5b5;
+  --ig-red: #b3261e;
+  --ig-line: #9be7f5;
+  --ig-title: #ff9d96;
+}
+
+:root[data-contrast][data-theme='light'] {
+  --ig-bg: #fff;
+  --ig-paper-edge: #fff;
+  --ig-panel: #fff;
+  --ig-text: #000;
+  --ig-text-muted: #262626;
+  --ig-mono-accent: #003f4c;
+  --ig-body: #000;
+  --ig-amber-text: #8c150d;
+  --ig-border: #595959;
+  --ig-red: #9c1c14;
+  --ig-line: #003f4c;
+  --ig-title: #9c1c14;
 }
 
 @theme inline {
@@ -87,7 +120,7 @@
 @utility poster-title {
   font-family: var(--font-poster);
   font-weight: 400;
-  color: var(--ig-red);
+  color: var(--ig-title);
   text-shadow: 1px 1px 0 var(--ig-bg), 3px 3px 0 var(--ig-line);
 }
 
@@ -103,6 +136,49 @@
     linear-gradient(#fffaf0 0 0) 0 calc(100% - 4px) / 100% 1px no-repeat,
     var(--ig-red);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 20px 50%);
+}
+
+/* An item of the menu. --swell goes from 0 to 1 as the mouse comes near, --ink is the color of the tab. */
+@utility menu-tab {
+  @media (width < 900px) {
+    padding: 9px 7px;
+    font-size: 15px;
+    color: var(--ig-text);
+    border-bottom: 3px solid transparent;
+
+    &[aria-current] {
+      font-weight: 600;
+      border-color: var(--ig-amber-text);
+    }
+  }
+
+  @media (width >= 900px) {
+    --rest: 96px;
+    width: calc(var(--rest) + (152px - var(--rest)) * var(--swell));
+    padding-inline: 14px 16px;
+    justify-content: flex-end;
+    font-family: var(--font-poster);
+    font-size: calc(17px + 9px * var(--swell));
+    white-space: nowrap;
+    color: #fffaf0;
+    background: linear-gradient(#fffaf0 0 0) 4px 0 / 1px 100% no-repeat, var(--ink);
+    border-start-end-radius: 8px;
+    border-end-end-radius: 8px;
+
+    &[aria-current] {
+      --rest: 120px;
+
+      &::before {
+        content: '★' / '';
+        margin-inline-end: 7px;
+        font-size: 0.8em;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: width 0.15s ease-out, font-size 0.15s ease-out;
+    }
+  }
 }
 
 input[type='checkbox'] {
@@ -121,9 +197,52 @@ input[type='checkbox']:checked {
   background: var(--ig-red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fffaf0' stroke-width='2.6'%3E%3Cpath d='M3 8.5l3.5 3.5L13 4'/%3E%3C/svg%3E") center / 14px no-repeat;
 }
 
+/* No single word left alone on the last line. */
+p, li, h2, h3, summary {
+  text-wrap: pretty;
+}
+
 :focus-visible {
   outline: 2px solid var(--ig-amber);
   outline-offset: 2px;
+}
+
+/* The menu moves the focus to a section, only so that the Tab key goes on from there. */
+[tabindex='-1']:focus-visible {
+  outline: none;
+}
+
+::placeholder {
+  color: var(--ig-text-muted);
+  opacity: 1;
+}
+
+/* The size from the accessibility menu. The map keeps its size, because it reads the mouse in unscaled pixels. */
+#root {
+  zoom: var(--size, 1);
+}
+
+.maplibregl-map {
+  zoom: calc(1 / var(--size, 1));
+}
+
+/* No animations, from the accessibility menu. */
+[data-still] *,
+[data-still] *::before,
+[data-still] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+[data-still] .reveal {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+.maplibregl-ctrl-group button:focus-visible {
+  outline: 2px solid var(--ig-amber);
+  outline-offset: -3px;
+  box-shadow: none;
 }
 
 .maplibregl-ctrl-group:not(:empty) {

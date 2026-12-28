@@ -94,7 +94,7 @@ export function AskBox({ file, localities, onAnswer, onClear }: AskBoxProps) {
             onChange={(event) => setText(event.target.value)}
           />
           {(text || reply) && (
-            <button type="button" className="absolute end-[4px] inset-y-0 w-[40px] text-[17px] text-ig-red cursor-pointer" aria-label="ניקוי השאלה" title="ניקוי השאלה" onClick={clear}>✕</button>
+            <button type="button" className="absolute end-[4px] inset-y-0 w-[40px] text-[17px] text-ig-amber-text cursor-pointer" aria-label="ניקוי השאלה" title="ניקוי השאלה" onClick={clear}>✕</button>
           )}
         </div>
         {speech.supported && (

@@ -24,6 +24,12 @@
     <script type="application/ld+json">%STRUCTURED_DATA%</script>
     <script>
       document.documentElement.dataset.theme = localStorage.getItem('accidents-theme') === 'dark' ? 'dark' : 'light'
+      try {
+        const chosen = JSON.parse(localStorage.getItem('accidents-accessibility') ?? '{}')
+        document.documentElement.style.setProperty('--size', chosen.size ?? 1)
+        document.documentElement.toggleAttribute('data-contrast', chosen.contrast === true)
+        document.documentElement.toggleAttribute('data-still', chosen.still === true)
+      } catch {}
     </script>
   </head>
   <body>

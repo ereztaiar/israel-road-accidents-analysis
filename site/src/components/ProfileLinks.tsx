@@ -16,10 +16,10 @@ const links = [
   },
 ]
 
-/** Round links in the corner, above the light/dark button. */
+/** Round links in the corner, above the light/dark button. On phones they would cover the page, so they come at its end. */
 export function ProfileLinks() {
   return (
-    <nav aria-label="קישורים" className="fixed z-50 bottom-[86px] end-[28px] grid gap-[10px] max-ig-mobile:bottom-[68px] max-ig-mobile:end-[16px] max-ig-mobile:gap-[8px]">
+    <nav aria-label="קישורים" className="fixed z-50 bottom-[86px] end-[28px] grid gap-[10px] max-ig-mobile:static max-ig-mobile:flex max-ig-mobile:justify-center max-ig-mobile:pt-[8px] max-ig-mobile:pb-[28px]">
       {links.map(({ label, url, icon }) => (
         <a
           key={url}

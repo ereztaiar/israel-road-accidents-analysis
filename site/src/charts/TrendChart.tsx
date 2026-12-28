@@ -33,7 +33,7 @@ export function TrendChart({ entry, labels, categoryKey, valueKeys, takeaways }:
   return (
     <ChartCard entry={entry} labels={labels} takeaways={takeaways}>
       <ResponsiveContainer width="100%" height={300}>
-        <AreaChart data={entry.data} margin={{ top: 36, right: 24, bottom: 8, left: 8 }}>
+        <AreaChart aria-label={`${entry.title}. המספרים מופיעים בטבלה שמתחת.`} data={entry.data} margin={{ top: 36, right: 24, bottom: 8, left: 8 }}>
           <CartesianGrid stroke={chrome.gridline} strokeDasharray="1 5" strokeLinecap="round" vertical={false} />
           <XAxis dataKey={categoryKey} tick={tick} axisLine={groundLine(theme)} tickLine={false} tickMargin={6} />
           <YAxis tick={tick} tickFormatter={formatNumber} axisLine={false} tickLine={false} width={56} domain={[0, ticks[ticks.length - 1]]} ticks={ticks} />
