@@ -6,7 +6,8 @@ const dot = (cx: number, cy: number, r: number) => <circle cx={cx} cy={cy} r={r}
 const icons = {
   heat: <path d="M12 2.5c.8 4 6 6 6 11.5a6 6 0 0 1-12 0c0-2.600 1.600-4 2.600-6 1.200.8 1.800 1.800 2 3 1.400-2 2-5 1.400-8.500z" />,
   hotspots: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" />{dot(12, 12, 1.8)}</>,
-  regions: <path d="M3 6l6-2.500 6 2.500 6-2.500v14.500l-6 2.500-6-2.500-6 2.500zM9 3.500V18M15 6v14.500" />,
+  // A police badge, because these are police regions: a shield with a six-pointed star.
+  regions: <><path d="M12 2l8.500 3v6.500c0 5-3.500 8.500-8.500 10.500-5-2-8.500-5.500-8.500-10.500V5z" /><path d="M12 6.500l4.200 7.200H7.800zM12 16.300l4.200-7.200H7.800z" fill="currentColor" stroke="none" /></>,
   everyone: <><circle cx="8.500" cy="7.500" r="3.300" /><path d="M2.500 20c0-4 2.500-6.500 6-6.500s6 2.500 6 6.500M15.500 4.500a3.300 3.300 0 0 1 0 6M17.500 14c2.500.7 4 3 4 6" /></>,
   pedestrian: <>{dot(13, 3.8, 2.3)}<path d="M12.500 8.500l-1.500 6 3.500 3 1 4.500M11 14.500L9.500 18l-3 4M12.500 8.500L8 10.500l-1 3.500M12.500 8.500l2.500 3.500 3.500 1" /></>,
   vehicle: <><path d="M5 11l2-5.500h10L19 11M3.500 11h17v6.500h-17zM5.500 17.500V20M18.500 17.500V20" />{dot(7.3, 14.3, 1.3)}{dot(16.7, 14.3, 1.3)}</>,
