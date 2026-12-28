@@ -22,7 +22,8 @@ Tests: `docker compose exec -w /home/jovyan/work jupn python -m pytest common/te
 
 `python check_new_data.py` compares data.gov.il with `config/source_versions.json` and lists new, updated and removed files.
 For a new year: add its data and dictionary links to `config/sources.json`, set `FORCE_DOWNLOAD=True` in `.env`, run
-`docker compose up -d` and the pipeline, check the years written in the texts, then run `python check_new_data.py --save`.
+`docker compose up -d` and the pipeline, check the years written in the texts and in the picture `site/public/share.png`
+(shown when the site is shared), then run `python check_new_data.py --save`.
 
 ## Layout
 
