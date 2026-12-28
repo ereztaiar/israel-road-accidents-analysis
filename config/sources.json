@@ -1,0 +1,139 @@
+{
+  "dataset": "תאונות דרכים עם נפגעים - PUF 2020-2024",
+  "publisher": "הלשכה המרכזית לסטטיסטיקה",
+  "page": "https://data.gov.il/he/datasets/lamas/2023-puf",
+  "note": "codebook files are disabled: the API returns that XLSX as one column of codes with no labels. The dictionary files hold the same codes with their labels.",
+  "files": [
+    {
+      "name": "codebook_2024",
+      "kind": "codebook",
+      "year": 2024,
+      "url": "https://data.gov.il/api/3/action/datastore_search?resource_id=16e2b661-2c27-4dee-a068-f664ba8602ec",
+      "enabled": false
+    },
+    {
+      "name": "data_2024",
+      "kind": "data",
+      "year": 2024,
+      "url": "https://data.gov.il/api/3/action/datastore_search?resource_id=05d14adb-fe54-49f7-b7ce-f30348e2d959",
+      "enabled": true
+    },
+    {
+      "name": "dictionary_2024",
+      "kind": "dictionary",
+      "year": 2024,
+      "url": "https://data.gov.il/api/3/action/datastore_search?resource_id=c557fe0c-5f18-41ff-b756-44d26ed4aee4",
+      "enabled": true
+    },
+    {
+      "name": "codebook_2023",
+      "kind": "codebook",
+      "year": 2023,
+      "url": "https://data.gov.il/api/3/action/datastore_search?resource_id=9280f580-1b18-4f92-a61b-84e5dd1554ec",
+      "enabled": false
+    },
+    {
+      "name": "data_2023",
+      "kind": "data",
+      "year": 2023,
+      "url": "https://data.gov.il/api/3/action/datastore_search?resource_id=ae0f1679-139f-4e69-a869-a60d5d76518b",
+      "enabled": true
+    },
+    {
+      "name": "dictionary_2023",
+      "kind": "dictionary",
+      "year": 2023,
+      "url": "https://data.gov.il/api/3/action/datastore_search?resource_id=6ba1e593-36c6-48e0-9913-46afc1493102",
+      "enabled": true
+    },
+    {
+      "name": "codebook_2022",
+      "kind": "codebook",
+      "year": 2022,
+      "url": "https://data.gov.il/api/3/action/datastore_search?resource_id=b290e263-81d3-4607-a557-f4ad6ab05b05",
+      "enabled": false
+    },
+    {
+      "name": "data_2022",
+      "kind": "data",
+      "year": 2022,
+      "url": "https://data.gov.il/api/3/action/datastore_search?resource_id=ede3f02a-f9aa-4a6f-9eca-4c11a06f0043",
+      "enabled": true
+    },
+    {
+      "name": "dictionary_2022",
+      "kind": "dictionary",
+      "year": 2022,
+      "url": "https://data.gov.il/api/3/action/datastore_search?resource_id=0bc58775-fed9-4ec2-bd8a-208c4a6c6f53",
+      "enabled": true
+    },
+    {
+      "name": "codebook_2021",
+      "kind": "codebook",
+      "year": 2021,
+      "url": "https://data.gov.il/api/3/action/datastore_search?resource_id=c8d83288-eea5-49a5-b9fe-2d632f10d1bb",
+      "enabled": false
+    },
+    {
+      "name": "data_2021",
+      "kind": "data",
+      "year": 2021,
+      "url": "https://data.gov.il/api/3/action/datastore_search?resource_id=6957e7c2-6d68-4332-bbc8-2ee8d5ba6bd6",
+      "enabled": true
+    },
+    {
+      "name": "dictionary_2021",
+      "kind": "dictionary",
+      "year": 2021,
+      "url": "https://data.gov.il/api/3/action/datastore_search?resource_id=589eda92-7c09-4e43-a553-db5e8e8c31a4",
+      "enabled": true
+    },
+    {
+      "name": "codebook_2020",
+      "kind": "codebook",
+      "year": 2020,
+      "url": "https://data.gov.il/api/3/action/datastore_search?resource_id=882ebc3f-765b-4cd3-8883-5ad66e95d9b8",
+      "enabled": false
+    },
+    {
+      "name": "data_2020",
+      "kind": "data",
+      "year": 2020,
+      "url": "https://data.gov.il/api/3/action/datastore_search?resource_id=70a93f04-2ffe-4b02-a062-a818600a5b67",
+      "enabled": true
+    },
+    {
+      "name": "dictionary_2020",
+      "kind": "dictionary",
+      "year": 2020,
+      "url": "https://data.gov.il/api/3/action/datastore_search?resource_id=b1b7b2b1-e04b-4704-a929-792f19c6019b",
+      "enabled": true
+    }
+  ],
+  "map_layers": {
+    "police_boundaries": {
+      "publisher": "משטרת ישראל",
+      "page": "https://data.gov.il/he/datasets/israel-police/police_boundaries",
+      "url": "https://data.gov.il/dataset/d01a5ee3-9198-44a3-8eec-4120423cc45f/resource/98b01a9d-09d1-4c9a-aaef-5f78bae6a319/download/policestationboundaries.gdb.zip",
+      "file": "policestationboundaries.gdb.zip"
+    },
+    "roads": {
+      "publisher": "משרד התחבורה והבטיחות בדרכים",
+      "page": "https://data.gov.il/he/datasets/ministry_of_transport/roadnumbers",
+      "url": "https://data.gov.il/dataset/d8767745-df2c-4cd0-9972-9c410d5b7523/resource/7851c742-47fc-41ea-ae7d-b1eee0f0eac4/download/roadnumbers.zip",
+      "file": "roadnumbers.zip"
+    },
+    "junction_names": {
+      "publisher": "משרד התחבורה והבטיחות בדרכים",
+      "page": "https://data.gov.il/he/datasets/ministry_of_transport/zmt_names",
+      "url": "https://data.gov.il/dataset/edd190b6-e9da-4c68-9b0e-cae1ae2ba14b/resource/51502a99-fe5a-4579-aff3-2d59b3e7cd81/download/zmt_names.zip",
+      "file": "zmt_names.zip"
+    },
+    "population": {
+      "publisher": "רשות האוכלוסין וההגירה",
+      "note": "residents by city and age, updated every week; the same dataset the police_crimes project uses",
+      "url": "https://data.gov.il/api/3/action/datastore_search?resource_id=64edd0ee-3d5d-43ce-8562-c336c24dbc1f",
+      "file": "population.csv"
+    }
+  }
+}

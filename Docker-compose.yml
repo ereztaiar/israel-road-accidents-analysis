@@ -1,0 +1,41 @@
+# Host ports differ from police_crimes (8080 / 4041 / 5173) so both stacks can run together.
+services:
+    jupn:
+        build: .
+        image: ${NOTEBOOK_IMAGE_TAG:-accidents-nb:0.1.0}
+        ports:
+            - 127.0.0.1:8082:8888
+        volumes:
+            - ./:/home/jovyan/work
+        # Live sharing is off: its stored history showed cells as empty after a notebook file was edited outside Jupyter.
+        command: "start-notebook.sh --IdentityProvider.token=${TOKEN:?copy .env.example to .env and set TOKEN} --YDocExtension.disable_rtc=True"
+        cpus: ${JUPYTER_CPUS:-4}
+        mem_limit: ${JUPYTER_MEMORY:-4g}
+
+    jupmcp:
+        image: datalayer/jupyter-mcp-server:latest
+        command: "--transport streamable-http"
+        ports:
+            - 127.0.0.1:4042:4040
+        environment:
+            - JUPYTER_URL=http://jupn:8888
+            - JUPYTER_TOKEN=${TOKEN}
+            - MCP_TOKEN=${TOKEN}
+            - ALLOW_IMG_OUTPUT=true
+        depends_on:
+            jupn:
+                condition: service_healthy
+
+    site:
+        image: node:22-alpine
+        working_dir: /app
+        ports:
+            - 127.0.0.1:5174:5173
+        volumes:
+            - ./site:/app
+            - site_node_modules:/app/node_modules
+            - ./chart_data:/chart_data
+        command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+
+volumes:
+    site_node_modules:

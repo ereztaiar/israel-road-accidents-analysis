@@ -1,0 +1,744 @@
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { LngLatBounds, Map as MapLibre, NavigationControl, setWorkerUrl, type ExpressionSpecification, type GeoJSONSource, type MapMouseEvent } from 'maplibre-gl'
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
+import 'maplibre-gl/dist/maplibre-gl.css'
+import type { FeatureCollection, Geometry, LineString, MultiLineString, MultiPolygon, Point, Polygon } from 'geojson'
+import type { ChartDataEntry } from '../data/chartData.generated'
+import { ChartCard, formatNumber, type ColumnLabels } from '../charts/ChartCard'
+import { categoricalPalette } from '../charts/chartTokens'
+import { useChartTheme } from '../charts/useChartTheme'
+import { applyFilters, empty, type AccidentFile, type Filters, type Severity, type Who } from './accidents'
+import { FilterIcon, type FilterIconName } from './FilterIcon'
+import { findHotspots } from './hotspots'
+import { addLabels } from './labels'
+import { RoadSearch } from './RoadSearch'
+
+// Vite moves the library, so it can't find its own worker file.
+setWorkerUrl(workerUrl)
+
+const ISRAEL = new LngLatBounds([34.2, 29.45], [35.95, 33.35])
+const base = import.meta.env.BASE_URL
+
+const severities: Severity[] = ['accidents', 'fatal', 'severe', 'light']
+type View = 'heat' | 'hotspots' | 'regions'
+const views: { value: View; label: string; icon: FilterIconName }[] = [
+  { value: 'heat', label: 'מפת חום', icon: 'heat' },
+  { value: 'hotspots', label: 'מוקדי תאונות', icon: 'hotspots' },
+  { value: 'regions', label: 'מרחבי משטרה', icon: 'regions' },
+]
+const people: { value: Who; label: string; icon: FilterIconName }[] = [
+  { value: 'all', label: 'כולם', icon: 'everyone' },
+  { value: 'pedestrian', label: 'הולכי רגל', icon: 'pedestrian' },
+  { value: 'vehicle', label: 'רכבים בלבד', icon: 'vehicle' },
+]
+const noFilters: Filters = { severity: 'accidents', who: 'all', year: null, month: null, road: null }
+const months = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר']
+
+// The same poster colors as the page. `ramp` is one hue, from the land color to the strongest value. The canvas can't read CSS variables.
+const palettes = {
+  dark: {
+    background: '#16282c', land: '#24403f', border: '#7d8f86', road: '#8d9a90', junction: '#de6660', route: '#c4b184', pin: '#16282c', ring: '#f4ede0', text: '#f4ede0', selected: '#f4ede0',
+    ramp: ['#2b4d50', '#33707b', '#4fa3b2', '#97d0da', '#eafafd'],
+  },
+  light: {
+    background: '#f4eee2', land: '#ded5c0', border: '#a4977a', road: '#9b8d6e', junction: '#c9504a', route: '#86734c', pin: '#fffdf8', ring: '#1f5f6b', text: '#1d3d44', selected: '#1d3d44',
+    ramp: ['#d0d3c6', '#94b5b5', '#538a94', '#1f5f6b', '#0a3039'],
+  },
+}
+
+// Green to dark red. The steps are closer together at the low end, so medium places also stand out.
+const hotspotRamp: [density: number, color: string][] = [
+  [0.05, '#2e9e4f'], [0.15, '#a6c93a'], [0.3, '#f7d038'], [0.5, '#f28c28'], [0.75, '#d62f1f'], [1, '#7a0012'],
+]
+
+// Where each color of the one-hue ramp starts, as a share of the busiest place. The low steps are close
+// together, so quiet roads still show, and only the busiest place gets the darkest color.
+const heatSteps = [0.015, 0.06, 0.2, 0.5, 1]
+
+const buttonClass = 'inline-flex items-center gap-[7px] px-[12px] py-[5px] ticket-small text-[14px] cursor-pointer aria-pressed:bg-ig-red aria-pressed:text-[#fffaf0]'
+const selectClass = 'ps-[34px] pe-[10px] py-[5px] ticket-small bg-ig-panel text-ig-text text-[14px]'
+
+// On a phone the road search covers the top of the map, so the country starts below it.
+const roomForSearch = (element: HTMLElement | null) => ({ top: element && element.clientWidth < 500 ? 58 : 12, bottom: 12, left: 12, right: 12 })
+
+interface City {
+  name: string
+  population: number
+  by_sea: boolean
+}
+
+interface Hovered {
+  title: string
+  detail: string
+  // Which numbers to show. Looked up when drawn, so they follow the filters.
+  // For a road, `index` is its number.
+  counts?: { of: 'regions' | 'junctions' | 'roads'; index: number }
+}
+
+// The numbers are for the whole road, so the region under the pointer isn't mentioned.
+const roadDetails = (number: number): Hovered => ({
+  title: `כביש ${number}`,
+  detail: 'לכל אורך הכביש, בלי הקטעים שבתוך ערים',
+  counts: { of: 'roads', index: number },
+})
+
+const regionDetails = (file: AccidentFile, index: number): Hovered => ({
+  title: `מרחב ${file.regions[index][0]}`,
+  detail: `מרחב משטרתי במחוז ${file.regions[index][1]}`,
+  counts: { of: 'regions', index },
+})
+
+interface Chosen {
+  icon: FilterIconName
+  label: string
+  color?: string
+}
+
+interface FilterRowProps {
+  label: string
+  /** What is on now, shown in the header. */
+  chosen: Chosen[]
+  /** Only the icons, for a row where many can be on. */
+  iconsOnly?: boolean
+  open: boolean
+  onToggle: () => void
+  children: ReactNode
+}
+
+/**
+ * An accordion of filters. On a phone they are stacked. On a wide screen the headers are side by side in a grid,
+ * and the open one shows its buttons in the grid's second row.
+ */
+function FilterRow({ label, chosen, iconsOnly, open, onToggle, children }: FilterRowProps) {
+  const id = useId()
+  return (
+    <div className="ig-mobile:contents max-ig-mobile:border-[1.5px] border-ig-line">
+      <button
+        type="button"
+        className={`flex w-full min-h-[46px] items-center gap-[8px] px-[12px] py-[6px] text-[14px] text-start cursor-pointer ig-mobile:row-start-1 ig-mobile:flex-wrap ig-mobile:content-start ig-mobile:py-[9px] ig-mobile:border-[1.5px] border-ig-line hover:bg-ig-bg ${open ? 'bg-ig-bg' : ''}`}
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={onToggle}
+      >
+        <span className="font-semibold min-w-[64px]">{label}</span>
+        <span className="flex flex-1 flex-wrap gap-[6px] ig-mobile:order-last ig-mobile:flex-none ig-mobile:w-full">
+          {chosen.map((item) => (
+            <span
+              key={item.icon}
+              className="inline-flex items-center gap-[6px] h-[28px] px-[6px] border-[1.5px] border-ig-border text-[13px] whitespace-nowrap"
+              style={item.color ? { borderColor: item.color, borderWidth: 2.5 } : undefined}
+            >
+              <FilterIcon name={item.icon} />
+              <span className={iconsOnly ? 'sr-only' : ''}>{item.label}</span>
+            </span>
+          ))}
+        </span>
+        <svg className={`flex-none w-[18px] h-[18px] ig-mobile:ms-auto transition-transform ${open ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.500" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M5 9l7 7 7-7" />
+        </svg>
+      </button>
+      <div
+        id={id}
+        role="group"
+        aria-label={label}
+        className={`flex-wrap items-center gap-[8px] px-[12px] pt-[4px] pb-[12px] bg-ig-bg ig-mobile:row-start-2 ig-mobile:col-span-full ig-mobile:pt-[12px] ig-mobile:border-[1.5px] border-ig-line ${open ? 'flex drop-in' : 'hidden'}`}
+      >
+        {children}
+      </div>
+    </div>
+  )
+}
+
+interface ChoiceProps<T extends string> {
+  /** With a color, the button gets a thick border in it, and is filled with it when chosen. */
+  options: { value: T; label: string; icon: FilterIconName; color?: string; textOnColor?: string }[]
+  value: T
+  onChange: (value: T) => void
+}
+
+function Choice<T extends string>({ options, value, onChange }: ChoiceProps<T>) {
+  return options.map((option) => (
+    <button
+      key={option.value}
+      type="button"
+      className={buttonClass}
+      style={option.color ? { border: `3px solid ${option.color}`, ...(option.value === value && { background: option.color, color: option.textOnColor }) } : undefined}
+      aria-pressed={option.value === value}
+      onClick={() => onChange(option.value)}
+    >
+      <FilterIcon name={option.icon} />
+      {option.label}
+    </button>
+  ))
+}
+
+function SelectWithIcon({ icon, children }: { icon: FilterIconName; children: ReactNode }) {
+  return (
+    <span className="relative inline-flex">
+      <span className="absolute start-[10px] inset-y-0 flex items-center pointer-events-none"><FilterIcon name={icon} /></span>
+      {children}
+    </span>
+  )
+}
+
+function rampStops(ramp: string[], from: number, to: number) {
+  return ramp.flatMap((color, i) => [from + ((to - from) * i) / (ramp.length - 1), color])
+}
+
+export function AccidentMap({ entry, labels }: { entry: ChartDataEntry; labels: ColumnLabels }) {
+  const container = useRef<HTMLDivElement>(null)
+  const mapRef = useRef<MapLibre | null>(null)
+  const theme = useChartTheme()
+  const [file, setFile] = useState<AccidentFile | null>(null)
+  const [ready, setReady] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [filters, setFilters] = useState<Filters>(noFilters)
+  const [ranking, setRanking] = useState<'roads' | 'junctions' | 'regions'>('roads')
+  const [view, setView] = useState<View>('heat')
+  const [cities, setCities] = useState<FeatureCollection<Point, City> | null>(null)
+  const [routes, setRoutes] = useState<FeatureCollection<Geometry, { number: number }> | null>(null)
+  const [showCities, setShowCities] = useState(true)
+  const [showRoutes, setShowRoutes] = useState(true)
+  const [showRoads, setShowRoads] = useState(false)
+  const [showJunctions, setShowJunctions] = useState(false)
+  const [openRow, setOpenRow] = useState<string | null>(null) // one row at a time
+  const [hovered, setHovered] = useState<Hovered | null>(null)
+
+  const result = useMemo(() => (file ? applyFilters(file, filters) : null), [file, filters])
+  const latest = useRef({ file, view, theme })
+  latest.current = { file, view, theme }
+
+  useEffect(() => {
+    const load = (name: string) => fetch(`${base}${name}`).then((response) => response.json())
+    load('map_accidents.json').then(setFile).catch(() => setFailed(true))
+    // The map still works without these two.
+    load('map_cities.geojson').then(setCities).catch(console.error)
+    load('map_routes.geojson').then(setRoutes).catch(console.error)
+  }, [])
+
+  useEffect(() => {
+    if (!container.current) return
+    let map: MapLibre
+    try {
+      map = new MapLibre({
+        container: container.current,
+        bounds: ISRAEL,
+        fitBoundsOptions: { padding: roomForSearch(container.current) },
+        maxBounds: [[32.2, 28.4], [38, 34.4]],
+        maxZoom: 16,
+        attributionControl: false,
+        dragRotate: false,
+        // The page scrolls past the map: zooming needs Ctrl, or two fingers on a phone.
+        cooperativeGestures: true,
+        locale: {
+          'CooperativeGesturesHandler.WindowsHelpText': 'להגדלת המפה: Ctrl וגלילה',
+          'CooperativeGesturesHandler.MacHelpText': 'להגדלת המפה: ⌘ וגלילה',
+          'CooperativeGesturesHandler.MobileHelpText': 'להזזת המפה: שתי אצבעות',
+          'NavigationControl.ZoomIn': 'הגדלה',
+          'NavigationControl.ZoomOut': 'הקטנה',
+        },
+        style: {
+          version: 8,
+          sources: {
+            regions: { type: 'geojson', data: `${base}map_regions.geojson`, promoteId: 'police_region' },
+            roads: { type: 'geojson', data: `${base}map_roads.geojson` },
+            routes: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+            cities: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+            spots: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+            junctions: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+          },
+          layers: [
+            // Colored from the start: these two are black until they get a color.
+            { id: 'background', type: 'background', paint: { 'background-color': palettes[latest.current.theme].background } },
+            { id: 'regions', type: 'fill', source: 'regions', paint: { 'fill-color': palettes[latest.current.theme].land } },
+            { id: 'roads', type: 'line', source: 'roads', layout: { 'line-cap': 'round', 'line-join': 'round' } },
+            { id: 'borders', type: 'line', source: 'regions' },
+            { id: 'selected-region', type: 'line', source: 'regions', filter: ['==', ['get', 'police_region'], ''] },
+            { id: 'routes', type: 'line', source: 'routes', layout: { 'line-cap': 'round', 'line-join': 'round' } },
+            { id: 'selected-road', type: 'line', source: 'roads', filter: ['==', ['get', 'number'], -1], layout: { 'line-cap': 'round', 'line-join': 'round' } },
+            // Above the roads, so a chosen road doesn't cover its own busy places.
+            { id: 'heat', type: 'heatmap', source: 'spots' },
+            { id: 'junctions', type: 'circle', source: 'junctions' },
+            { id: 'cities', type: 'circle', source: 'cities' },
+            { id: 'route-numbers', type: 'symbol', source: 'routes', filter: ['>', ['get', 'number'], 0] },
+            // On top, so a name wins over a road number where they meet.
+            { id: 'city-names', type: 'symbol', source: 'cities' },
+          ],
+        },
+      })
+    } catch {
+      setFailed(true) // no WebGL
+      return
+    }
+    mapRef.current = map
+    map.touchZoomRotate.disableRotation()
+    map.addControl(new NavigationControl({ showCompass: false }), 'top-left')
+    map.on('load', () => setReady(true))
+
+    const describe = (event: MapMouseEvent) => {
+      const { file, view } = latest.current
+      if (!file) return
+      const { x, y } = event.point
+      // A few pixels around the pointer, so thin roads and small circles are easy to hit.
+      const near = map.queryRenderedFeatures([[x - 4, y - 4], [x + 4, y + 4]], { layers: ['junctions', 'cities', 'city-names', 'routes', 'roads'] })
+      const region = map.queryRenderedFeatures(event.point, { layers: ['regions'] })[0]
+      const name = region ? String(region.properties.police_region) : ''
+      const junction = near.find((feature) => feature.layer.id === 'junctions')
+      const city = near.find((feature) => feature.layer.id.startsWith('cit'))
+      const road = near.find((feature) => ['routes', 'roads'].includes(feature.layer.id) && feature.properties.number > 0)
+      map.setFilter('selected-region', ['==', ['get', 'police_region'], view === 'regions' ? name : ''])
+      const place = name ? `מרחב משטרתי ${name} · מחוז ${region.properties.police_district}` : ''
+      if (junction) {
+        const index = Number(junction.properties.index)
+        setHovered({ title: file.junctions[index][0], detail: place, counts: { of: 'junctions', index } })
+      } else if (city) {
+        setHovered({ title: String(city.properties.name), detail: `${formatNumber(city.properties.population)} תושבים` })
+      } else if (road) {
+        setHovered(roadDetails(Number(road.properties.number)))
+      } else if (name) {
+        setHovered(regionDetails(file, file.regions.findIndex(([r]) => r === name)))
+      } else {
+        setHovered(null)
+      }
+    }
+    map.on('mousemove', describe)
+    map.on('click', describe)
+    return () => {
+      mapRef.current = null
+      setReady(false)
+      map.remove()
+    }
+  }, [])
+
+  // What is drawn, and in which colors.
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready || !file || !result) return
+    const palette = palettes[theme]
+    const visible = (on: boolean) => (on ? 'visible' : 'none')
+
+    map.setPaintProperty('background', 'background-color', palette.background)
+    const most = Math.max(1, ...result.regions.map((counts) => counts[filters.severity]))
+    for (const [i, [name]] of file.regions.entries()) {
+      map.setFeatureState({ source: 'regions', id: name }, { value: result.regions[i][filters.severity] / most })
+    }
+    map.setPaintProperty('regions', 'fill-color', view !== 'regions' ? palette.land : ['interpolate', ['linear'], ['coalesce', ['feature-state', 'value'], 0], ...rampStops(palette.ramp, 0, 1)] as ExpressionSpecification)
+    map.setPaintProperty('borders', 'line-color', palette.border)
+    map.setPaintProperty('borders', 'line-width', 0.8)
+    map.setPaintProperty('selected-region', 'line-color', palette.selected)
+    map.setPaintProperty('selected-region', 'line-width', 2)
+
+    map.setLayoutProperty('roads', 'visibility', visible(showRoads))
+    map.setPaintProperty('roads', 'line-color', palette.road)
+    map.setPaintProperty('roads', 'line-opacity', 0.75)
+    // Main roads first; regional and local roads join in as the map is zoomed.
+    map.setFilter('roads', ['any',
+      ['in', ['get', 'road_class'], ['literal', ['מהירה', 'ראשית']]],
+      ['all', ['==', ['get', 'road_class'], 'אזורית'], ['>=', ['zoom'], 8.5]],
+      ['>=', ['zoom'], 10.5],
+    ])
+    map.setPaintProperty('roads', 'line-width', ['interpolate', ['linear'], ['zoom'], 6, 0.6, 10, 1.4, 14, 3])
+
+    map.setFilter('selected-road', ['==', ['get', 'number'], filters.road ?? -1])
+    map.setPaintProperty('selected-road', 'line-color', palette.junction)
+    map.setPaintProperty('selected-road', 'line-width', ['interpolate', ['linear'], ['zoom'], 6, 2.5, 10, 4, 14, 7])
+    map.setPaintProperty('selected-road', 'line-opacity', 0.8)
+
+    map.setLayoutProperty('junctions', 'visibility', visible(showJunctions))
+    map.setPaintProperty('junctions', 'circle-color', palette.junction)
+    map.setPaintProperty('junctions', 'circle-opacity', 0.85)
+    map.setPaintProperty('junctions', 'circle-stroke-color', palette.background)
+    map.setPaintProperty('junctions', 'circle-stroke-width', 1)
+    // The busiest junctions first, and all of them once the map is close enough.
+    map.setFilter('junctions', ['<', ['get', 'rank'], ['step', ['zoom'], 60, 8.5, 250, 10, 1000, 12, 100000]])
+    map.setPaintProperty('junctions', 'circle-radius', ['interpolate', ['linear'], ['sqrt', ['get', 'share']], 0, 2.5, 1, 11])
+  }, [ready, file, result, theme, view, showRoads, showJunctions, filters.severity, filters.road])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready || !container.current || !cities || !routes) return
+    const palette = palettes[theme]
+    const family = getComputedStyle(container.current).fontFamily
+    const colors = { text: palette.text, background: palette.background, border: palette.border }
+    let cancelled = false
+
+    // The circles and lines don't wait for the font, only the names do.
+    map.getSource<GeoJSONSource>('cities')?.setData(cities)
+    map.getSource<GeoJSONSource>('routes')?.setData(routes)
+
+    const cityFont = `600 14px ${family}`
+    const roadFont = `600 11px ${family}`
+    // Drawing before the font has loaded would fix the labels in a fallback font.
+    Promise.allSettled([document.fonts.load(cityFont, 'אב'), document.fonts.load(roadFont, '12')]).then(() => {
+      if (cancelled) return
+      addLabels(map, `city-${theme}`, cities.features.map((city) => city.properties.name), cityFont, colors, false)
+      addLabels(map, `road-${theme}`, routes.features.map((road) => String(road.properties.number)), roadFont, colors, true)
+      map.setLayoutProperty('city-names', 'icon-image', ['concat', `city-${theme}-`, ['get', 'name']])
+      map.setLayoutProperty('route-numbers', 'icon-image', ['concat', `road-${theme}-`, ['to-string', ['get', 'number']]])
+    })
+
+    map.setPaintProperty('cities', 'circle-color', palette.pin)
+    map.setPaintProperty('cities', 'circle-stroke-color', palette.ring)
+    map.setPaintProperty('cities', 'circle-stroke-width', 2)
+    map.setPaintProperty('cities', 'circle-radius', ['interpolate', ['linear'], ['zoom'], 6, 3.5, 11, 6])
+    // Names that would overlap wait for a closer zoom. The bigger city gets its name first.
+    map.setLayoutProperty('city-names', 'symbol-sort-key', ['-', 0, ['get', 'population']])
+    map.setLayoutProperty('city-names', 'icon-anchor', ['case', ['get', 'by_sea'], 'right', 'left'])
+    map.setLayoutProperty('city-names', 'icon-offset', ['case', ['get', 'by_sea'], ['literal', [-5, 0]], ['literal', [5, 0]]])
+    map.setLayoutProperty('city-names', 'icon-padding', 0)
+    map.setPaintProperty('routes', 'line-color', palette.route)
+    map.setPaintProperty('routes', 'line-opacity', 0.85)
+    map.setPaintProperty('routes', 'line-width', ['interpolate', ['linear'], ['zoom'], 6, 1.1, 10, 2.2, 14, 4])
+    map.setLayoutProperty('route-numbers', 'symbol-placement', 'line')
+    map.setLayoutProperty('route-numbers', 'symbol-spacing', 160)
+    map.setLayoutProperty('route-numbers', 'icon-rotation-alignment', 'viewport')
+    map.setLayoutProperty('route-numbers', 'icon-padding', 6)
+    return () => {
+      cancelled = true
+    }
+  }, [ready, theme, cities, routes])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready) return
+    for (const id of ['cities', 'city-names']) map.setLayoutProperty(id, 'visibility', showCities ? 'visible' : 'none')
+    for (const id of ['routes', 'route-numbers']) map.setLayoutProperty(id, 'visibility', showRoutes ? 'visible' : 'none')
+  }, [ready, showCities, showRoutes])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready || !file || !result) return
+    map.setLayoutProperty('heat', 'visibility', view === 'regions' ? 'none' : 'visible')
+    if (view === 'regions') return
+    const { ramp } = palettes[theme]
+    const colors = view === 'hotspots' ? hotspotRamp : heatSteps.map((density, i): [number, string] => [density, ramp[i]])
+    const [first, start] = colors[0]
+    // Fades in from the same color, or a ring would show around every spot.
+    map.setPaintProperty('heat', 'heatmap-color', [
+      'interpolate', ['linear'], ['heatmap-density'], 0, `${start}00`, first * 0.4, `${start}00`, ...colors.flat(),
+    ] as ExpressionSpecification)
+    map.setPaintProperty('heat', 'heatmap-opacity', 0.9)
+    map.setPaintProperty('heat', 'heatmap-weight', ['get', 'count'])
+    const update = () => {
+      const { radius, intensity, points } = findHotspots(file, result.points, map.getZoom(), view === 'hotspots' ? 14 : 10)
+      map.getSource<GeoJSONSource>('spots')?.setData(points)
+      map.setPaintProperty('heat', 'heatmap-radius', radius)
+      map.setPaintProperty('heat', 'heatmap-intensity', intensity)
+    }
+    update()
+    map.on('zoomend', update)
+    return () => {
+      map.off('zoomend', update)
+    }
+  }, [ready, file, result, theme, view])
+
+  const junctionRegion = useMemo(() => {
+    const names: string[] = []
+    file?.junction.forEach((junction, i) => {
+      if (junction >= 0) names[junction] = file.regions[file.region[i]]?.[0] ?? ''
+    })
+    return names
+  }, [file])
+
+  const topJunctions = useMemo(() => {
+    if (!result) return []
+    return result.junctions
+      .map((counts, index) => ({ index, count: counts[filters.severity] }))
+      .filter(({ count }) => count > 0)
+      .sort((a, b) => b.count - a.count)
+  }, [result, filters.severity])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready || !file || !result) return
+    const collection = (features: FeatureCollection<Point>['features']): FeatureCollection<Point> => ({ type: 'FeatureCollection', features })
+    const most = topJunctions[0]?.count ?? 1
+    map.getSource<GeoJSONSource>('junctions')?.setData(collection(topJunctions.map(({ index, count }, rank) => ({
+      type: 'Feature', properties: { index, rank, share: count / most },
+      geometry: { type: 'Point', coordinates: [file.junctions[index][1], file.junctions[index][2]] },
+    }))))
+  }, [ready, file, result, topJunctions])
+
+  const years = file ? Array.from({ length: file.lastYear - file.firstYear + 1 }, (_, i) => file.firstYear + i) : []
+  const mostInRegion = result ? Math.max(...result.regions.map((counts) => counts[filters.severity])) : 0
+  const table = file && result
+    ? {
+        ...entry,
+        columns: ['region', 'district', ...severities],
+        data: file.regions
+          .map(([region, district], i) => ({ region, district, ...result.regions[i] }))
+          .sort((a, b) => b[filters.severity] - a[filters.severity]),
+      }
+    : entry
+
+  // A road with no accidents in this filter isn't in the result.
+  const shown = hovered?.counts && result && (result[hovered.counts.of][hovered.counts.index] ?? empty())
+  // One accident is not a pattern, so the lists start at two.
+  const listed = topJunctions.filter(({ count }) => count > 1).slice(0, 30)
+  const topRoads = useMemo(() => {
+    if (!result) return []
+    return Object.entries(result.roads)
+      .map(([number, counts]) => ({ number: Number(number), count: counts[filters.severity] }))
+      .filter(({ count }) => count > 1)
+      .sort((a, b) => b.count - a.count || a.number - b.number)
+      .slice(0, 30)
+  }, [result, filters.severity])
+  // Every road that has accidents, also when the filters leave none of them.
+  const roadOptions = useMemo(() => {
+    if (!file || !result) return []
+    return [...new Set([...file.road, ...file.road2])]
+      .filter((number) => number > 0)
+      .map((number) => ({ number, count: result.roads[number]?.[filters.severity] ?? 0 }))
+      .sort((a, b) => b.count - a.count || a.number - b.number)
+  }, [file, result, filters.severity])
+
+  const topRegions = result
+    ? result.regions
+        .map((counts, index) => ({ index, count: counts[filters.severity] }))
+        .filter(({ count }) => count > 0)
+        .sort((a, b) => b.count - a.count)
+    : []
+
+  const extend = (bounds: LngLatBounds, coordinates: unknown[]) => {
+    if (typeof coordinates[0] === 'number') bounds.extend(coordinates as [number, number])
+    else for (const part of coordinates) extend(bounds, part as unknown[])
+  }
+
+  // Color the map by police region, and move to this one.
+  const showRegion = async (index: number) => {
+    const map = mapRef.current
+    if (!file || !map) return
+    const name = file.regions[index][0]
+    setView('regions')
+    setHovered(regionDetails(file, index))
+    map.setFilter('selected-region', ['==', ['get', 'police_region'], name])
+    const regions = (await map.getSource<GeoJSONSource>('regions')?.getData()) as FeatureCollection<Polygon | MultiPolygon> | undefined
+    const bounds = new LngLatBounds()
+    for (const { properties, geometry } of regions?.features ?? []) {
+      if (properties?.police_region === name) extend(bounds, geometry.coordinates)
+    }
+    if (!bounds.isEmpty()) map.fitBounds(bounds, { padding: 40 })
+  }
+
+  const showCountry = () => mapRef.current?.fitBounds(ISRAEL, { padding: roomForSearch(container.current) })
+
+  // Everything as it was when the page opened.
+  const reset = () => {
+    setFilters(noFilters)
+    setView('heat')
+    setRanking('roads')
+    setShowCities(true)
+    setShowRoutes(true)
+    setShowRoads(false)
+    setShowJunctions(false)
+    setHovered(null)
+    mapRef.current?.setFilter('selected-region', ['==', ['get', 'police_region'], ''])
+    showCountry()
+  }
+
+  // Show only one road, and move the map to it. null = all roads again.
+  const chooseRoad = async (number: number | null) => {
+    setFilters({ ...filters, road: number })
+    if (number === null) return
+    setHovered(roadDetails(number))
+    const roads = (await mapRef.current?.getSource<GeoJSONSource>('roads')?.getData()) as FeatureCollection<LineString | MultiLineString> | undefined
+    const bounds = new LngLatBounds()
+    for (const { properties, geometry } of roads?.features ?? []) {
+      if (properties?.number !== number) continue
+      const lines = geometry.type === 'LineString' ? [geometry.coordinates] : geometry.coordinates
+      for (const [longitude, latitude] of lines.flat()) bounds.extend([longitude, latitude])
+    }
+    // A few road numbers in the accidents aren't in the road file.
+    if (!bounds.isEmpty()) mapRef.current?.fitBounds(bounds, { padding: 40, maxZoom: 13 })
+  }
+
+  const legend = view === 'hotspots'
+    ? hotspotRamp.map(([density, color]) => `${color} ${density * 100}%`).join(',')
+    : palettes[theme].ramp.join(',')
+
+  // The same colors as in the yearly charts. "All" is neutral, so it isn't taken for one of the three.
+  const [red, teal, sand] = categoricalPalette[theme]
+  const severityColors: Record<Severity, { color: string; textOnColor: string }> = {
+    accidents: { color: 'var(--ig-text)', textOnColor: 'var(--ig-bg)' },
+    fatal: { color: red, textOnColor: theme === 'light' ? '#fffaf0' : '#16282c' },
+    severe: { color: teal, textOnColor: theme === 'light' ? '#fffaf0' : '#16282c' },
+    light: { color: sand, textOnColor: '#16282c' },
+  }
+
+  const layers: { label: string; icon: FilterIconName; on: boolean; set: (on: boolean) => void }[] = [
+    { label: 'ערים', icon: 'cities', on: showCities, set: setShowCities },
+    { label: 'כבישים בין הערים', icon: 'routes', on: showRoutes, set: setShowRoutes },
+    { label: 'כל הכבישים', icon: 'roads', on: showRoads, set: setShowRoads },
+    { label: 'צמתים', icon: 'junctions', on: showJunctions, set: setShowJunctions },
+  ]
+
+  const severityOptions = severities.map((value) => ({ value, icon: value, label: value === 'accidents' ? 'כל התאונות' : labels[value], ...severityColors[value] }))
+  const chosenTime: Chosen[] = [
+    { icon: 'year', label: filters.year ? String(filters.year) : 'כל השנים' },
+    ...(filters.month ? [{ icon: 'month' as const, label: months[filters.month - 1] }] : []),
+  ]
+  const row = (label: string, chosen: Chosen[]) => ({
+    label, chosen, open: openRow === label, onToggle: () => setOpenRow(openRow === label ? null : label),
+  })
+
+  const flyTo = (index: number) => {
+    if (!file) return
+    const [name, longitude, latitude] = file.junctions[index]
+    setShowJunctions(true)
+    setHovered({ title: name, detail: `מרחב משטרתי ${junctionRegion[index]}`, counts: { of: 'junctions', index } })
+    mapRef.current?.flyTo({ center: [longitude, latitude], zoom: 13 })
+  }
+
+  return (
+    <ChartCard entry={table} labels={labels}>
+      <div dir="rtl">
+        <div className="grid gap-[8px] ig-mobile:grid-cols-5 mb-[12px]">
+          <FilterRow {...row('תצוגה', views.filter(({ value }) => value === view))}>
+            <Choice value={view} onChange={setView} options={views} />
+          </FilterRow>
+          <FilterRow {...row('מעורבים', people.filter(({ value }) => value === filters.who))}>
+            <Choice value={filters.who} onChange={(who) => setFilters({ ...filters, who })} options={people} />
+          </FilterRow>
+          <FilterRow {...row('חומרה', severityOptions.filter(({ value }) => value === filters.severity))}>
+            <Choice value={filters.severity} onChange={(severity) => setFilters({ ...filters, severity })} options={severityOptions} />
+          </FilterRow>
+          <FilterRow {...row('מתי', chosenTime)}>
+            <SelectWithIcon icon="year">
+            <select aria-label="שנה" className={selectClass} value={filters.year ?? ''} onChange={(event) => setFilters({ ...filters, year: event.target.value ? Number(event.target.value) : null })}>
+              <option value="">כל השנים</option>
+              {years.map((year) => <option key={year} value={year}>{year}</option>)}
+            </select>
+            </SelectWithIcon>
+            <SelectWithIcon icon="month">
+            <select aria-label="חודש" className={selectClass} value={filters.month ?? ''} onChange={(event) => setFilters({ ...filters, month: event.target.value ? Number(event.target.value) : null })}>
+              <option value="">כל החודשים</option>
+              {months.map((month, i) => <option key={month} value={i + 1}>{month}</option>)}
+            </select>
+            </SelectWithIcon>
+          </FilterRow>
+          <FilterRow {...row('על המפה', layers.filter(({ on }) => on))} iconsOnly>
+            {layers.map(({ label, icon, on, set }) => (
+              <label key={label} className="flex items-center gap-[6px] text-[14px] cursor-pointer me-[8px]">
+                <input type="checkbox" checked={on} onChange={(event) => set(event.target.checked)} />
+                <FilterIcon name={icon} />
+                {label}
+              </label>
+            ))}
+          </FilterRow>
+        </div>
+        <div className="flex flex-wrap gap-[8px] mb-[18px]">
+          <button type="button" className={buttonClass} onClick={showCountry}>
+            <FilterIcon name="country" />
+            חזרה לכל הארץ
+          </button>
+          <button type="button" className={buttonClass} onClick={reset}>
+            <FilterIcon name="reset" />
+            איפוס הכול
+          </button>
+        </div>
+
+        <div className="grid grid-cols-[minmax(0,1fr)_280px] gap-[28px] max-ig-mobile:grid-cols-1">
+          {failed ? (
+            <p>המפה לא נטענה. המספרים מופיעים בטבלה.</p>
+          ) : (
+            <div className="relative">
+              <div ref={container} dir="ltr" className="h-[680px] max-ig-mobile:h-[500px] overflow-hidden border-2 border-ig-line" />
+              <div className="absolute z-10 top-[10px] start-[10px]">
+                <RoadSearch options={roadOptions} value={filters.road} onChange={chooseRoad} />
+              </div>
+            </div>
+          )}
+          <div className="text-[15px]">
+            <div className="text-[14px] text-ig-text-muted">בסינון הנוכחי</div>
+            <div className="font-poster text-[34px] leading-[1.3] text-ig-line">{formatNumber(result?.total[filters.severity])}</div>
+            <div className="text-[14px] text-ig-text-muted">{labels.accidents}{filters.severity === 'accidents' ? '' : ` ${labels[filters.severity]}`}{filters.road === null ? '' : ` בכביש ${filters.road}`}</div>
+
+            {/* Fixed height, so the list below stays put while the pointer moves over the map. */}
+            <div className="h-[192px] overflow-hidden mt-[18px] pt-[14px] border-t border-ig-border" aria-live="polite">
+              {hovered ? (
+                <>
+                  <div className="text-[18px] font-semibold truncate">{hovered.title}</div>
+                  <div className="text-[13px] text-ig-text-muted truncate mb-[6px]">{hovered.detail}</div>
+                  {shown && severities.map((item) => (
+                    <div key={item} className="flex justify-between">
+                      <span>{labels[item]}</span>
+                      <span className="font-semibold">{formatNumber(shown[item])}</span>
+                    </div>
+                  ))}
+                </>
+              ) : (
+                <p className="text-[14px] text-ig-text-muted m-0">הצביעו על מרחב משטרתי, עיר, כביש או צומת כדי לראות פרטים.</p>
+              )}
+            </div>
+
+            <div className="mt-[14px] pt-[14px] border-t border-ig-border">
+              <div className="font-semibold mb-[8px]">הכי הרבה תאונות</div>
+              <div className="flex flex-wrap gap-[8px] mb-[8px]" role="group" aria-label="הכי הרבה תאונות">
+                {([['roads', 'כבישים'], ['junctions', 'צמתים'], ['regions', 'מרחבי משטרה']] as const).map(([value, label]) => (
+                  <button key={value} type="button" className={buttonClass} aria-pressed={ranking === value} onClick={() => setRanking(value)}><FilterIcon name={value} />{label}</button>
+                ))}
+              </div>
+              {/* Fixed height with scrolling, so the filters don't move the page. */}
+              <ol className="m-0 p-0 pe-[6px] list-none h-[196px] overflow-y-auto" tabIndex={0} aria-label={{ roads: 'כבישים', junctions: 'צמתים', regions: 'מרחבי משטרה' }[ranking]}>
+                {ranking === 'roads'
+                  ? topRoads.map(({ number, count }) => (
+                      <li key={number}>
+                        <button
+                          type="button"
+                          className="w-full flex justify-between gap-[10px] py-[3px] cursor-pointer text-start hover:underline aria-pressed:text-ig-amber-text"
+                          aria-pressed={filters.road === number}
+                          onClick={() => chooseRoad(filters.road === number ? null : number)}
+                        >
+                          <span>כביש {number}</span>
+                          <span className="font-semibold">{formatNumber(count)}</span>
+                        </button>
+                      </li>
+                    ))
+                  : ranking === 'regions' ? topRegions.map(({ index, count }) => (
+                      <li key={index}>
+                        <button type="button" className="w-full flex justify-between gap-[10px] py-[3px] cursor-pointer text-start hover:underline" onClick={() => showRegion(index)}>
+                          <span>{file?.regions[index][0]}</span>
+                          <span className="font-semibold">{formatNumber(count)}</span>
+                        </button>
+                      </li>
+                    ))
+                  : listed.map(({ index, count }) => (
+                      <li key={index}>
+                        <button type="button" className="w-full flex justify-between gap-[10px] py-[3px] cursor-pointer text-start hover:underline" onClick={() => flyTo(index)}>
+                          <span>
+                            {file?.junctions[index][0]} <span className="text-[13px] text-ig-text-muted">{junctionRegion[index]}</span>
+                          </span>
+                          <span className="font-semibold">{formatNumber(count)}</span>
+                        </button>
+                      </li>
+                    ))}
+                {ranking !== 'regions' && (ranking === 'roads' ? topRoads : listed).length === 0 && (
+                  <li className="text-[14px] text-ig-text-muted">אין {ranking === 'roads' ? 'כביש' : 'צומת'} עם יותר מתאונה אחת בסינון הזה.</li>
+                )}
+              </ol>
+              <p className="text-[13px] text-ig-text-muted mt-[8px] mb-0 min-h-[52px]">
+                {{
+                  roads: 'רק תאונות מחוץ לערים. כבישים ארוכים ועמוסים יופיעו ראשונים.',
+                  junctions: 'ליד כל צומת מופיע המרחב המשטרתי שבו הוא נמצא.',
+                  regions: 'החלוקה היא לפי מרחבים של משטרת ישראל, לא לפי ערים או נפות.',
+                }[ranking]}
+              </p>
+            </div>
+
+            <div dir="ltr" className="flex items-center gap-[8px] mt-[18px] text-[12px] text-ig-text-muted">
+              <span>{view === 'regions' ? 0 : 'מעט'}</span>
+              <span className="h-[10px] flex-1" style={{ background: `linear-gradient(to right, ${legend})` }} />
+              <span>{view === 'regions' ? formatNumber(mostInRegion) : 'הרבה'}</span>
+            </div>
+            {view !== 'regions' && (
+              <p className="text-[13px] text-ig-text-muted mt-[10px] mb-0">
+                {view === 'hotspots' ? 'אדום כהה' : 'הצבע החזק ביותר'}: המקום עם הריכוז הגבוה ביותר בסינון הנוכחי.{' '}
+                המפה כוללת רק תאונות שמיקומן המדויק ידוע ({formatNumber(result?.points.length)}). הצבעים יחסיים לסינון ולהגדלה.
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    </ChartCard>
+  )
+}

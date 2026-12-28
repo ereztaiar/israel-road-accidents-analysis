@@ -1,0 +1,25 @@
+:root {
+  color-scheme: dark;
+  font: 18px/145% 'IBM Plex Sans', system-ui, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+}
+
+html {
+  background: var(--ig-bg);
+}
+
+/* Paper that is darker towards the edges. Behind the page, so it stays put while scrolling. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at center, transparent 55%, var(--ig-paper-edge) 115%);
+}

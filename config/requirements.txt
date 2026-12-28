@@ -1,0 +1,11 @@
+matplotlib
+numpy
+pandas
+pyarrow
+requests
+python-dotenv
+jupyter-collaboration
+jupyter-mcp-tools
+papermill
+nbstripout
+pytest

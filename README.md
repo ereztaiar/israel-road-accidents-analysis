@@ -1,0 +1,56 @@
+# Road accidents in Israel
+
+Analysis of road accidents with casualties in Israel, 2020-2024, and a small site that shows the results.
+Data: Central Bureau of Statistics public use files on [data.gov.il](https://data.gov.il/he/datasets/lamas/2023-puf).
+
+## Run
+
+```powershell
+Copy-Item .env.example .env    # then set TOKEN
+docker compose up -d --build
+docker compose exec -w /home/jovyan/work jupn python run_pipeline.py
+docker compose restart site    # the site reads new data when it starts
+```
+
+- Jupyter: http://localhost:8082 (use `TOKEN`)
+- Site: http://localhost:5174
+- Jupyter MCP server: http://localhost:4042
+
+Tests: `docker compose exec -w /home/jovyan/work jupn python -m pytest common/tests`
+
+## New data
+
+`python check_new_data.py` compares data.gov.il with `config/source_versions.json` and lists new, updated and removed files.
+For a new year: add its data and dictionary links to `config/sources.json`, set `FORCE_DOWNLOAD=True` in `.env`, run
+`docker compose up -d` and the pipeline, check the years written in the texts, then run `python check_new_data.py --save`.
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `config/sources.json` | Links to download. Add a file here to include it |
+| `config/source_versions.json` | Which version of each source file we have. Written by `check_new_data.py --save` |
+| `config/city_locations.csv` | Center of each city, copied from the police_crimes project (חריש was added). The cities on the map are chosen in `common/map_layers.py` |
+| `notebooks/01_download` | Links to `data/raw/*.csv` |
+| `notebooks/02_download_map_layers` | Downloads the police boundaries, roads, junction names and city populations |
+| `notebooks/03_clean` | Yearly files to one labelled `data/clean/accidents.parquet` |
+| `notebooks/04_explore_columns` | For looking around and choosing columns. Saves nothing, not in the pipeline |
+| `notebooks/05_analysis` | Tables for the site, in `chart_data/chart_data.json` |
+| `notebooks/06_map` | Accidents, regions, roads and junctions for the map on the site |
+| `common/` | Python shared by the notebooks, with tests |
+| `site/` | React + Vite site |
+
+`data/`, `chart_data/` and `runs/` are gitignored and can be rebuilt.
+
+## Data source and license
+
+The Central Bureau of Statistics (CBS), road accidents with casualties, public use files 2020-2024 (accessed 28.12.2026), available online:
+https://data.gov.il/he/datasets/lamas/2023-puf, used according to the [CBS license](https://www.cbs.gov.il/en/Pages/Enduser-license.aspx).
+The data was cleaned and joined here. The CBS does not endorse this project.
+
+## Good to know
+
+- One row is one accident, not one casualty.
+- Codebook files are listed but disabled: the API returns them without labels. The dictionary files have the labels.
+- Missing codes are -1 in the clean data. Leave them out of counts and averages.
+- All accidents in the Judea and Samaria district carry the sub-district code for Hebron, so they are labelled with the district name.

@@ -1,0 +1,170 @@
+@import 'tailwindcss';
+
+/* An old election poster: cream paper, brick red, dark teal and sand. The names stay the same as in the
+   police site. The canvas map and the charts can't read these, so their copies are in chartTokens.ts. */
+:root {
+  --ig-bg: #16282c;
+  --ig-paper-edge: #0f1e21;
+  --ig-panel: #1c3338;
+  --ig-blue: #3f93a3;
+  --ig-blue-bright: #6fb6c3;
+  --ig-text: #f4ede0;
+  --ig-text-muted: #c2bca9;
+  --ig-text-dim: #8b8772;
+  --ig-mono-accent: #8fcad4;
+  --ig-body: #dcd5c5;
+  --ig-amber: #de6660;
+  --ig-amber-text: #ef8d86;
+  --ig-border: #4a5f60;
+  --ig-red: #b8443f;
+  --ig-line: #6fa3ab;
+  --ig-heat: #6fc3d2;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --ig-bg: #f4eee2;
+  --ig-paper-edge: #e4d9c1;
+  --ig-panel: #faf7f0;
+  --ig-blue: #1f5f6b;
+  --ig-blue-bright: #2f7f8d;
+  --ig-text: #1d3d44;
+  --ig-text-muted: #665f4d;
+  --ig-text-dim: #9a917b;
+  --ig-mono-accent: #1f5f6b;
+  --ig-body: #3d4a4a;
+  --ig-amber: #c9504a;
+  --ig-amber-text: #ac3a35;
+  --ig-border: #cdc2a8;
+  --ig-red: #c0463f;
+  --ig-line: #1f5f6b;
+  --ig-heat: #14505c;
+}
+
+@theme inline {
+  --color-ig-bg: var(--ig-bg);
+  --color-ig-panel: var(--ig-panel);
+  --color-ig-blue: var(--ig-blue);
+  --color-ig-blue-bright: var(--ig-blue-bright);
+  --color-ig-text: var(--ig-text);
+  --color-ig-text-muted: var(--ig-text-muted);
+  --color-ig-text-dim: var(--ig-text-dim);
+  --color-ig-mono-accent: var(--ig-mono-accent);
+  --color-ig-body: var(--ig-body);
+  --color-ig-amber: var(--ig-amber);
+  --color-ig-amber-text: var(--ig-amber-text);
+  --color-ig-border: var(--ig-border);
+  --color-ig-red: var(--ig-red);
+  --color-ig-line: var(--ig-line);
+
+  --font-sans: 'IBM Plex Sans Hebrew', 'IBM Plex Sans', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'IBM Plex Sans Hebrew', monospace;
+  --font-poster: 'Suez One', 'IBM Plex Sans Hebrew', serif;
+
+  --breakpoint-ig-mobile: 900px;
+}
+
+@utility drop-in {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: drop-in 0.18s ease-out;
+  }
+}
+
+/* A ticket: corners cut inwards, and a second line set off to the side as in a two-color print.
+   Browsers without corner-shape show round corners. */
+@utility ticket {
+  border: 2px solid var(--ig-line);
+  border-radius: 12px;
+  corner-shape: scoop;
+  box-shadow: 3px 3px 0 var(--ig-bg), 5px 5px 0 var(--ig-red);
+}
+
+@utility ticket-small {
+  border: 1.5px solid var(--ig-line);
+  border-radius: 6px;
+  corner-shape: scoop;
+}
+
+@utility poster-title {
+  font-family: var(--font-poster);
+  font-weight: 400;
+  color: var(--ig-red);
+  text-shadow: 1px 1px 0 var(--ig-bg), 3px 3px 0 var(--ig-line);
+}
+
+/* A red ribbon with a cut tail and two thin lines. */
+@utility ribbon {
+  display: inline-block;
+  padding: 11px 26px 11px 48px;
+  font-family: var(--font-poster);
+  font-weight: 400;
+  color: #fffaf0;
+  background:
+    linear-gradient(#fffaf0 0 0) 0 4px / 100% 1px no-repeat,
+    linear-gradient(#fffaf0 0 0) 0 calc(100% - 4px) / 100% 1px no-repeat,
+    var(--ig-red);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 20px 50%);
+}
+
+input[type='checkbox'] {
+  appearance: none;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1.5px solid var(--ig-line);
+  border-radius: 4px;
+  corner-shape: scoop;
+  cursor: pointer;
+}
+
+input[type='checkbox']:checked {
+  background: var(--ig-red) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fffaf0' stroke-width='2.6'%3E%3Cpath d='M3 8.5l3.5 3.5L13 4'/%3E%3C/svg%3E") center / 14px no-repeat;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ig-amber);
+  outline-offset: 2px;
+}
+
+.maplibregl-ctrl-group:not(:empty) {
+  background: var(--ig-panel);
+  border: 1.5px solid var(--ig-line);
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.maplibregl-ctrl-group button + button {
+  border-top-color: var(--ig-border);
+}
+
+:root:not([data-theme='light']) .maplibregl-ctrl-icon {
+  filter: invert(1);
+}
+
+/* The hidden state is only for people who haven't turned animations off in their system. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .reveal {
+    transition: opacity 0.7s ease-out, transform 0.7s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+
+  .reveal[data-shown='false'] {
+    opacity: 0;
+    transform: translateY(44px);
+  }
+
+  .reveal[data-from='top'][data-shown='false'] {
+    transform: translateY(-32px);
+  }
+
+  .reveal[data-from='right'][data-shown='false'] {
+    transform: translateX(90px);
+  }
+
+  @keyframes drop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+}

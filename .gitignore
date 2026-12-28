@@ -1,0 +1,13 @@
+.env
+.mcp.json
+.ipynb_checkpoints/
+.pytest_cache/
+__pycache__/
+# downloaded and generated data - rebuilt by run_pipeline.py
+/data/
+/chart_data/
+/runs/
+site/node_modules/
+site/dist/
+site/src/data/chartData.generated.ts
+site/public/map_*
