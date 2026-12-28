@@ -52,7 +52,7 @@ export const chartData: ChartDataEntry[] = ${chartDataLiteral}
 // Served as they are: the map files, so they don't slow down the first load, and the files for AI tools.
 const publicDir = path.join(siteDir, 'public')
 mkdirSync(publicDir, { recursive: true })
-for (const file of ['map_accidents.json', 'map_regions.geojson', 'map_roads.geojson', 'map_routes.geojson', 'map_cities.geojson', 'llms.txt', 'roads.csv', 'localities.csv']) {
+for (const file of ['map_accidents.json', 'map_regions.geojson', 'map_roads.geojson', 'map_routes.geojson', 'map_cities.geojson', 'map_localities.json', 'llms.txt', 'roads.csv', 'localities.csv']) {
   const source = path.join(siteDir, '..', 'chart_data', file)
   if (existsSync(source)) copyFileSync(source, path.join(publicDir, file))
 }

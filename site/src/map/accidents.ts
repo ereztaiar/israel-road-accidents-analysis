@@ -29,8 +29,8 @@ export interface Filters {
 export type Counts = Record<Severity, number>
 
 // The CBS severity codes, by position: 1 fatal, 2 severe, 3 light.
-const SEVERITY = [null, 'fatal', 'severe', 'light'] as const
-const PEDESTRIAN = 4
+export const SEVERITY = [null, 'fatal', 'severe', 'light'] as const
+export const PEDESTRIAN = 4
 const EXACT = 8
 
 export const empty = (): Counts => ({ accidents: 0, fatal: 0, severe: 0, light: 0 })

@@ -1,9 +1,10 @@
 """Write llms.txt: the main results in English, as plain text that AI tools can read without running the site."""
+import json
 from pathlib import Path
 
 import pandas as pd
 
-from common.kaggle_export import LICENSE_URL, SOURCE_URL
+from common.kaggle_export import LICENSE_URL, LOCALITIES, SOURCE_URL
 
 OUT_DIR = Path("chart_data")
 SITE_URL = "https://ereztaiar.github.io/israel-road-accidents-analysis/"
@@ -27,6 +28,17 @@ def count_roads(table):
     second = located[located["road_2"] != located["road_1"]].assign(road=located["road_2"])
     roads = pd.concat([first, second])
     return count(roads[roads["road"] > 0], "road")
+
+
+def write_localities(table):
+    """The locality of each accident, for the question box: positions match map_accidents.json, which has only located accidents."""
+    hebrew = pd.read_csv(LOCALITIES, encoding="utf-8", dtype=str)
+    names = dict(zip(hebrew["סמל_ישוב"].astype(int), hebrew["שם_ישוב"].str.strip()))
+    codes = table.loc[table["x"].notna(), "locality_code"]
+    known = [code for code in codes.value_counts().index if code in names]  # most accidents first
+    position = {code: i for i, code in enumerate(known)}
+    data = {"names": [names[code] for code in known], "locality": [position.get(code, -1) for code in codes]}
+    (OUT_DIR / "map_localities.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
 def markdown(table):
@@ -108,4 +120,5 @@ Leaves out {len(table) - len(known_speed):,} accidents with an unknown speed lim
     (OUT_DIR / "llms.txt").write_text(text, encoding="utf-8", newline="\n")
     roads.to_csv(OUT_DIR / "roads.csv", index=False, encoding="utf-8")
     localities.to_csv(OUT_DIR / "localities.csv", index=False, encoding="utf-8")
+    write_localities(table)
     return text

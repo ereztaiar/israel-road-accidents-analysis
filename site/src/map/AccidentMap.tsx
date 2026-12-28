@@ -8,6 +8,8 @@ import { ChartCard, formatNumber, type ColumnLabels } from '../charts/ChartCard'
 import { categoricalPalette } from '../charts/chartTokens'
 import { useChartTheme } from '../charts/useChartTheme'
 import { applyFilters, empty, type AccidentFile, type Filters, type Severity, type Who } from './accidents'
+import { months, type Question } from './ask'
+import { AskBox } from './AskBox'
 import { FilterIcon, type FilterIconName } from './FilterIcon'
 import { findHotspots } from './hotspots'
 import { addLabels } from './labels'
@@ -32,7 +34,6 @@ const people: { value: Who; label: string; icon: FilterIconName }[] = [
   { value: 'vehicle', label: 'רכבים בלבד', icon: 'vehicle' },
 ]
 const noFilters: Filters = { severity: 'accidents', who: 'all', year: null, month: null, road: null }
-const months = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר']
 
 // The same poster colors as the page. `ramp` is one hue, from the land color to the strongest value. The canvas can't read CSS variables.
 const palettes = {
@@ -537,8 +538,8 @@ export function AccidentMap({ entry, labels }: { entry: ChartDataEntry; labels: 
   }
 
   // Show only one road, and move the map to it. null = all roads again.
-  const chooseRoad = async (number: number | null) => {
-    setFilters({ ...filters, road: number })
+  const chooseRoad = async (number: number | null, others = filters) => {
+    setFilters({ ...others, road: number })
     if (number === null) return
     setHovered(roadDetails(number))
     const roads = (await mapRef.current?.getSource<GeoJSONSource>('roads')?.getData()) as FeatureCollection<LineString | MultiLineString> | undefined
@@ -550,6 +551,18 @@ export function AccidentMap({ entry, labels }: { entry: ChartDataEntry; labels: 
     }
     // A few road numbers in the accidents aren't in the road file.
     if (!bounds.isEmpty()) mapRef.current?.fitBounds(bounds, { padding: 40, maxZoom: 13 })
+  }
+
+  // Show the question on the map. The map has no city filter, so it only moves to the city.
+  const showQuestion = ({ topic, severity, who, year, month, road }: Question, cityName: string | null) => {
+    if (topic === 'junction') setRanking('junctions')
+    if (topic === 'road') setRanking('roads')
+    if (topic === 'region') setRanking('regions')
+    setHovered(null)
+    chooseRoad(road, { severity, who, year, month, road })
+    const city = cities?.features.find(({ properties }) => properties.name === cityName)
+    if (city) mapRef.current?.flyTo({ center: city.geometry.coordinates as [number, number], zoom: 11 })
+    else if (road === null) showCountry()
   }
 
   const legend = view === 'hotspots'
@@ -592,6 +605,7 @@ export function AccidentMap({ entry, labels }: { entry: ChartDataEntry; labels: 
   return (
     <ChartCard entry={table} labels={labels}>
       <div dir="rtl">
+        <AskBox file={file} onAnswer={showQuestion} />
         <div className="grid gap-[8px] ig-mobile:grid-cols-5 mb-[12px]">
           <FilterRow {...row('תצוגה', views.filter(({ value }) => value === view))}>
             <Choice value={view} onChange={setView} options={views} />

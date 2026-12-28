@@ -39,7 +39,7 @@ For a new year: add its data and dictionary links to `config/sources.json`, set 
 | `notebooks/05_analysis` | Tables for the site, in `chart_data/chart_data.json` |
 | `notebooks/06_map` | Accidents, regions, roads and junctions for the map on the site |
 | `notebooks/07_kaggle_export` | The table in English for Kaggle, in `data/export/kaggle/`. Labels: `config/english_labels.json` |
-| `notebooks/08_llms_txt` | `llms.txt` and two CSV files for AI tools, in `chart_data/`. The site serves them |
+| `notebooks/08_llms_txt` | `llms.txt` and two CSV files for AI tools, in `chart_data/`. The site serves them. Also `map_localities.json`, the locality of each accident, for the question box (rules in `site/src/map/ask.ts`) |
 | `common/` | Python shared by the notebooks, with tests |
 | `site/` | React + Vite site |
 
