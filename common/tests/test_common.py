@@ -10,6 +10,7 @@ from common.columns import COLUMN_NOTES, column_overview
 from common.map_layers import UNKNOWN, add_regions, find_area, find_junctions, find_routes, merge_regions, write_accidents, write_geojson
 from common.download import fetch_all, write_csv
 from common.kaggle_export import title_case, translate
+from common.llms_export import count_roads
 
 
 class FakeResponse:
@@ -205,3 +206,10 @@ def test_kaggle_labels_cover_every_known_code_and_fail_on_a_new_one():
     assert table["municipal_status_label"].tolist() == ["Outside localities", "Local council"]
     with pytest.raises(ValueError, match="severity"):
         translate(df.assign(severity=[1, 5]), english, {})
+
+
+def test_a_junction_of_two_roads_counts_for_both():
+    table = pd.DataFrame({"road_1": [4, 4, -1, 6], "road_2": [0, 5, -1, 6], "severity": [1, 3, 3, 2], "accident_type": [1, 2, 2, 2], "x": [1.0] * 4})
+    roads = count_roads(table).set_index("road")
+    assert roads["accidents"].to_dict() == {4: 2, 5: 1, 6: 1}
+    assert roads.loc[4, "fatal"] == 1 and roads.loc[4, "fatal_percent"] == 50

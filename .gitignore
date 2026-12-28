@@ -11,3 +11,5 @@ site/node_modules/
 site/dist/
 site/src/data/chartData.generated.ts
 site/public/map_*
+site/public/llms.txt
+site/public/*.csv

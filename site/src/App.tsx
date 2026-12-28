@@ -189,6 +189,8 @@ export default function App() {
         <a className="text-ig-mono-accent" href="https://data.gov.il/he/datasets/ministry_of_transport/roadnumbers">כבישים וצמתים: משרד התחבורה</a>
         {' · '}
         <span>אוכלוסייה: רשות האוכלוסין וההגירה, data.gov.il</span>
+        {' · '}
+        <a className="text-ig-mono-accent" href={`${import.meta.env.BASE_URL}llms.txt`}>הנתונים באנגלית לכלי AI: llms.txt</a>
         <ConsentNotice />
       </footer>
       <ProfileLinks />

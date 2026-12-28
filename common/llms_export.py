@@ -1,0 +1,111 @@
+"""Write llms.txt: the main results in English, as plain text that AI tools can read without running the site."""
+from pathlib import Path
+
+import pandas as pd
+
+from common.kaggle_export import LICENSE_URL, SOURCE_URL
+
+OUT_DIR = Path("chart_data")
+SITE_URL = "https://ereztaiar.github.io/israel-road-accidents-analysis/"
+
+
+def count(table, by):
+    """Accidents by severity for each value of `by`, most accidents first."""
+    severity = pd.DataFrame({
+        by: table[by], "accidents": 1, "fatal": table["severity"] == 1, "severe": table["severity"] == 2,
+        "light": table["severity"] == 3, "pedestrian_accidents": table["accident_type"] == 1,
+    })
+    out = severity.groupby(by).sum().astype(int)
+    out["fatal_percent"] = (out["fatal"] / out["accidents"] * 100).round(1)
+    return out.reset_index().sort_values(["accidents", by], ascending=[False, True])
+
+
+def count_roads(table):
+    """As on the site: a junction of two numbered roads counts for both. Accidents in cities have no road number."""
+    located = table[table["x"].notna()]
+    first = located.assign(road=located["road_1"])
+    second = located[located["road_2"] != located["road_1"]].assign(road=located["road_2"])
+    roads = pd.concat([first, second])
+    return count(roads[roads["road"] > 0], "road")
+
+
+def markdown(table):
+    lines = [table.columns, ["---"] * table.shape[1], *table.itertuples(index=False)]
+    return "\n".join("| " + " | ".join(str(value) for value in line) + " |" for line in lines)
+
+
+def write_llms(table):
+    first, last = table["year"].min(), table["year"].max()
+    years = f"{first}-{last}"
+    roads = count_roads(table)
+    localities = count(table[~table["locality_name"].isin(["Outside localities", "Not listed"])], "locality_name")
+    known_speed = table[table["speed_limit"] != 0]
+    ordered = lambda by, data=table, code=None: count(data, by).sort_values(
+        by, key=(lambda s: s.map(data.drop_duplicates(by).set_index(by)[code])) if code else None)
+
+    text = f"""# Road accidents with casualties in Israel, {years}
+
+> {len(table):,} accidents recorded by the police in {years}: {(table['severity'] == 1).sum():,} fatal, {(table['severity'] == 2).sum():,} severe and {(table['severity'] == 3).sum():,} light. Analysis of public files of the Israel Central Bureau of Statistics (CBS), with an interactive map in Hebrew.
+
+Read this before using the numbers:
+
+- One row in the source is one accident, not one person. The number of people hurt or killed is not in the files. Severity is the worst injury in the accident.
+- These are counts, not risk. They are not adjusted for population or traffic, so they do not show which place or road is more dangerous.
+- Only accidents reported to the police and investigated are included. According to the CBS, changes in when the police open a case affect comparisons between years. 2020 was also a COVID-19 year.
+- fatal_percent is the share of fatal accidents among the recorded accidents in that row.
+- Road numbers are recorded only outside localities. An accident at a junction of two numbered roads counts for both.
+
+## Pages and files
+
+- [Site]({SITE_URL}): charts and an interactive map, in Hebrew
+- [All numbered roads]({SITE_URL}roads.csv): accidents by severity for {len(roads)} roads
+- [All localities]({SITE_URL}localities.csv): accidents by severity for {len(localities)} cities, towns and villages
+- [Code](https://github.com/ereztaiar/israel-road-accidents-analysis): how the data was cleaned and counted
+
+## Source and license
+
+- [Source files]({SOURCE_URL}): CBS, road accidents with casualties, public use files {years}
+- [CBS license]({LICENSE_URL}): use is allowed with credit to the source. The CBS does not endorse this site.
+
+## By year
+
+{markdown(count(table, 'year').sort_values('year'))}
+
+## By police region
+
+{markdown(count(table, 'police_region'))}
+
+## Numbered roads with the most accidents
+
+{markdown(roads.head(25))}
+
+## Localities with the most accidents
+
+{markdown(localities.head(25))}
+
+## By road type
+
+{markdown(count(table, 'road_type_label'))}
+
+## By speed limit
+
+Leaves out {len(table) - len(known_speed):,} accidents with an unknown speed limit.
+
+{markdown(ordered('speed_limit_label', known_speed, 'speed_limit'))}
+
+## By type of accident
+
+{markdown(count(table, 'accident_type_label'))}
+
+## By day of the week
+
+{markdown(ordered('weekday_label', code='weekday'))}
+
+## By hour
+
+{markdown(count(table, 'hour').sort_values('hour'))}
+"""
+    (OUT_DIR / "llms.txt").write_text(text, encoding="utf-8", newline="\n")
+    roads.to_csv(OUT_DIR / "roads.csv", index=False, encoding="utf-8")
+    localities.to_csv(OUT_DIR / "localities.csv", index=False, encoding="utf-8")
+    return text
