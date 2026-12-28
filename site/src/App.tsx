@@ -3,6 +3,7 @@ import { SimpleBarChart } from './charts/SimpleBarChart'
 import { StackedBarChart } from './charts/StackedBarChart'
 import { TrendChart } from './charts/TrendChart'
 import { WeekHeatmap } from './charts/WeekHeatmap'
+import { ConsentNotice } from './components/ConsentNotice'
 import { Reveal } from './components/Reveal'
 import { ThemeToggle } from './components/ThemeToggle'
 import { AccidentMap } from './map/AccidentMap'
@@ -187,6 +188,7 @@ export default function App() {
         <a className="text-ig-mono-accent" href="https://data.gov.il/he/datasets/ministry_of_transport/roadnumbers">כבישים וצמתים: משרד התחבורה</a>
         {' · '}
         <span>אוכלוסייה: רשות האוכלוסין וההגירה, data.gov.il</span>
+        <ConsentNotice />
       </footer>
       <ThemeToggle />
     </main>
