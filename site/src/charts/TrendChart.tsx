@@ -15,11 +15,20 @@ interface TrendChartProps {
   takeaways?: string[]
 }
 
+/** From 0 to just above the highest value, in about five round steps. */
+function roundTicks(max: number) {
+  const rough = max / 5
+  const power = 10 ** Math.floor(Math.log10(rough))
+  const step = [1, 2, 2.5, 5, 10].map((n) => n * power).find((n) => n >= rough) ?? rough
+  return Array.from({ length: Math.ceil(max / step) + 1 }, (_, i) => i * step)
+}
+
 export function TrendChart({ entry, labels, categoryKey, valueKeys, takeaways }: TrendChartProps) {
   const theme = useChartTheme()
   const chrome = chartChrome[theme]
   const tick = { fill: chrome.muted, fontSize: 12 }
   const last = entry.data.length - 1
+  const ticks = roundTicks(Math.max(...entry.data.flatMap((row) => valueKeys.map((key) => Number(row[key])))))
 
   return (
     <ChartCard entry={entry} labels={labels} takeaways={takeaways}>
@@ -27,7 +36,7 @@ export function TrendChart({ entry, labels, categoryKey, valueKeys, takeaways }:
         <AreaChart data={entry.data} margin={{ top: 36, right: 24, bottom: 8, left: 8 }}>
           <CartesianGrid stroke={chrome.gridline} strokeDasharray="1 5" strokeLinecap="round" vertical={false} />
           <XAxis dataKey={categoryKey} tick={tick} axisLine={groundLine(theme)} tickLine={false} tickMargin={6} />
-          <YAxis tick={tick} tickFormatter={formatNumber} axisLine={false} tickLine={false} width={56} domain={[0, 'auto']} />
+          <YAxis tick={tick} tickFormatter={formatNumber} axisLine={false} tickLine={false} width={56} domain={[0, ticks[ticks.length - 1]]} ticks={ticks} />
           <Tooltip {...tooltipStyle} cursor={{ stroke: chrome.muted, strokeDasharray: '2 4' }} formatter={(value, name) => [formatNumber(value), name]} />
           <Legend formatter={(name) => <span style={{ color: 'var(--ig-body)', fontSize: 13 }}>{name}</span>} />
           {[...valueKeys].reverse().map((key) => {

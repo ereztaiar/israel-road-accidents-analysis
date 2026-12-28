@@ -1,11 +1,13 @@
 import { Ornament } from './charts/PosterMarks'
 import { SimpleBarChart } from './charts/SimpleBarChart'
+import { formatHour } from './charts/ChartCard'
 import { StackedBarChart } from './charts/StackedBarChart'
 import { TrendChart } from './charts/TrendChart'
 import { WeekHeatmap } from './charts/WeekHeatmap'
 import { ConsentNotice } from './components/ConsentNotice'
 import { ProfileLinks } from './components/ProfileLinks'
 import { Reveal } from './components/Reveal'
+import { SectionNav } from './components/SectionNav'
 import { ThemeToggle } from './components/ThemeToggle'
 import { AccidentMap } from './map/AccidentMap'
 import { chartData } from './data/chartData.generated'
@@ -66,6 +68,36 @@ const seriousTakeaways = [
     : []),
 ]
 
+// One finding for the top of each section. They are worked out from the data, so new years can't make them wrong.
+type Row = Record<string, number>
+const percent = (part: number, whole: number) => `${((part / whole) * 100).toLocaleString('he-IL', { maximumFractionDigits: 1 })}%`
+const highest = (rows: Row[], value: (row: Row) => number) => rows.reduce((best, row) => (value(row) > value(best) ? row : best))
+const fatalShare = (row: Row) => row.fatal / row.accidents
+const hourRange = (row: Row) => `בין ${formatHour(row.hour)} ל-${formatHour((row.hour + 1) % 24)}`
+
+const byHour = entry('hour-rate').data as Row[]
+const busiestHour = highest(byHour, (row) => row.accidents)
+const deadliestHour = highest(byHour, fatalShare)
+const byRoad = entry('road-rate').data as Row[]
+const deadliestRoad = highest(byRoad, (row) => row.fatal)
+const bySpeed = entry('speed-rate').data as Row[]
+const [slowest, fastest] = [bySpeed[0], bySpeed[bySpeed.length - 1]]
+
+const findings = {
+  trend: `בין ${summary.first_year} ל-${summary.last_year}: ${formatChange(summary.accidents_change)} במספר התאונות עם נפגעים, ו${formatChange(summary.fatal_change)} במספר התאונות הקטלניות.`,
+  map: `${percent(deadliestRoad.fatal, summary.fatal)} מהתאונות הקטלניות קרו בדרך ${deadliestRoad.road}. בדרכים האלה קרו ${percent(deadliestRoad.accidents, summary.accidents)} מכלל התאונות עם נפגעים.`,
+  hours: `הכי הרבה תאונות קורות ${hourRange(busiestHour)}. החלק הקטלני הגבוה ביותר הוא ${hourRange(deadliestHour)}: ${percent(deadliestHour.fatal, deadliestHour.accidents)} (${deadliestHour.fatal} מתוך ${deadliestHour.accidents.toLocaleString('he-IL')}).`,
+  roads: `בדרכים שבהן מותר לנסוע ${String(fastest.speed).replace('+', '')} קמ"ש ומעלה, ${percent(fastest.fatal, fastest.accidents)} מהתאונות עם נפגעים היו קטלניות, לעומת ${percent(slowest.fatal, slowest.accidents)} במהירות מותרת של ${slowest.speed}.`,
+}
+
+const pageSections = [
+  { id: 'trend', label: 'מגמה' },
+  { id: 'map', label: 'מפה' },
+  { id: 'hours', label: 'שעות' },
+  { id: 'roads', label: 'דרכים' },
+  { id: 'notes', label: 'הסברים' },
+]
+
 const peopleNote =
   'המספרים בעמוד הם תאונות, לא אנשים. בתאונה אחת יכולים להיפגע או להיהרג כמה אנשים, והקובץ אינו כולל את מספרם. כל תאונה נספרת פעם אחת, לפי הפגיעה החמורה ביותר בה.'
 
@@ -87,16 +119,24 @@ const notes = [
   'הנתונים אינם מותאמים לגודל האוכלוסייה או לנפח התנועה, ולכן אי אפשר להסיק מהם איזה אזור מסוכן יותר.',
 ]
 
-const sectionClass = 'border-b border-ig-border last:border-b-0 px-[80px] py-[56px] max-ig-mobile:px-[20px] max-ig-mobile:py-[36px]'
+// The margin keeps the heading below the menu after a jump.
+const sectionClass = 'scroll-mt-[44px] border-b border-ig-border last:border-b-0 px-[80px] py-[56px] max-ig-mobile:px-[20px] max-ig-mobile:py-[36px]'
 const headingClass = 'ribbon text-[26px] leading-[1.3] m-0 max-ig-mobile:text-[22px]'
 const gridClass = 'grid grid-cols-2 gap-[20px] max-ig-mobile:grid-cols-1'
 
-function SectionHeading({ children }: { children: string }) {
+function SectionHeading({ children, finding }: { children: string; finding?: string }) {
   return (
-    // The shadow is on the outside, because the ribbon's cut tail would cut it off.
-    <Reveal from="right" className="mb-[28px] drop-shadow-[3px_3px_0_var(--ig-line)]">
+    <>
+    {/* The shadow is on the outside, because the ribbon's cut tail would cut it off. */}
+    <Reveal from="right" className={`${finding ? 'mb-[18px]' : 'mb-[28px]'} drop-shadow-[3px_3px_0_var(--ig-line)]`}>
       <h2 className={headingClass}>{children}</h2>
     </Reveal>
+    {finding && (
+      <Reveal from="right" delay={120} className="mb-[28px]">
+        <p className="m-0 max-w-[900px] text-[20px] leading-[1.5] font-semibold text-ig-text max-ig-mobile:text-[17px]">{finding}</p>
+      </Reveal>
+    )}
+    </>
   )
 }
 
@@ -126,9 +166,10 @@ export default function App() {
         </div>
         <p className="text-[15px] text-ig-body leading-[1.6] max-w-[760px] mt-[26px] mb-0 mx-auto">{peopleNote}</p>
       </header>
+      <SectionNav sections={pageSections} />
 
-      <section className={sectionClass}>
-        <SectionHeading>מגמה לאורך השנים</SectionHeading>
+      <section id="trend" className={sectionClass}>
+        <SectionHeading finding={findings.trend}>מגמה לאורך השנים</SectionHeading>
         <div className={gridClass}>
           <Reveal className="h-full">
             <StackedBarChart entry={entry('yearly')} labels={labels} categoryKey="year" valueKeys={['fatal', 'severe', 'light']} totalKey="accidents" />
@@ -139,33 +180,33 @@ export default function App() {
         </div>
       </section>
 
-      <section className={sectionClass}>
-        <SectionHeading>איפה קורות התאונות</SectionHeading>
+      <section id="map" className={sectionClass}>
+        <SectionHeading finding={findings.map}>איפה קורות התאונות</SectionHeading>
         <Reveal className="h-full">
           <AccidentMap entry={entry('accident-map')} labels={labels} recorded={summary.accidents} />
         </Reveal>
       </section>
 
-      <section className={sectionClass}>
-        <SectionHeading>שעות וימים</SectionHeading>
+      <section id="hours" className={sectionClass}>
+        <SectionHeading finding={findings.hours}>שעות וימים</SectionHeading>
         <div className="grid gap-[20px]">
           <Reveal className="h-full">
             <WeekHeatmap entry={entry('week-hour')} labels={labels} />
           </Reveal>
           <Reveal className="h-full">
-            <SimpleBarChart entry={entry('hour-rate')} labels={labels} categoryKey="hour" valueKey="fatal_rate" layout="columns" suffix="%" />
+            <SimpleBarChart entry={entry('hour-rate')} labels={labels} categoryKey="hour" valueKey="fatal_rate" countKeys={['fatal', 'accidents']} layout="columns" suffix="%" />
           </Reveal>
         </div>
       </section>
 
-      <section className={sectionClass}>
-        <SectionHeading>דרך, מהירות וסוג תאונה</SectionHeading>
+      <section id="roads" className={sectionClass}>
+        <SectionHeading finding={findings.roads}>דרך, מהירות וסוג תאונה</SectionHeading>
         <div className={gridClass}>
           <Reveal className="h-full">
-            <SimpleBarChart entry={entry('speed-rate')} labels={labels} categoryKey="speed" valueKey="fatal_rate" layout="columns" suffix="%" />
+            <SimpleBarChart entry={entry('speed-rate')} labels={labels} categoryKey="speed" valueKey="fatal_rate" countKeys={['fatal', 'accidents']} layout="columns" suffix="%" />
           </Reveal>
           <Reveal className="h-full" delay={150}>
-            <SimpleBarChart entry={entry('road-rate')} labels={labels} categoryKey="road" valueKey="fatal_rate" layout="rows" suffix="%" />
+            <SimpleBarChart entry={entry('road-rate')} labels={labels} categoryKey="road" valueKey="fatal_rate" countKeys={['fatal', 'accidents']} layout="rows" suffix="%" />
           </Reveal>
           <Reveal className="h-full">
             <SimpleBarChart entry={entry('type-fatal')} labels={labels} categoryKey="type" valueKey="fatal" layout="rows" />
@@ -176,7 +217,7 @@ export default function App() {
         </div>
       </section>
 
-      <footer className={sectionClass}>
+      <footer id="notes" className={sectionClass}>
         <SectionHeading>מה חשוב לדעת על הנתונים</SectionHeading>
         <ul className="text-[16px] leading-[1.7] text-ig-body max-w-[760px] ps-[20px] list-disc">
           {notes.map((note) => (

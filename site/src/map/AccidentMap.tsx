@@ -110,6 +110,12 @@ interface FilterRowProps {
   children: ReactNode
 }
 
+const Chevron = ({ open }: { open: boolean }) => (
+  <svg className={`flex-none w-[18px] h-[18px] ms-auto transition-transform ${open ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.500" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 9l7 7 7-7" />
+  </svg>
+)
+
 /**
  * An accordion of filters. On a phone they are stacked. On a wide screen the headers are side by side in a grid,
  * and the open one shows its buttons in the grid's second row.
@@ -138,9 +144,7 @@ function FilterRow({ label, chosen, iconsOnly, open, onToggle, children }: Filte
             </span>
           ))}
         </span>
-        <svg className={`flex-none w-[18px] h-[18px] ig-mobile:ms-auto transition-transform ${open ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.500" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M5 9l7 7 7-7" />
-        </svg>
+        <Chevron open={open} />
       </button>
       <div
         id={id}
@@ -199,6 +203,7 @@ interface AccidentMapProps {
 
 export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
   const container = useRef<HTMLDivElement>(null)
+  const filtersId = useId()
   const mapRef = useRef<MapLibre | null>(null)
   const theme = useChartTheme()
   const [file, setFile] = useState<AccidentFile | null>(null)
@@ -215,6 +220,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
   const [showRoutes, setShowRoutes] = useState(true)
   const [showRoads, setShowRoads] = useState(false)
   const [showJunctions, setShowJunctions] = useState(false)
+  const [filtersOpen, setFiltersOpen] = useState(false) // on a phone, where they are behind one button
   const [openRow, setOpenRow] = useState<string | null>(null) // one row at a time
   const [hovered, setHovered] = useState<Hovered | null>(null)
 
@@ -664,6 +670,13 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     { icon: 'year', label: filters.year ? String(filters.year) : 'כל השנים' },
     ...(filters.month ? [{ icon: 'month' as const, label: months[filters.month - 1] }] : []),
   ]
+  // What differs from the start, for the closed filters on a phone.
+  const changed: Chosen[] = [
+    ...views.filter(({ value }) => value === view && value !== 'heat'),
+    ...people.filter(({ value }) => value === filters.who && value !== 'all'),
+    ...severityOptions.filter(({ value }) => value === filters.severity && value !== 'accidents'),
+    ...(filters.year || filters.month ? chosenTime : []),
+  ]
   const row = (label: string, chosen: Chosen[]) => ({
     label, chosen, open: openRow === label, onToggle: () => setOpenRow(openRow === label ? null : label),
   })
@@ -680,7 +693,23 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     <ChartCard entry={table} labels={labels}>
       <div dir="rtl">
         <AskBox key={askKey} file={file} localities={localities} onAnswer={showQuestion} onClear={clearQuestion} />
-        <div className="grid gap-[8px] ig-mobile:grid-cols-5 mb-[12px]">
+        <button
+          type="button"
+          className="ig-mobile:hidden flex w-full min-h-[46px] flex-wrap items-center gap-[8px] px-[12px] py-[6px] mb-[8px] text-[15px] text-start cursor-pointer border-[1.5px] border-ig-line bg-ig-bg"
+          aria-expanded={filtersOpen}
+          aria-controls={filtersId}
+          onClick={() => setFiltersOpen(!filtersOpen)}
+        >
+          <span className="font-semibold">סינון ותצוגה</span>
+          {changed.map(({ icon, label }) => (
+            <span key={icon} className="inline-flex items-center gap-[6px] h-[28px] px-[6px] border-[1.5px] border-ig-border text-[13px] whitespace-nowrap">
+              <FilterIcon name={icon} />
+              {label}
+            </span>
+          ))}
+          <Chevron open={filtersOpen} />
+        </button>
+        <div id={filtersId} className={`grid gap-[8px] ig-mobile:grid-cols-5 mb-[12px] ${filtersOpen ? '' : 'max-ig-mobile:hidden'}`}>
           <FilterRow {...row('תצוגה', views.filter(({ value }) => value === view))}>
             <Choice value={view} onChange={setView} options={views} />
           </FilterRow>
@@ -714,7 +743,8 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
             ))}
           </FilterRow>
         </div>
-        <div className="flex flex-wrap gap-[8px] mb-[18px]">
+        {/* On a phone, only with the open filters or when there is something to reset. */}
+        <div className={`flex flex-wrap gap-[8px] mb-[18px] ${filtersOpen || changed.length > 0 || filters.place || filters.road ? '' : 'max-ig-mobile:hidden'}`}>
           <button type="button" className={buttonClass} onClick={showCountry}>
             <FilterIcon name="country" />
             חזרה לכל הארץ

@@ -115,8 +115,8 @@ export function AskBox({ file, localities, onAnswer, onClear }: AskBoxProps) {
         <button type="submit" disabled={!ready} className="ticket-small bg-ig-red text-[#fffaf0] text-[16px] px-[20px] max-ig-mobile:flex-1 cursor-pointer disabled:opacity-60">שאלו</button>
       </form>
       <div className="flex flex-wrap gap-x-[16px] gap-y-[4px] mt-[8px] text-[14px]">
-        {examples.map((example) => (
-          <button key={example} type="button" className="text-ig-mono-accent underline cursor-pointer text-start" onClick={() => { setText(example); ask(example) }}>
+        {examples.map((example, index) => (
+          <button key={example} type="button" className={`text-ig-mono-accent underline cursor-pointer text-start ${index > 0 ? 'max-ig-mobile:hidden' : ''}`} onClick={() => { setText(example); ask(example) }}>
             {example}
           </button>
         ))}
