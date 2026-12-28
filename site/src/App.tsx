@@ -271,9 +271,9 @@ export default function App() {
         </div>
         <ConsentNotice />
       </footer>
-      <AccessibilityMenu />
       <ProfileLinks />
       <ThemeToggle />
+      <AccessibilityMenu />
     </main>
   )
 }
