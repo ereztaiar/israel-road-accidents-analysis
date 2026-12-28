@@ -18,7 +18,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-/** The round button in the corner that opens the accessibility settings and statement. */
+/** The round button that opens the accessibility settings and statement. */
 export function AccessibilityMenu() {
   const [settings, setSettings] = useState<AccessibilitySettings>(loadSettings)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -34,7 +34,7 @@ export function AccessibilityMenu() {
         aria-label="נגישות"
         title="נגישות"
         aria-haspopup="dialog"
-        className="fixed z-50 bottom-[28px] end-[28px] flex items-center justify-center w-[48px] h-[48px] rounded-full border border-ig-border bg-ig-line text-ig-panel cursor-pointer shadow-[0_4px_16px_rgba(0,0,0,0.25)] max-ig-mobile:bottom-[16px] max-ig-mobile:end-[16px] max-ig-mobile:w-[44px] max-ig-mobile:h-[44px]"
+        className="flex items-center justify-center w-[48px] h-[48px] rounded-full border border-ig-border bg-ig-line text-ig-panel cursor-pointer shadow-[0_4px_16px_rgba(0,0,0,0.25)] max-ig-mobile:w-[44px] max-ig-mobile:h-[44px]"
         onClick={() => dialog.current?.showModal()}
       >
         <svg className="w-[26px] h-[26px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

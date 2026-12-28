@@ -174,7 +174,7 @@ function SectionHeading({ children, finding }: { children: string; finding?: str
 
 export default function App() {
   return (
-    <main className="font-sans text-ig-text max-w-[1488px] mx-auto overflow-x-clip ig-mobile:ps-[88px]">
+    <main className="font-sans text-ig-text max-w-[1488px] mx-auto overflow-x-clip ig-mobile:ps-[88px] max-ig-mobile:pb-[58px]">
       <a href="#trend" className="sr-only focus:not-sr-only focus:fixed focus:z-60 focus:top-[8px] focus:start-[8px] focus:px-[16px] focus:py-[10px] focus:bg-ig-panel focus:text-ig-text focus:border-2 focus:border-ig-line">דילוג לתוכן</a>
       <header id="top" className={`${sectionClass} text-center`}>
         <Reveal from="top">
@@ -271,9 +271,12 @@ export default function App() {
         </div>
         <ConsentNotice />
       </footer>
-      <ProfileLinks />
-      <ThemeToggle />
-      <AccessibilityMenu />
+      {/* A column in the corner, and on phones a bar along the bottom. */}
+      <div className="fixed z-50 bottom-[28px] end-[28px] grid gap-[10px] max-ig-mobile:inset-x-0 max-ig-mobile:bottom-0 max-ig-mobile:flex max-ig-mobile:justify-around max-ig-mobile:items-center max-ig-mobile:gap-0 max-ig-mobile:pt-[6px] max-ig-mobile:pb-[calc(6px+env(safe-area-inset-bottom))] max-ig-mobile:px-[8px] max-ig-mobile:bg-ig-panel max-ig-mobile:border-t-[1.5px] max-ig-mobile:border-ig-line">
+        <ProfileLinks />
+        <ThemeToggle />
+        <AccessibilityMenu />
+      </div>
     </main>
   )
 }

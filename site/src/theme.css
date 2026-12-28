@@ -217,6 +217,13 @@ p, li, h2, h3, summary {
   opacity: 1;
 }
 
+/* On phones, what gets the keyboard focus stops above the bottom bar. */
+@media (width < 900px) {
+  html {
+    scroll-padding-bottom: calc(66px * var(--size, 1));
+  }
+}
+
 /* The size from the accessibility menu. The map keeps its size, because it reads the mouse in unscaled pixels. */
 #root {
   zoom: var(--size, 1);

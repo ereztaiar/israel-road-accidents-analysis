@@ -56,7 +56,7 @@ async function load(page, { phone, theme }) {
   }
   await wait(500)
   await page.run((wanted) => {
-    if (document.documentElement.dataset.theme !== wanted) document.querySelector('button.fixed').click()
+    if (document.documentElement.dataset.theme !== wanted) document.querySelector('#theme-toggle').click()
     // What floats over the page doesn't belong in the pictures.
     document.head.insertAdjacentHTML('beforeend', '<style>nav, .fixed { display: none !important }</style>')
     window.button = (text) => {

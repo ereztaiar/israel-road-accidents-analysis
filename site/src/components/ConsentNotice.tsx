@@ -26,7 +26,7 @@ export function ConsentNotice() {
       {open && (
         <section
           aria-label="עוגיות"
-          className="fixed z-40 bottom-[24px] start-[24px] w-[380px] bg-ig-panel text-ig-text ticket px-[20px] py-[16px] drop-in max-ig-mobile:bottom-[20px] max-ig-mobile:start-[16px] max-ig-mobile:w-[calc(100%-92px)]"
+          className="fixed z-40 bottom-[24px] start-[24px] w-[380px] bg-ig-panel text-ig-text ticket px-[20px] py-[16px] drop-in max-ig-mobile:bottom-[72px] max-ig-mobile:start-[16px] max-ig-mobile:w-[calc(100%-32px)]"
         >
           <p className="text-[15px] leading-[1.55] m-0">
             האתר מבקש להשתמש בעוגיות של Google Analytics כדי לספור ביקורים ולהבין במה משתמשים בו. בלי הסכמה, שום דבר לא נאסף.
