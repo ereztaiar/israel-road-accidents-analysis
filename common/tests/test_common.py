@@ -9,6 +9,7 @@ from common.clean import COLUMNS, LABEL_TABLES, add_hour, add_labels, column_map
 from common.columns import COLUMN_NOTES, column_overview
 from common.map_layers import UNKNOWN, add_regions, find_area, find_junctions, find_routes, merge_regions, write_accidents, write_geojson
 from common.download import fetch_all, write_csv
+from common.kaggle_export import title_case, translate
 
 
 class FakeResponse:
@@ -192,3 +193,15 @@ def test_new_data_check_reports_added_updated_and_removed_files():
     changes = "\n".join(compare(old, new))
     for part in ["title: 2020-2024 -> 2020-2025", "updated file: data - 2024", "new file: data - 2025", "removed file: old", "NEW YEAR: 2025"]:
         assert part in changes
+
+
+def test_kaggle_labels_cover_every_known_code_and_fail_on_a_new_one():
+    assert title_case("BE'ER SHEVA") == "Be'er Sheva" and title_case("MERHAVYA(QIBBUZ)") == "Merhavya(Qibbuz)"
+    english = {"column_order": ["severity", "locality_code", "municipal_status"], "names": {},
+               "labels": {"severity": {"1": "Fatal"}, "municipal_status": {"99": "Local council"}}}
+    df = pd.DataFrame({"severity": [1, 1], "locality_code": [0, 7], "municipal_status": [99, 99], "latitude": [31.0, None], "longitude": [35.0, None]})
+    table = translate(df, english, {7: ("Seven", "שבע")})
+    assert table["locality_name"].tolist() == ["Outside localities", "Seven"]
+    assert table["municipal_status_label"].tolist() == ["Outside localities", "Local council"]
+    with pytest.raises(ValueError, match="severity"):
+        translate(df.assign(severity=[1, 5]), english, {})

@@ -38,6 +38,7 @@ For a new year: add its data and dictionary links to `config/sources.json`, set 
 | `notebooks/04_explore_columns` | For looking around and choosing columns. Saves nothing, not in the pipeline |
 | `notebooks/05_analysis` | Tables for the site, in `chart_data/chart_data.json` |
 | `notebooks/06_map` | Accidents, regions, roads and junctions for the map on the site |
+| `notebooks/07_kaggle_export` | The table in English for Kaggle, in `data/export/kaggle/`. Labels: `config/english_labels.json` |
 | `common/` | Python shared by the notebooks, with tests |
 | `site/` | React + Vite site |
 
