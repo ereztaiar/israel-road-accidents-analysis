@@ -142,7 +142,7 @@ export default function App() {
       <section className={sectionClass}>
         <SectionHeading>איפה קורות התאונות</SectionHeading>
         <Reveal className="h-full">
-          <AccidentMap entry={entry('accident-map')} labels={labels} />
+          <AccidentMap entry={entry('accident-map')} labels={labels} recorded={summary.accidents} />
         </Reveal>
       </section>
 
@@ -192,6 +192,8 @@ export default function App() {
         <span>אוכלוסייה: רשות האוכלוסין וההגירה, data.gov.il</span>
         {' · '}
         <a className="text-ig-mono-accent" href={`${import.meta.env.BASE_URL}llms.txt`}>הנתונים באנגלית לכלי AI: llms.txt</a>
+        {' · '}
+        <a className="text-ig-mono-accent" href={`${import.meta.env.BASE_URL}fonts-license.txt`}>רישיון הגופנים</a>
         <ConsentNotice />
       </footer>
       <ProfileLinks />

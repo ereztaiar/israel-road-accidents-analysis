@@ -4,6 +4,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { FeatureCollection, Geometry, LineString, MultiLineString, MultiPolygon, Point, Polygon } from 'geojson'
 import type { ChartDataEntry } from '../data/chartData.generated'
+import { InfoTip } from '../components/InfoTip'
 import { ChartCard, formatNumber, type ColumnLabels } from '../charts/ChartCard'
 import { categoricalPalette } from '../charts/chartTokens'
 import { useChartTheme } from '../charts/useChartTheme'
@@ -189,7 +190,14 @@ function rampStops(ramp: string[], from: number, to: number) {
   return ramp.flatMap((color, i) => [from + ((to - from) * i) / (ramp.length - 1), color])
 }
 
-export function AccidentMap({ entry, labels }: { entry: ChartDataEntry; labels: ColumnLabels }) {
+interface AccidentMapProps {
+  entry: ChartDataEntry
+  labels: ColumnLabels
+  /** All accidents, also the ones without a location, which the map can't count. */
+  recorded: number
+}
+
+export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MapLibre | null>(null)
   const theme = useChartTheme()
@@ -737,7 +745,15 @@ export function AccidentMap({ entry, labels }: { entry: ChartDataEntry; labels: 
           )}
           <div className="text-[15px]">
             <div className="text-[14px] text-ig-text-muted">בסינון הנוכחי</div>
-            <div className="font-poster text-[34px] leading-[1.3] text-ig-line">{formatNumber(result?.total[filters.severity])}</div>
+            <div className="relative flex items-center gap-[4px]">
+              <span className="font-poster text-[34px] leading-[1.3] text-ig-line">{formatNumber(result?.total[filters.severity])}</span>
+              {file && (
+                <InfoTip
+                  label="למה המספר שונה מזה שבגרפים?"
+                  text={`במפה נספרות רק תאונות שמיקומן נרשם: ${formatNumber(file.month.length)} מתוך ${formatNumber(recorded)}. ל-${formatNumber(recorded - file.month.length)} תאונות אין מיקום בקובץ, ולכן המספרים כאן נמוכים מעט מאלה שבראש העמוד ובגרפים.`}
+                />
+              )}
+            </div>
             <div className="text-[14px] text-ig-text-muted">{labels.accidents}{filters.severity === 'accidents' ? '' : ` ${labels[filters.severity]}`}{filters.road === null ? '' : ` בכביש ${filters.road}`}{filters.place && ` · ${filters.place.name}`}</div>
 
             {/* Fixed height, so the list below stays put while the pointer moves over the map. */}

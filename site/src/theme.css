@@ -57,8 +57,7 @@
   --color-ig-red: var(--ig-red);
   --color-ig-line: var(--ig-line);
 
-  --font-sans: 'IBM Plex Sans Hebrew', 'IBM Plex Sans', sans-serif;
-  --font-mono: 'IBM Plex Mono', 'IBM Plex Sans Hebrew', monospace;
+  --font-sans: 'IBM Plex Sans Hebrew', sans-serif;
   --font-poster: 'Suez One', 'IBM Plex Sans Hebrew', serif;
 
   --breakpoint-ig-mobile: 900px;

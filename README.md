@@ -1,9 +1,14 @@
 # Road accidents in Israel
 
-Analysis of road accidents with casualties in Israel, 2020-2024, and a small site that shows the results.
+Analysis of road accidents with casualties in Israel, 2020-2024, and a site in Hebrew that shows the results:
+charts, a map with filters by severity, people involved, time, road, city and police district, and a box that answers questions
+written or spoken in Hebrew. The questions are read with fixed rules, not with an AI model.
+
 Data: Central Bureau of Statistics public use files on [data.gov.il](https://data.gov.il/he/datasets/lamas/2023-puf).
 
 ## Run
+
+Needs [Docker](https://docs.docker.com/get-started/get-docker/). The commands are for PowerShell; elsewhere use `cp` for the first one.
 
 ```powershell
 Copy-Item .env.example .env    # then set TOKEN
@@ -41,9 +46,16 @@ For a new year: add its data and dictionary links to `config/sources.json`, set 
 | `notebooks/07_kaggle_export` | The table in English for Kaggle, in `data/export/kaggle/`. Labels: `config/english_labels.json` |
 | `notebooks/08_llms_txt` | `llms.txt` and two CSV files for AI tools, in `chart_data/`. The site serves them. Also `map_localities.json`, the locality of each accident, for the question box (rules in `site/src/map/ask.ts`) |
 | `common/` | Python shared by the notebooks, with tests |
-| `site/` | React + Vite site |
+| `run_pipeline.py` | Runs the notebooks in order. Executed copies go to `runs/` |
+| `check_new_data.py` | Checks data.gov.il for new files. See above |
+| `site/` | React + Vite site. It counts visits with Google Analytics only on the published address, and only after the visitor agrees |
 
 `data/`, `chart_data/` and `runs/` are gitignored and can be rebuilt.
+
+## License
+
+The code is under the [MIT license](LICENSE). It does not cover the data, which stays under the terms of its publishers (below),
+or the fonts of the site, which are under the [SIL Open Font License](site/public/fonts-license.txt).
 
 ## Data source and license
 
@@ -51,9 +63,13 @@ The Central Bureau of Statistics (CBS), road accidents with casualties, public u
 https://data.gov.il/he/datasets/lamas/2023-puf, used according to the [CBS license](https://www.cbs.gov.il/en/Pages/Enduser-license.aspx).
 The data was cleaned and joined here. The CBS does not endorse this project.
 
+Also from data.gov.il: police boundaries (Israel Police), numbered roads and junction names (Ministry of Transport),
+and city populations (Population and Immigration Authority).
+
 ## Good to know
 
 - One row is one accident, not one casualty.
+- The map, the question box and `roads.csv` count only accidents with a recorded location (49,827 of 49,941), so their numbers are slightly lower than in the charts.
 - Codebook files are listed but disabled: the API returns them without labels. The dictionary files have the labels.
 - Missing codes are -1 in the clean data. Leave them out of counts and averages.
 - All accidents in the Judea and Samaria district carry the sub-district code for Hebron, so they are labelled with the district name.
