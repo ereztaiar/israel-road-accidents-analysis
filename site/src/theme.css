@@ -96,8 +96,8 @@
 
   --breakpoint-ig-mobile: 900px;
 
-  /* easeOutBack, from https://easings.net/#easeOutBack */
-  --ease-out-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* easeOutCubic, exactly the same curve as easeOut in map/AccidentMap.tsx */
+  --ease-out-cubic: cubic-bezier(0.33333, 1, 0.66667, 1);
 }
 
 @utility drop-in {
@@ -113,6 +113,27 @@
   border-radius: 12px;
   corner-shape: scoop;
   box-shadow: 3px 3px 0 var(--ig-bg), 5px 5px 0 var(--ig-red);
+}
+
+/* The filter boxes come in one after the other while the panel opens. */
+@utility filter-boxes {
+  & > * {
+    transition: opacity 0.3s ease-out, transform 0.3s var(--ease-out-cubic);
+  }
+  @variant motion-reduce {
+    & > * {
+      transition: none;
+    }
+  }
+  @media (min-width: 1200px) {
+    [inert] > & > * {
+      opacity: 0;
+      transform: translateX(14px);
+    }
+    :not([inert]) > & > * {
+      transition-delay: calc(80ms + 35ms * (sibling-index() - 1));
+    }
+  }
 }
 
 @utility ticket-small {

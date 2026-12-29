@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
-import { LngLatBounds, Map as MapLibre, NavigationControl, setWorkerUrl, type ExpressionSpecification, type GeoJSONSource, type MapMouseEvent } from 'maplibre-gl'
+import { LngLatBounds, Map as MapLibre, MercatorCoordinate, NavigationControl, setWorkerUrl, type ExpressionSpecification, type GeoJSONSource, type MapMouseEvent } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { FeatureCollection, Geometry, LineString, MultiLineString, MultiPolygon, Point, Polygon } from 'geojson'
@@ -26,6 +26,15 @@ import { RoadSearch } from './RoadSearch'
 setWorkerUrl(workerUrl)
 
 const ISRAEL = new LngLatBounds([34.2, 29.45], [35.95, 33.35])
+const LIMITS = new LngLatBounds([32.2, 28.4], [38, 34.4])
+// The filters beside the map: the panel, and the tab that is in the margin while they are closed.
+const PANEL_WIDTH = 236 + 27
+const PANEL_TIME = 450
+const ISRAEL_CENTER = new MercatorCoordinate(
+  (MercatorCoordinate.fromLngLat(ISRAEL.getSouthWest()).x + MercatorCoordinate.fromLngLat(ISRAEL.getNorthEast()).x) / 2,
+  (MercatorCoordinate.fromLngLat(ISRAEL.getSouthWest()).y + MercatorCoordinate.fromLngLat(ISRAEL.getNorthEast()).y) / 2,
+).toLngLat()
+const easeOut = (time: number) => 1 - (1 - time) ** 3
 const base = import.meta.env.BASE_URL
 
 const severities: Severity[] = ['accidents', 'fatal', 'severe', 'light']
@@ -82,8 +91,8 @@ const buttonClass = 'inline-flex items-center gap-[7px] px-[12px] py-[5px] ticke
 const selectClass = 'ps-[34px] pe-[10px] py-[5px] ticket-small bg-ig-panel text-ig-text text-[14px]'
 
 // On a phone the road search and the button for the whole country cover the top and the bottom of the map, so the country fits between them.
-const roomForControls = (element: HTMLElement | null) => {
-  const room = element && element.clientWidth < 500 ? 58 : 12
+const roomForControls = (element: HTMLElement | null, width = element?.clientWidth ?? 1000) => {
+  const room = width < 500 ? 58 : 12
   return { top: room, bottom: room, left: 12, right: 12 }
 }
 
@@ -228,6 +237,7 @@ interface AccidentMapProps {
 export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
   const container = useRef<HTMLDivElement>(null)
   const filtersId = useId()
+  const settling = useRef<ReturnType<typeof setTimeout>>(undefined)
   const mapRef = useRef<MapLibre | null>(null)
   const closePointLinks = useRef<(() => void) | null>(null)
   const theme = useChartTheme()
@@ -290,7 +300,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
         container: container.current,
         bounds: ISRAEL,
         fitBoundsOptions: { padding: roomForControls(container.current) },
-        maxBounds: [[32.2, 28.4], [38, 34.4]],
+        maxBounds: LIMITS,
         maxZoom: 16,
         attributionControl: false,
         dragRotate: false,
@@ -381,6 +391,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     map.on('click', describe)
     closePointLinks.current = addPointLinks(map, () => latest.current)
     return () => {
+      clearTimeout(settling.current)
       mapRef.current = null
       setReady(false)
       map.remove()
@@ -639,11 +650,41 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
 
   const showCountry = () => mapRef.current?.fitBounds(ISRAEL, { padding: roomForControls(container.current), ...still() })
 
+  // Changing the size of the map in every frame isn't smooth, because MapLibre draws it again only 20 times a second.
+  // So during the movement the map keeps its full width behind the edge, and only the camera moves.
   const toggleFilters = () => {
-    setFiltersOpen(!filtersOpen)
-    // The whole country gets a new size when the map has its new width. A closer view stays as it is.
-    const view = mapRef.current?.getBounds()
-    if (view?.contains(ISRAEL.getSouthWest()) && view.contains(ISRAEL.getNorthEast())) setTimeout(showCountry, wantsNoMotion() ? 50 : 520)
+    const open = !filtersOpen
+    setFiltersOpen(open)
+    const map = mapRef.current
+    const element = container.current
+    if (!map || !element || !window.matchMedia('(min-width: 1200px)').matches) return
+    clearTimeout(settling.current)
+    // The whole country gets the size that fits the new width. A closer view stays as it is.
+    const bounds = map.getBounds()
+    const whole = bounds.contains(ISRAEL.getSouthWest()) && bounds.contains(ISRAEL.getNorthEast())
+    if (wantsNoMotion()) {
+      settling.current = setTimeout(() => { map.resize(); if (whole) showCountry() }, 50)
+      return
+    }
+    const row = element.parentElement?.parentElement?.parentElement
+    const full = (row?.clientWidth ?? 0) - 4 // without the border
+    const zoom = map.cameraForBounds(ISRAEL, { padding: roomForControls(element, open ? full - PANEL_WIDTH : full) })?.zoom
+    const hidden = (right: number) => ({ top: 0, bottom: 0, left: 0, right })
+    map.setMaxBounds(null) // the part behind the edge may be outside of them
+    if (!element.style.width) {
+      element.style.width = `${full}px`
+      map.resize()
+      map.jumpTo({ padding: hidden(open ? 0 : PANEL_WIDTH) })
+      map.redraw()
+    }
+    map.easeTo({ ...(whole ? { center: ISRAEL_CENTER, zoom } : {}), padding: hidden(open ? PANEL_WIDTH : 0), duration: PANEL_TIME, easing: easeOut })
+    settling.current = setTimeout(() => {
+      element.style.width = ''
+      map.resize()
+      map.jumpTo({ padding: hidden(0) })
+      map.setMaxBounds(LIMITS)
+      map.redraw()
+    }, PANEL_TIME + 40)
   }
 
   // Everything as it was when the page opened.
@@ -799,8 +840,8 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
             <div>
               <div className="flex max-[1199.98px]:block">
                 {/* Beside the map it slides open, and the map gets narrower. Otherwise it opens above the map. */}
-                <div id={filtersId} inert={!filtersOpen} className={`min-[1200px]:flex-none min-[1200px]:h-[680px] min-[1200px]:overflow-x-hidden min-[1200px]:overflow-y-auto min-[1200px]:transition-[width] duration-500 ease-out-back motion-reduce:transition-none ${filtersOpen ? 'min-[1200px]:w-[236px]' : 'min-[1200px]:w-0 max-[1199.98px]:hidden'}`}>
-                  <div className="grid gap-[8px] min-[1200px]:w-[228px] max-[1199.98px]:mb-[12px]">
+                <div id={filtersId} inert={!filtersOpen} className={`min-[1200px]:flex-none min-[1200px]:h-[680px] min-[1200px]:overflow-x-hidden min-[1200px]:overflow-y-auto min-[1200px]:transition-[width] duration-450 ease-out-cubic motion-reduce:transition-none ${filtersOpen ? 'min-[1200px]:w-[236px]' : 'min-[1200px]:w-0 max-[1199.98px]:hidden'}`}>
+                  <div className="filter-boxes grid gap-[8px] min-[1200px]:w-[228px] max-[1199.98px]:mb-[12px]">
                 <FilterRow {...row('תצוגה', views.filter(({ value }) => value === view))}>
                   <Choice value={view} onChange={(value) => filter('view', value)} options={views} />
                   <p className="basis-full text-[13px] leading-[1.5] text-ig-text-muted m-0">{viewMeaning[view]}</p>
@@ -840,7 +881,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
                 {/* Closed, it is in the margin of the card, so the map keeps its full width. */}
                 <button
                   type="button"
-                  className={`max-[1199.98px]:hidden flex-none self-start flex items-center gap-[8px] w-[27px] h-[156px] mt-[24px] justify-center [writing-mode:vertical-rl] rounded-r-[10px] bg-ig-line text-ig-panel text-[15px] font-semibold whitespace-nowrap cursor-pointer transition-[margin] duration-500 ease-out-back motion-reduce:transition-none ${filtersOpen ? '' : 'mr-[-27px]'}`}
+                  className={`max-[1199.98px]:hidden flex-none self-start flex items-center gap-[8px] w-[27px] h-[156px] mt-[24px] justify-center [writing-mode:vertical-rl] rounded-r-[10px] bg-ig-line text-ig-panel text-[15px] font-semibold whitespace-nowrap cursor-pointer transition-[margin] duration-450 ease-out-cubic motion-reduce:transition-none ${filtersOpen ? '' : 'mr-[-27px]'}`}
                   aria-expanded={filtersOpen}
                   aria-controls={filtersId}
                   onClick={toggleFilters}
@@ -849,7 +890,9 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
                   סינון ותצוגה
                 </button>
               <div className="relative flex-1 min-w-0">
-                <div ref={container} dir="ltr" className="h-[680px] max-ig-mobile:h-[500px] overflow-hidden border-2 border-ig-line" />
+                <div dir="ltr" className="overflow-hidden border-2 border-ig-line">
+                  <div ref={container} className="h-[676px] max-ig-mobile:h-[496px]" />
+                </div>
                 <div className="absolute z-10 top-[10px] start-[10px]">
                   <RoadSearch options={roadOptions} value={filters.road} onChange={(number) => pickRoad(number, 'search')} />
                 </div>

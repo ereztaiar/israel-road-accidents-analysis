@@ -105,7 +105,7 @@ const drawPointer = (x, y, phone) => {
 }
 
 const mapPart = "() => [document.querySelector('.maplibregl-map').closest('.grid'), ...(innerWidth < 1200 ? [] : [button('סינון ותצוגה')])]" // with the tab beside the map
-const mapOnly = "() => [document.querySelector('.maplibregl-map')]" // without the button below it
+const mapOnly = "() => [document.querySelector('.maplibregl-map').parentElement]" // without the button below it
 
 /** The busiest junction, with the links to Google Maps and Street View open. */
 async function takeLinks(page, look, suffix) {
@@ -128,7 +128,7 @@ async function takeLinks(page, look, suffix) {
   await page.run(() => document.activeElement.blur())
   await page.run(drawPointer, x, y, look.phone)
   await wait(300)
-  await shoot(page, `links-${suffix}`, "() => [document.querySelector('.maplibregl-map'), document.querySelector('.maplibregl-map').parentElement.parentElement.nextElementSibling]", look.phone ? [0.22, 1] : [0.28, 1])
+  await shoot(page, `links-${suffix}`, "() => [document.querySelector('.maplibregl-map'), document.querySelector('.maplibregl-map').parentElement.parentElement.parentElement.nextElementSibling]", look.phone ? [0.22, 1] : [0.28, 1])
 }
 
 /** A question and its answer. */
@@ -173,7 +173,7 @@ async function takeFilter(page, look, suffix) {
   await wait(1800) // the panel has opened, and the map has its new size
   await shoot(page, `filter-${suffix}`, phone
     ? "() => [button('סינון ותצוגה'), button('על המפה')]"
-    : "() => [document.querySelector('.maplibregl-map').parentElement.parentElement]")
+    : "() => [document.querySelector('.maplibregl-map').parentElement.parentElement.parentElement]")
 }
 
 async function takeRoad(page, look, suffix) {
