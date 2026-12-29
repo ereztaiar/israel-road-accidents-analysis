@@ -46,7 +46,7 @@ export type Counts = Record<Severity, number>
 // The CBS severity codes, by position: 1 fatal, 2 severe, 3 light.
 export const SEVERITY = [null, 'fatal', 'severe', 'light'] as const
 export const PEDESTRIAN = 4
-const EXACT = 8
+export const EXACT = 8 // the place itself, not the middle of a street, road section or locality
 
 export const empty = (): Counts => ({ accidents: 0, fatal: 0, severe: 0, light: 0 })
 
@@ -71,7 +71,7 @@ export function applyFilters(file: AccidentFile, localities: Localities | null, 
   const cities = localities?.names.map(empty) ?? []
   const roads: Record<number, Counts> = {} // by road number
   const total = empty()
-  const points: number[] = [] // positions of the accidents for the heat map
+  const matching: number[] = [] // positions of the accidents that are left
 
   for (let i = 0; i < file.month.length; i++) {
     const flags = file.flags[i]
@@ -102,7 +102,8 @@ export function applyFilters(file: AccidentFile, localities: Localities | null, 
     add(junctions[file.junction[i]])
     if (localities) add(cities[localities.locality[i]])
     const matches = filters.severity === 'accidents' || severity === filters.severity
-    if (matches && flags & EXACT) points.push(i)
+    if (matches) matching.push(i)
   }
-  return { regions, junctions, cities, roads, total, points }
+  const points = matching.filter((i) => file.flags[i] & EXACT) // for the heat map
+  return { regions, junctions, cities, roads, total, matching, points }
 }

@@ -247,6 +247,41 @@ p, li, h2, h3, summary {
   transform: none !important;
 }
 
+.point-links .maplibregl-popup-content {
+  padding: 12px 14px;
+  background: var(--ig-panel);
+  color: var(--ig-text);
+  border: 2px solid var(--ig-line);
+  border-radius: 0;
+  font-family: var(--font-sans);
+}
+
+.point-links .maplibregl-popup-close-button {
+  inset: 0 auto auto 0;
+  width: 32px;
+  height: 32px;
+  font-size: 20px;
+  color: var(--ig-amber-text);
+}
+
+.point-links.maplibregl-popup-anchor-top .maplibregl-popup-tip,
+.point-links[class*='anchor-top-'] .maplibregl-popup-tip {
+  border-bottom-color: var(--ig-line);
+}
+
+.point-links.maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+.point-links[class*='anchor-bottom-'] .maplibregl-popup-tip {
+  border-top-color: var(--ig-line);
+}
+
+.point-links.maplibregl-popup-anchor-left .maplibregl-popup-tip {
+  border-right-color: var(--ig-line);
+}
+
+.point-links.maplibregl-popup-anchor-right .maplibregl-popup-tip {
+  border-left-color: var(--ig-line);
+}
+
 .maplibregl-ctrl-group button:focus-visible {
   outline: 2px solid var(--ig-amber);
   outline-offset: -3px;

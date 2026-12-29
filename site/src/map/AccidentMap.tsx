@@ -15,6 +15,7 @@ import { AskBox } from './AskBox'
 import { FilterIcon, type FilterIconName } from './FilterIcon'
 import { findHotspots } from './hotspots'
 import { addLabels } from './labels'
+import { addPointLinks } from './pointLinks'
 import { wantsNoMotion } from '../components/Accessibility/settings'
 import { severityMeaning, severityRule } from '../severity'
 import { MapGuide } from './MapGuide'
@@ -235,8 +236,8 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
   const [hovered, setHovered] = useState<Hovered | null>(null)
 
   const result = useMemo(() => (file ? applyFilters(file, localities, filters) : null), [file, localities, filters])
-  const latest = useRef({ file, view, theme })
-  latest.current = { file, view, theme }
+  const latest = useRef({ file, view, theme, localities, matching: result?.matching ?? [] })
+  latest.current = { file, view, theme, localities, matching: result?.matching ?? [] }
 
   useEffect(() => {
     const load = (name: string) => fetch(`${base}${name}`).then((response) => response.json())
@@ -285,6 +286,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
           'CooperativeGesturesHandler.WindowsHelpText': 'להגדלת המפה: Ctrl וגלילה',
           'CooperativeGesturesHandler.MacHelpText': 'להגדלת המפה: ⌘ וגלילה',
           'CooperativeGesturesHandler.MobileHelpText': 'להזזת המפה: שתי אצבעות',
+          'Popup.Close': 'סגירה',
           'NavigationControl.ZoomIn': 'הגדלה',
           'NavigationControl.ZoomOut': 'הקטנה',
         },
@@ -361,6 +363,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     }
     map.on('mousemove', describe)
     map.on('click', describe)
+    addPointLinks(map, () => latest.current)
     return () => {
       mapRef.current = null
       setReady(false)
