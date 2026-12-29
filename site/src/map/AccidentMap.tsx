@@ -543,6 +543,10 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
       .filter(({ count }) => count > 0)
       .sort((a, b) => b.count - a.count)
   }, [result, filters.severity])
+  // One accident is not a pattern, so the list starts at two. When no junction has two,
+  // it shows those with one, so that it doesn't look empty beside the circles on the map.
+  const onlySingles = topJunctions[0]?.count === 1
+  const listed = topJunctions.filter(({ count }) => count > 1 || onlySingles).slice(0, listLength)
 
   useEffect(() => {
     const map = mapRef.current
@@ -550,10 +554,10 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     const collection = (features: FeatureCollection<Point>['features']): FeatureCollection<Point> => ({ type: 'FeatureCollection', features })
     const most = topJunctions[0]?.count ?? 1
     map.getSource<GeoJSONSource>('junctions')?.setData(collection(topJunctions.map(({ index, count }, rank) => ({
-      type: 'Feature', properties: { index, rank, share: count / most, number: count > 1 && rank < listLength ? rank + 1 : 0 },
+      type: 'Feature', properties: { index, rank, share: count / most, number: rank < listed.length ? rank + 1 : 0 },
       geometry: { type: 'Point', coordinates: [file.junctions[index][1], file.junctions[index][2]] },
     }))))
-  }, [ready, file, result, topJunctions])
+  }, [ready, file, result, topJunctions, listed.length])
 
   const years = file ? Array.from({ length: file.lastYear - file.firstYear + 1 }, (_, i) => file.firstYear + i) : []
   const mostInRegion = result ? Math.max(...result.regions.map((counts) => counts[filters.severity])) : 0
@@ -569,8 +573,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
 
   // A road with no accidents in this filter isn't in the result.
   const shown = hovered?.counts && result && (result[hovered.counts.of][hovered.counts.index] ?? empty())
-  // One accident is not a pattern, so the lists start at two.
-  const listed = topJunctions.filter(({ count }) => count > 1).slice(0, listLength)
+  // Starts at two accidents, like the list of junctions.
   const topRoads = useMemo(() => {
     if (!result) return []
     return Object.entries(result.roads)
@@ -914,13 +917,13 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
                       </li>
                     ))}
                 {ranking !== 'regions' && (ranking === 'roads' ? topRoads : listed).length === 0 && (
-                  <li className="text-[14px] text-ig-text-muted">אין {ranking === 'roads' ? 'כביש' : 'צומת'} עם יותר מתאונה אחת בסינון הזה.</li>
+                  <li className="text-[14px] text-ig-text-muted">{ranking === 'roads' ? 'אין כביש עם יותר מתאונה אחת בסינון הזה.' : 'אין תאונות בצמתים בסינון הזה.'}</li>
                 )}
               </ol>
-              <p className="text-[13px] text-ig-text-muted mt-[8px] mb-0 min-h-[52px]">
+              <p className="text-[13px] text-ig-text-muted mt-[8px] mb-0 min-h-[78px]">
                 {{
                   roads: 'רק תאונות מחוץ לערים. כבישים ארוכים ועמוסים יופיעו ראשונים.',
-                  junctions: 'צומת מקבל שם רשמי אם יש צומת עם שם עד 100 מטר ממנו. לרוב הצמתים בערים אין שם. המספר מופיע גם על המפה.',
+                  junctions: onlySingles ? `אין צומת עם יותר מתאונה אחת בסינון הזה, ולכן מוצגים ${topJunctions.length > listLength ? `${listLength} מתוך ${formatNumber(topJunctions.length)} ` : ''}צמתים עם תאונה אחת. המספר מופיע גם על המפה.` : 'צומת מקבל שם רשמי אם יש צומת עם שם עד 100 מטר ממנו. לרוב הצמתים בערים אין שם. המספר מופיע גם על המפה.',
                   regions: 'החלוקה היא לפי מרחבים של משטרת ישראל, לא לפי ערים או נפות.',
                 }[ranking]}
               </p>
