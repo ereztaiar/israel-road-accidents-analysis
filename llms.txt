@@ -1,0 +1,210 @@
+# Road accidents with casualties in Israel, 2020-2024
+
+> 49,941 accidents recorded by the police in 2020-2024: 1,684 fatal, 11,253 severe and 37,004 light. Analysis of public files of the Israel Central Bureau of Statistics (CBS), with an interactive map in Hebrew.
+
+Read this before using the numbers:
+
+- One row in the source is one accident, not one person. The number of people hurt or killed is not in the files. Severity is the worst injury in the accident.
+- These are counts, not risk. They are not adjusted for population or traffic, so they do not show which place or road is more dangerous.
+- Only accidents reported to the police and investigated are included. According to the CBS, changes in when the police open a case affect comparisons between years. 2020 was also a COVID-19 year.
+- fatal_percent is the share of fatal accidents among the recorded accidents in that row.
+- Road numbers are recorded only outside localities. An accident at a junction of two numbered roads counts for both. The road tables leave out the 114 accidents without a recorded location, as on the map.
+
+## Pages and files
+
+- [Site](https://ereztaiar.github.io/israel-road-accidents-analysis/): charts and an interactive map, in Hebrew
+- [All numbered roads](https://ereztaiar.github.io/israel-road-accidents-analysis/roads.csv): accidents by severity for 700 roads
+- [All localities](https://ereztaiar.github.io/israel-road-accidents-analysis/localities.csv): accidents by severity for 560 cities, towns and villages
+- [Code](https://github.com/ereztaiar/israel-road-accidents-analysis): how the data was cleaned and counted
+
+## Source and license
+
+- [Source files](https://data.gov.il/he/datasets/lamas/2023-puf): CBS, road accidents with casualties, public use files 2020-2024
+- [CBS license](https://www.cbs.gov.il/en/Pages/Enduser-license.aspx): use is allowed with credit to the source. The CBS does not endorse this site.
+
+## By year
+
+| year | accidents | fatal | severe | light | pedestrian_accidents | fatal_percent |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2020 | 10836 | 286 | 1899 | 8651 | 2348 | 2.6 |
+| 2021 | 11554 | 336 | 2208 | 9010 | 2494 | 2.9 |
+| 2022 | 10404 | 319 | 2320 | 7765 | 2479 | 3.1 |
+| 2023 | 8832 | 338 | 2374 | 6120 | 2181 | 3.8 |
+| 2024 | 8315 | 405 | 2452 | 5458 | 2126 | 4.9 |
+
+## By police region
+
+| police_region | accidents | fatal | severe | light | pedestrian_accidents | fatal_percent |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sharon | 6872 | 206 | 1294 | 5372 | 1739 | 3.0 |
+| Ayalon | 5335 | 111 | 969 | 4255 | 1419 | 2.1 |
+| Zion | 3747 | 94 | 952 | 2701 | 1088 | 2.5 |
+| Asher | 3677 | 109 | 586 | 2982 | 656 | 3.0 |
+| Yarkon | 3642 | 60 | 768 | 2814 | 830 | 1.6 |
+| Shfela | 3630 | 160 | 1135 | 2335 | 933 | 4.4 |
+| Dan | 2884 | 47 | 622 | 2215 | 1022 | 1.6 |
+| Lachish | 2799 | 102 | 651 | 2046 | 736 | 3.6 |
+| Menashe | 2734 | 89 | 618 | 2027 | 512 | 3.3 |
+| Carmel | 2344 | 46 | 413 | 1885 | 637 | 2.0 |
+| Amakim | 2149 | 110 | 503 | 1536 | 429 | 5.1 |
+| Western Negev | 2088 | 109 | 588 | 1391 | 352 | 5.2 |
+| Kinneret | 1865 | 64 | 499 | 1302 | 223 | 3.4 |
+| Galil | 1791 | 64 | 379 | 1348 | 260 | 3.6 |
+| Kedem | 1139 | 25 | 268 | 846 | 302 | 2.2 |
+| Shomron | 1137 | 79 | 267 | 791 | 115 | 6.9 |
+| Rotem | 859 | 118 | 386 | 355 | 140 | 13.7 |
+| Yehuda | 410 | 28 | 130 | 252 | 72 | 6.8 |
+| Gilad | 394 | 33 | 96 | 265 | 50 | 8.4 |
+| Eilat | 287 | 11 | 53 | 223 | 88 | 3.8 |
+| Unknown | 114 | 18 | 61 | 35 | 15 | 15.8 |
+| Ben Gurion Airport | 30 | 1 | 12 | 17 | 4 | 3.3 |
+| David | 14 | 0 | 3 | 11 | 6 | 0.0 |
+
+## Numbered roads with the most accidents
+
+| road | accidents | fatal | severe | light | pedestrian_accidents | fatal_percent |
+| --- | --- | --- | --- | --- | --- | --- |
+| 4 | 1856 | 85 | 430 | 1341 | 100 | 4.6 |
+| 40 | 810 | 48 | 187 | 575 | 32 | 5.9 |
+| 20 | 807 | 31 | 193 | 583 | 29 | 3.8 |
+| 65 | 614 | 24 | 129 | 461 | 23 | 3.9 |
+| 6 | 584 | 62 | 194 | 328 | 19 | 10.6 |
+| 70 | 574 | 16 | 95 | 463 | 14 | 2.8 |
+| 60 | 538 | 46 | 102 | 390 | 23 | 8.6 |
+| 85 | 495 | 13 | 73 | 409 | 13 | 2.6 |
+| 1 | 435 | 40 | 162 | 233 | 23 | 9.2 |
+| 2 | 425 | 22 | 137 | 266 | 17 | 5.2 |
+| 5 | 420 | 23 | 90 | 307 | 9 | 5.5 |
+| 90 | 420 | 42 | 112 | 266 | 18 | 10.0 |
+| 444 | 420 | 15 | 75 | 330 | 11 | 3.6 |
+| 25 | 351 | 30 | 100 | 221 | 14 | 8.5 |
+| 44 | 337 | 15 | 105 | 217 | 20 | 4.5 |
+| 75 | 326 | 13 | 51 | 262 | 4 | 4.0 |
+| 79 | 235 | 9 | 53 | 173 | 9 | 3.8 |
+| 89 | 224 | 11 | 34 | 179 | 11 | 4.9 |
+| 57 | 218 | 9 | 47 | 162 | 14 | 4.1 |
+| 781 | 217 | 2 | 25 | 190 | 2 | 0.9 |
+| 22 | 210 | 6 | 27 | 177 | 2 | 2.9 |
+| 3 | 202 | 10 | 54 | 138 | 9 | 5.0 |
+| 805 | 193 | 8 | 26 | 159 | 23 | 4.1 |
+| 531 | 189 | 4 | 41 | 144 | 5 | 2.1 |
+| 77 | 185 | 13 | 48 | 124 | 11 | 7.0 |
+
+## Localities with the most accidents
+
+| locality_name | accidents | fatal | severe | light | pedestrian_accidents | fatal_percent |
+| --- | --- | --- | --- | --- | --- | --- |
+| Tel Aviv - Yafo | 4947 | 82 | 960 | 3905 | 1265 | 1.7 |
+| Jerusalem | 3805 | 71 | 880 | 2854 | 1187 | 1.9 |
+| Haifa | 2141 | 37 | 366 | 1738 | 624 | 1.7 |
+| Petah Tiqwa | 1550 | 29 | 230 | 1291 | 521 | 1.9 |
+| Netanya | 1203 | 23 | 178 | 1002 | 465 | 1.9 |
+| Holon | 1197 | 19 | 194 | 984 | 390 | 1.6 |
+| Ashdod | 1058 | 25 | 224 | 809 | 352 | 2.4 |
+| Ramat Gan | 1043 | 8 | 222 | 813 | 358 | 0.8 |
+| Be'er Sheva | 1022 | 30 | 227 | 765 | 203 | 2.9 |
+| Bat Yam | 933 | 16 | 135 | 782 | 370 | 1.7 |
+| Rishon Leziyyon | 767 | 27 | 236 | 504 | 279 | 3.5 |
+| Bene Beraq | 735 | 12 | 147 | 576 | 363 | 1.6 |
+| Ashqelon | 637 | 12 | 148 | 477 | 214 | 1.9 |
+| Hadera | 615 | 10 | 118 | 487 | 208 | 1.6 |
+| Kefar Sava | 477 | 4 | 74 | 399 | 167 | 0.8 |
+| Rehovot | 452 | 7 | 89 | 356 | 158 | 1.5 |
+| Herzeliyya | 428 | 8 | 72 | 348 | 108 | 1.9 |
+| Ra'anana | 286 | 8 | 43 | 235 | 83 | 2.8 |
+| Qiryat Atta | 274 | 1 | 49 | 224 | 74 | 0.4 |
+| Afula | 265 | 4 | 36 | 225 | 131 | 1.5 |
+| Akko | 249 | 5 | 29 | 215 | 105 | 2.0 |
+| Nahariyya | 248 | 4 | 28 | 216 | 73 | 1.6 |
+| Giv'atayim | 246 | 3 | 43 | 200 | 89 | 1.2 |
+| Elat | 241 | 3 | 36 | 202 | 91 | 1.2 |
+| Rosh Haayin | 230 | 6 | 33 | 191 | 84 | 2.6 |
+
+## By road type
+
+| road_type_label | accidents | fatal | severe | light | pedestrian_accidents | fatal_percent |
+| --- | --- | --- | --- | --- | --- | --- |
+| Urban, not at a junction | 17446 | 440 | 5050 | 11956 | 6285 | 2.5 |
+| Urban, at a junction | 16002 | 257 | 2114 | 13631 | 4660 | 1.6 |
+| Non-urban, not at a junction | 9969 | 820 | 2994 | 6155 | 407 | 8.2 |
+| Non-urban, at a junction | 6524 | 167 | 1095 | 5262 | 276 | 2.6 |
+
+## By speed limit
+
+Leaves out 5,520 accidents with an unknown speed limit.
+
+| speed_limit_label | accidents | fatal | severe | light | pedestrian_accidents | fatal_percent |
+| --- | --- | --- | --- | --- | --- | --- |
+| Up to 50 km/h | 28983 | 654 | 4579 | 23750 | 9571 | 2.3 |
+| 60 km/h | 2009 | 78 | 340 | 1591 | 201 | 3.9 |
+| 70 km/h | 2814 | 137 | 521 | 2156 | 182 | 4.9 |
+| 80 km/h | 5060 | 340 | 1002 | 3718 | 133 | 6.7 |
+| 90 km/h | 4654 | 335 | 988 | 3331 | 174 | 7.2 |
+| 100 km/h | 429 | 44 | 127 | 258 | 54 | 10.3 |
+| 110 km/h | 328 | 47 | 97 | 184 | 40 | 14.3 |
+| 120 km/h | 144 | 21 | 41 | 82 | 17 | 14.6 |
+
+## By type of accident
+
+| accident_type_label | accidents | fatal | severe | light | pedestrian_accidents | fatal_percent |
+| --- | --- | --- | --- | --- | --- | --- |
+| Front-to-side collision | 18830 | 265 | 2331 | 16234 | 0 | 1.4 |
+| Pedestrian hit | 11628 | 483 | 2916 | 8229 | 11628 | 4.2 |
+| Front-to-rear collision | 4300 | 218 | 1238 | 2844 | 0 | 5.1 |
+| Side-to-side collision | 4246 | 87 | 988 | 3171 | 0 | 2.0 |
+| Head-on collision | 3766 | 222 | 822 | 2722 | 0 | 5.9 |
+| Collision with a fixed object | 2128 | 138 | 730 | 1260 | 0 | 6.5 |
+| Skidded | 1309 | 76 | 752 | 481 | 0 | 5.8 |
+| Overturned | 1274 | 99 | 475 | 700 | 0 | 7.8 |
+| Other | 650 | 17 | 246 | 387 | 0 | 2.6 |
+| Collision with a parked vehicle | 561 | 23 | 141 | 397 | 0 | 4.1 |
+| Passenger hurt inside the vehicle | 405 | 4 | 253 | 148 | 0 | 1.0 |
+| Ran off the road or onto the sidewalk | 251 | 28 | 96 | 127 | 0 | 11.2 |
+| Fell from a moving vehicle | 218 | 11 | 148 | 59 | 0 | 5.0 |
+| Rear-to-front collision | 147 | 7 | 38 | 102 | 0 | 4.8 |
+| Rear-to-side collision | 113 | 3 | 25 | 85 | 0 | 2.7 |
+| Collision with a stopped vehicle (not parked) | 64 | 0 | 28 | 36 | 0 | 0.0 |
+| Collision with an animal | 30 | 3 | 20 | 7 | 0 | 10.0 |
+| Hit by a vehicle's load | 19 | 0 | 5 | 14 | 0 | 0.0 |
+| Fire | 2 | 0 | 1 | 1 | 0 | 0.0 |
+
+## By day of the week
+
+| weekday_label | accidents | fatal | severe | light | pedestrian_accidents | fatal_percent |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sunday | 7980 | 234 | 1757 | 5989 | 1985 | 2.9 |
+| Monday | 7443 | 230 | 1616 | 5597 | 1905 | 3.1 |
+| Tuesday | 7700 | 239 | 1655 | 5806 | 1977 | 3.1 |
+| Wednesday | 7556 | 237 | 1661 | 5658 | 1915 | 3.1 |
+| Thursday | 8024 | 282 | 1779 | 5963 | 2083 | 3.5 |
+| Friday | 6730 | 260 | 1680 | 4790 | 1145 | 3.9 |
+| Saturday | 4508 | 202 | 1105 | 3201 | 618 | 4.5 |
+
+## By hour
+
+| hour | accidents | fatal | severe | light | pedestrian_accidents | fatal_percent |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | 1013 | 56 | 251 | 706 | 72 | 5.5 |
+| 1 | 707 | 41 | 185 | 481 | 45 | 5.8 |
+| 2 | 508 | 31 | 143 | 334 | 26 | 6.1 |
+| 3 | 396 | 29 | 126 | 241 | 25 | 7.3 |
+| 4 | 336 | 42 | 99 | 195 | 22 | 12.5 |
+| 5 | 608 | 47 | 181 | 380 | 84 | 7.7 |
+| 6 | 1190 | 60 | 296 | 834 | 245 | 5.0 |
+| 7 | 2346 | 71 | 492 | 1783 | 753 | 3.0 |
+| 8 | 2538 | 56 | 499 | 1983 | 811 | 2.2 |
+| 9 | 2315 | 68 | 511 | 1736 | 603 | 2.9 |
+| 10 | 2507 | 72 | 564 | 1871 | 606 | 2.9 |
+| 11 | 2575 | 64 | 562 | 1949 | 643 | 2.5 |
+| 12 | 2914 | 73 | 667 | 2174 | 678 | 2.5 |
+| 13 | 3166 | 78 | 683 | 2405 | 786 | 2.5 |
+| 14 | 3229 | 86 | 710 | 2433 | 696 | 2.7 |
+| 15 | 3418 | 81 | 747 | 2590 | 750 | 2.4 |
+| 16 | 3423 | 92 | 730 | 2601 | 757 | 2.7 |
+| 17 | 3356 | 114 | 748 | 2494 | 942 | 3.4 |
+| 18 | 3134 | 103 | 728 | 2303 | 947 | 3.3 |
+| 19 | 2540 | 95 | 589 | 1856 | 710 | 3.7 |
+| 20 | 2384 | 92 | 522 | 1770 | 609 | 3.9 |
+| 21 | 2023 | 82 | 437 | 1504 | 412 | 4.1 |
+| 22 | 1735 | 77 | 417 | 1241 | 246 | 4.4 |
+| 23 | 1580 | 74 | 366 | 1140 | 160 | 4.7 |
