@@ -104,7 +104,7 @@ const drawPointer = (x, y, phone) => {
     : `<svg id="drawn-pointer" style="position:absolute;z-index:99;left:${x}px;top:${y + scrollY}px" width="26" height="30" viewBox="0 0 26 30"><path d="M2 2v22l6-5 4 9 4-2-4-8h8z" fill="#1d1d1d" stroke="#fff" stroke-width="2"/></svg>`)
 }
 
-const mapPart = "() => [document.querySelector('.maplibregl-map').parentElement.parentElement]"
+const mapPart = "() => [document.querySelector('.maplibregl-map').parentElement.parentElement.parentElement]"
 const mapOnly = "() => [document.querySelector('.maplibregl-map')]" // without the button below it
 
 /** The busiest junction, with the links to Google Maps and Street View open. */
@@ -128,7 +128,7 @@ async function takeLinks(page, look, suffix) {
   await page.run(() => document.activeElement.blur())
   await page.run(drawPointer, x, y, look.phone)
   await wait(300)
-  await shoot(page, `links-${suffix}`, "() => [document.querySelector('.maplibregl-map'), document.querySelector('.maplibregl-map').parentElement.lastElementChild]", look.phone ? [0.22, 1] : [0.28, 1])
+  await shoot(page, `links-${suffix}`, "() => [document.querySelector('.maplibregl-map'), document.querySelector('.maplibregl-map').parentElement.nextElementSibling]", look.phone ? [0.22, 1] : [0.28, 1])
 }
 
 async function takeAll(page, look) {
@@ -153,7 +153,7 @@ async function takeAll(page, look) {
     await wait(900)
   }
   await wait(1200)
-  await shoot(page, `zoom-${suffix}`, mapOnly, phone ? [0, 1] : [0, 0.62])
+  await shoot(page, `zoom-${suffix}`, mapOnly)
 
   await load(page, look)
   await page.run((isPhone) => {

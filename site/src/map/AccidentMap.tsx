@@ -30,8 +30,8 @@ const base = import.meta.env.BASE_URL
 const severities: Severity[] = ['accidents', 'fatal', 'severe', 'light']
 type View = 'heat' | 'hotspots' | 'regions'
 const views: { value: View; label: string; icon: FilterIconName }[] = [
-  { value: 'heat', label: 'מפת חום', icon: 'heat' },
   { value: 'hotspots', label: 'מוקדי תאונות', icon: 'hotspots' },
+  { value: 'heat', label: 'מפת חום', icon: 'heat' },
   { value: 'regions', label: 'מרחבי משטרה', icon: 'regions' },
 ]
 const people: { value: Who; label: string; icon: FilterIconName }[] = [
@@ -53,6 +53,15 @@ const palettes = {
   },
 }
 
+/** The first two draw the same accidents: hot spots start to color at 5% of the busiest place, the heat map at 1.5%. */
+const viewMeaning: Record<View, string> = {
+  hotspots: 'מראה איפה היו הכי הרבה תאונות. ירוק הוא מעט, אדום כהה הוא הכי הרבה, ומקומות עם מעט מאוד תאונות לא נצבעים.',
+  heat: 'מראה איפה היו תאונות, גם במקומות שבהם היו מעט. ככל שהצבע חזק יותר, היו שם יותר תאונות.',
+  regions: 'מראה כמה תאונות היו בכל מרחב משטרתי. ככל שהצבע חזק יותר, היו בו יותר תאונות.',
+}
+
+const startView: View = 'hotspots'
+
 // Green to dark red. The steps are closer together at the low end, so medium places also stand out.
 const hotspotRamp: [density: number, color: string][] = [
   [0.05, '#2e9e4f'], [0.15, '#a6c93a'], [0.3, '#f7d038'], [0.5, '#f28c28'], [0.75, '#d62f1f'], [1, '#7a0012'],
@@ -71,8 +80,11 @@ const still = () => (wantsNoMotion() ? { animate: false } : {})
 const buttonClass = 'inline-flex items-center gap-[7px] px-[12px] py-[5px] ticket-small text-[14px] cursor-pointer aria-pressed:bg-ig-red aria-pressed:text-[#fffaf0]'
 const selectClass = 'ps-[34px] pe-[10px] py-[5px] ticket-small bg-ig-panel text-ig-text text-[14px]'
 
-// On a phone the road search covers the top of the map, so the country starts below it.
-const roomForSearch = (element: HTMLElement | null) => ({ top: element && element.clientWidth < 500 ? 58 : 12, bottom: 12, left: 12, right: 12 })
+// On a phone the road search and the button for the whole country cover the top and the bottom of the map, so the country fits between them.
+const roomForControls = (element: HTMLElement | null) => {
+  const room = element && element.clientWidth < 500 ? 58 : 12
+  return { top: room, bottom: room, left: 12, right: 12 }
+}
 
 interface City {
   name: string
@@ -223,7 +235,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
   const [failed, setFailed] = useState(false)
   const [filters, setFilters] = useState<Filters>(noFilters)
   const [ranking, setRanking] = useState<'roads' | 'junctions' | 'regions'>('roads')
-  const [view, setView] = useState<View>('heat')
+  const [view, setView] = useState<View>(startView)
   const [bigCities, setBigCities] = useState<FeatureCollection<Point, City> | null>(null)
   const [localities, setLocalities] = useState<Localities | null>(null)
   const [askKey, setAskKey] = useState(0) // a new key empties the question box
@@ -276,7 +288,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
       map = new MapLibre({
         container: container.current,
         bounds: ISRAEL,
-        fitBoundsOptions: { padding: roomForSearch(container.current) },
+        fitBoundsOptions: { padding: roomForControls(container.current) },
         maxBounds: [[32.2, 28.4], [38, 34.4]],
         maxZoom: 16,
         attributionControl: false,
@@ -624,13 +636,13 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     if (!bounds.isEmpty()) map?.fitBounds(bounds, { padding: 40, ...still() })
   }
 
-  const showCountry = () => mapRef.current?.fitBounds(ISRAEL, { padding: roomForSearch(container.current), ...still() })
+  const showCountry = () => mapRef.current?.fitBounds(ISRAEL, { padding: roomForControls(container.current), ...still() })
 
   // Everything as it was when the page opened.
   const reset = () => {
     setFilters(noFilters)
     setAskKey(askKey + 1)
-    setView('heat')
+    setView(startView)
     setRanking('roads')
     setShowCities(true)
     setShowRoutes(true)
@@ -726,7 +738,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
   ]
   // What differs from the start, for the closed filters on a phone.
   const changed: Chosen[] = [
-    ...views.filter(({ value }) => value === view && value !== 'heat'),
+    ...views.filter(({ value }) => value === view && value !== startView),
     ...people.filter(({ value }) => value === filters.who && value !== 'all'),
     ...severityOptions.filter(({ value }) => value === filters.severity && value !== 'accidents'),
     ...(filters.year || filters.month ? chosenTime : []),
@@ -775,6 +787,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
         <div id={filtersId} className={`grid gap-[8px] ig-mobile:grid-cols-5 mb-[12px] ${filtersOpen ? '' : 'max-ig-mobile:hidden'}`}>
           <FilterRow {...row('תצוגה', views.filter(({ value }) => value === view))}>
             <Choice value={view} onChange={(value) => filter('view', value)} options={views} />
+            <p className="basis-full text-[13px] leading-[1.5] text-ig-text-muted m-0">{viewMeaning[view]}</p>
           </FilterRow>
           <FilterRow {...row('מעורבים', people.filter(({ value }) => value === filters.who))}>
             <Choice value={filters.who} onChange={(who) => filter('who', who)} options={people} />
@@ -809,10 +822,6 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
         </div>
         {/* On a phone, only with the open filters or when there is something to reset. */}
         <div className={`flex flex-wrap gap-[8px] mb-[18px] ${filtersOpen || changed.length > 0 || filters.place || filters.road ? '' : 'max-ig-mobile:hidden'}`}>
-          <button type="button" className={buttonClass} onClick={showCountry}>
-            <FilterIcon name="country" />
-            חזרה לכל הארץ
-          </button>
           <button type="button" className={buttonClass} onClick={reset}>
             <FilterIcon name="reset" />
             איפוס הכול
@@ -830,10 +839,16 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
           {failed ? (
             <p>המפה לא נטענה. המספרים מופיעים בטבלה.</p>
           ) : (
-            <div className="relative">
-              <div ref={container} dir="ltr" className="h-[680px] max-ig-mobile:h-[500px] overflow-hidden border-2 border-ig-line" />
-              <div className="absolute z-10 top-[10px] start-[10px]">
-                <RoadSearch options={roadOptions} value={filters.road} onChange={(number) => pickRoad(number, 'search')} />
+            <div>
+              <div className="relative">
+                <div ref={container} dir="ltr" className="h-[680px] max-ig-mobile:h-[500px] overflow-hidden border-2 border-ig-line" />
+                <div className="absolute z-10 top-[10px] start-[10px]">
+                  <RoadSearch options={roadOptions} value={filters.road} onChange={(number) => pickRoad(number, 'search')} />
+                </div>
+                <button type="button" className={`${buttonClass} absolute! z-10 bottom-[10px] start-[10px] bg-ig-panel`} onClick={showCountry}>
+                  <FilterIcon name="country" />
+                  חזרה לכל הארץ
+                </button>
               </div>
               <div className="flex flex-wrap items-center gap-[8px] mt-[12px]">
                 <button type="button" className={buttonClass} aria-pressed={pointLinks} onClick={() => setPointLinks(!pointLinks)}>
