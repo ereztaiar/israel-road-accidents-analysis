@@ -1591,7 +1591,9 @@
       "accidents_change",
       "fatal_change",
       "severe_change",
-      "light_change"
+      "light_change",
+      "severe_no_details_first",
+      "severe_no_details_last"
     ],
     "data": [
       {
@@ -1603,7 +1605,9 @@
         "accidents_change": -23,
         "fatal_change": 42,
         "severe_change": 29,
-        "light_change": -37
+        "light_change": -37,
+        "severe_no_details_first": 405,
+        "severe_no_details_last": 949
       }
     ]
   }

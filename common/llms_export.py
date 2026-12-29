@@ -8,6 +8,10 @@ from common.kaggle_export import LICENSE_URL, LOCALITIES, SOURCE_URL
 
 OUT_DIR = Path("chart_data")
 SITE_URL = "https://ereztaiar.github.io/israel-road-accidents-analysis/"
+KAGGLE_URL = "https://www.kaggle.com/datasets/ereztaiar/israel-road-accidents-2020-2024"
+
+# The "unknown" codes of the road and weather columns, as in notebook 05.
+NO_DETAILS = {"road_condition": [0], "road_width": [0], "speed_limit": [0], "signs_markings": [5], "weather": [9], "road_surface": [9], "lighting": [6, 11]}
 
 
 def count(table, by):
@@ -55,6 +59,14 @@ def write_llms(table):
     ordered = lambda by, data=table, code=None: count(data, by).sort_values(
         by, key=(lambda s: s.map(data.drop_duplicates(by).set_index(by)[code])) if code else None)
 
+    severe = table[table["severity"] == 2]
+    no_details = severe[severe[list(NO_DETAILS)].isin(NO_DETAILS).all(axis=1)]["year"].value_counts()
+    severe = severe["year"].value_counts()
+    severe_note = ""
+    if 2 * (no_details.get(last, 0) - no_details.get(first, 0)) > severe[last] - severe[first] > 0:
+        severe_note = (f"- Severe accidents rose from {severe[first]:,} in {first} to {severe[last]:,} in {last}. Most of the rise is in rows where all road and weather details are "
+                       f"unknown (from {no_details.get(first, 0):,} to {no_details.get(last, 0):,}), so part of it may come from how accidents are recorded.\n")
+
     text = f"""# Road accidents with casualties in Israel, {years}
 
 > {len(table):,} accidents recorded by the police in {years}: {(table['severity'] == 1).sum():,} fatal, {(table['severity'] == 2).sum():,} severe and {(table['severity'] == 3).sum():,} light. Analysis of public files of the Israel Central Bureau of Statistics (CBS), with an interactive map in Hebrew.
@@ -64,7 +76,7 @@ Read this before using the numbers:
 - One row in the source is one accident, not one person. The number of people hurt or killed is not in the files. Severity is the worst injury in the accident.
 - These are counts, not risk. They are not adjusted for population or traffic, so they do not show which place or road is more dangerous.
 - Only accidents reported to the police and investigated are included. According to the CBS, changes in when the police open a case affect comparisons between years. 2020 was also a COVID-19 year.
-- fatal_percent is the share of fatal accidents among the recorded accidents in that row.
+{severe_note}- fatal_percent is the share of fatal accidents among the recorded accidents in that row.
 - Road numbers are recorded only outside localities. An accident at a junction of two numbered roads counts for both. The road tables leave out the {table['x'].isna().sum()} accidents without a recorded location, as on the map.
 
 ## Pages and files
@@ -72,6 +84,7 @@ Read this before using the numbers:
 - [Site]({SITE_URL}): charts and an interactive map, in Hebrew
 - [All numbered roads]({SITE_URL}roads.csv): accidents by severity for {len(roads)} roads
 - [All localities]({SITE_URL}localities.csv): accidents by severity for {len(localities)} cities, towns and villages
+- [Full table on Kaggle]({KAGGLE_URL}): one row per accident, 61 columns, in English
 - [Code](https://github.com/ereztaiar/israel-road-accidents-analysis): how the data was cleaned and counted
 
 ## Source and license

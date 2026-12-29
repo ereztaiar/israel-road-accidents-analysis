@@ -38,10 +38,22 @@ function pageTags(): Plugin {
   }
 }
 
+/** The list of pages for search engines. Its address is given to Google in Search Console. */
+function sitemap(): Plugin {
+  return {
+    name: 'sitemap',
+    apply: 'build',
+    generateBundle() {
+      const source = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${SITE_URL}</loc></url>\n</urlset>\n`
+      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source })
+    },
+  }
+}
+
 export default defineConfig(({ command }) => ({
   // GitHub Pages serves the built site from a folder named after the repo; the local site stays at /.
   base: command === 'build' ? new URL(SITE_URL).pathname : '/',
-  plugins: [react(), tailwindcss(), pageTags()],
+  plugins: [react(), tailwindcss(), pageTags(), sitemap()],
   worker: { format: 'es' },
   server: {
     watch: {

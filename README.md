@@ -31,14 +31,14 @@ The pictures in the map guide (`site/src/map/guide/`) are taken from the running
 
 Commit the changes in `site/` and `chart_data/`, then run `python publish_site.py` on the computer itself (Python 3, no packages).
 It builds the site in the container and pushes the built files to the branch `gh-pages`, which GitHub Pages serves.
+The build also writes the page's text into `index.html` (`site/scripts/prerender.mjs`) and `sitemap.xml`, for search engines.
 
 ## New data
 
 `python check_new_data.py` compares data.gov.il with `config/source_versions.json` and lists new, updated and removed files.
 For a new year: add its data and dictionary links to `config/sources.json`, set `FORCE_DOWNLOAD=True` in `.env`, run
 `docker compose up -d` and the pipeline, check the years written in the texts and in the picture `site/public/share.png`
-(shown when the site is shared), then run `python check_new_data.py --save`
-commit `chart_data/` and publish.
+(shown when the site is shared), run `python check_new_data.py --save`, then commit `chart_data/` and publish.
 
 ## Layout
 
@@ -53,7 +53,7 @@ commit `chart_data/` and publish.
 | `notebooks/04_explore_columns` | For looking around and choosing columns. Saves nothing, not in the pipeline |
 | `notebooks/05_analysis` | Tables for the site, in `chart_data/chart_data.json` |
 | `notebooks/06_map` | Accidents, regions, roads and junctions for the map on the site |
-| `notebooks/07_kaggle_export` | The table in English for Kaggle, in `data/export/kaggle/`. Labels: `config/english_labels.json` |
+| `notebooks/07_kaggle_export` | The table in English for Kaggle, in `data/export/kaggle/`. Labels: `config/english_labels.json`. [Published here](https://www.kaggle.com/datasets/ereztaiar/israel-road-accidents-2020-2024) |
 | `notebooks/08_llms_txt` | `llms.txt` and two CSV files for AI tools, in `chart_data/`. The site serves them. Also `map_localities.json`, the locality of each accident, for the question box (rules in `site/src/map/ask.ts`) |
 | `common/` | Python shared by the notebooks, with tests |
 | `run_pipeline.py` | Runs the notebooks in order. Executed copies go to `runs/` |

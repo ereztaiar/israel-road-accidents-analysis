@@ -1,8 +1,10 @@
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="he" dir="rtl" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- The words between percent signs are filled in by vite.config.ts -->
     <title>תאונות דרכים בישראל %YEARS%: מפה ונתונים</title>
@@ -36,7 +38,8 @@
   </head>
   <body>
     <div id="root"></div>
-    <noscript>%DESCRIPTION% כדי לראות את המפה והגרפים יש להפעיל JavaScript.</noscript>
+    <!-- The build puts the text of the page in the empty div: scripts/prerender.mjs -->
+    <noscript><style>.reveal { opacity: 1 !important; transform: none !important; }</style>כדי לראות את המפה והגרפים יש להפעיל JavaScript.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

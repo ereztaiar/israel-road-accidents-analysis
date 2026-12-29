@@ -62,9 +62,18 @@ const compare = (key: string, from: Record<string, number>) =>
 const seriousShare = (row: Record<string, number>) => Math.round(((row.fatal + row.severe) / row.accidents) * 100)
 const covidBase = yearly.find((row) => row.year === 2021)
 
+// Most of the rise in severe accidents can be in rows without any road and weather details, which hints at a change in recording.
+const severeRise = lastYear.severe - firstYear.severe
+const riseWithoutDetails = summary.severe_no_details_last - summary.severe_no_details_first
+const severeRecording =
+  severeRise > 0 && riseWithoutDetails > severeRise / 2
+    ? [`ייתכן שחלק מהעלייה בתאונות הקשות נובע מאופן הרישום: רוב העלייה היא בתאונות שכל פרטי הדרך ומזג האוויר שלהן רשומים כלא ידועים (מ-${summary.severe_no_details_first.toLocaleString('he-IL')} ל-${summary.severe_no_details_last.toLocaleString('he-IL')}).`]
+    : []
+
 const seriousTakeaways = [
   `תאונות קטלניות: ${compare('fatal', firstYear)} בין ${firstYear.year} ל-${lastYear.year}.`,
   `תאונות קשות: ${compare('severe', firstYear)} באותן שנים.`,
+  ...severeRecording,
   `השטחים אינם מצטברים: כל אחד נמדד מאפס.`,
   `חלקן של שתיהן יחד מכלל התאונות: ${seriousShare(firstYear)}% ב-${firstYear.year}, ${seriousShare(lastYear)}% ב-${lastYear.year}. תאונות קלות אינן בגרף.`,
   ...(firstYear.year === 2020 && covidBase
@@ -271,6 +280,7 @@ export default function App() {
           ))}
         </dl>
         <div className="flex flex-wrap gap-x-[24px] gap-y-[10px] mt-[22px] text-[14px] max-ig-mobile:flex-col max-ig-mobile:items-start">
+          <a className="text-ig-mono-accent underline underline-offset-[3px]" href="https://www.kaggle.com/datasets/ereztaiar/israel-road-accidents-2020-2024">הטבלה המלאה להורדה ב-Kaggle (באנגלית)</a>
           <a className="text-ig-mono-accent underline underline-offset-[3px]" href={`${import.meta.env.BASE_URL}llms.txt`}>הנתונים באנגלית לכלי AI (llms.txt)</a>
           <a className="text-ig-mono-accent underline underline-offset-[3px]" href={`${import.meta.env.BASE_URL}fonts-license.txt`}>רישיון הגופנים</a>
         </div>
