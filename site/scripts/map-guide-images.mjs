@@ -1,6 +1,7 @@
 // Takes the sample pictures of the map guide (src/map/MapGuide.tsx) from the running site.
 // Run it on the computer itself, not in Docker, after a change in the map or the data:
 //   node site/scripts/map-guide-images.mjs
+//   node site/scripts/map-guide-images.mjs links    only the pictures of the Google links
 // It needs Node 22 or newer and Google Chrome. CHROME and SITE_URL can be set to other places.
 import { spawn } from 'node:child_process'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
@@ -106,9 +107,40 @@ const drawPointer = (x, y, phone) => {
 const mapPart = "() => [document.querySelector('.maplibregl-map').parentElement.parentElement]"
 const mapOnly = "() => [document.querySelector('.maplibregl-map').parentElement]"
 
+/** The busiest junction, with the links to Google Maps and Street View open. */
+async function takeLinks(page, look, suffix) {
+  await load(page, look)
+  await page.run(async (isPhone) => {
+    const pause = () => new Promise((resolve) => setTimeout(resolve, 300))
+    if (isPhone) button('סינון ותצוגה').click()
+    await pause()
+    button('Google Maps').click()
+    if (isPhone) button('סינון ותצוגה').click()
+    button('צמתים').click()
+    await pause()
+    document.querySelector('#map ol button').click()
+  }, look.phone)
+  await wait(2500)
+  const [x, y] = await page.run(() => {
+    const box = document.querySelector('.maplibregl-canvas').getBoundingClientRect()
+    return [box.x + box.width / 2, box.y + box.height / 2]
+  })
+  await page.mouse('mousePressed', x, y)
+  await page.mouse('mouseReleased', x, y)
+  await wait(500)
+  if (!(await page.run(() => document.querySelector('.point-links a')))) throw new Error('The links did not open')
+  await page.run(() => document.activeElement.blur())
+  await page.run(drawPointer, x, y, look.phone)
+  await wait(300)
+  await shoot(page, `links-${suffix}`, `() => [button('Google Maps'), ...(${look.phone ? mapOnly : mapPart})()]`, look.phone ? [0, 0.72] : [0, 0.6])
+}
+
 async function takeAll(page, look) {
   const { phone, theme } = look
   const suffix = `${phone ? 'phone' : 'wide'}-${theme}`
+
+  await takeLinks(page, look, suffix)
+  if (process.argv[2] === 'links') return
 
   await load(page, look)
   const [x, y] = await pointAt(page, phone ? 'אילת' : 'חיפה')
