@@ -136,6 +136,22 @@ def test_junction_names():
     assert find_junctions(junction_accidents(), names)["name"].tolist() == ["named", "צומת בכביש 4 / 85", "צומת עירוני"]
 
 
+def test_spots_of_one_junction(tmp_path):
+    # Two spots near two points of the same junction, and a far place with the same name.
+    names = pd.DataFrame({"name": ["same"] * 3, "geometry": shapely.points([219500, 219650, 240000], [626500] * 3)})
+    df = pd.DataFrame({
+        "x": [219500.0, 219650.0, 219650.0, 240000.0, 230000.0], "y": [626500.0] * 5,
+        "road_type": 3, "location_accuracy": 1, "road_1": 4, "road_2": 0,
+        "year": 2020, "month": 1, "severity": 3, "accident_type": 2,
+    })
+    junctions = find_junctions(df, names).set_index("x")
+    assert junctions["junction"].to_dict() == {219500: 0, 219650: 0, 230000: 1, 240000: 2}
+    assert junctions.loc[219500, "junction_x"] == 219650  # the spot with the most accidents
+    data = write_accidents(add_regions(df, two_regions()), two_regions(), junctions.reset_index(), tmp_path / "map.json")
+    assert data["junction"] == [0, 0, 0, 2, 1]
+    assert [name for name, *_ in data["junctions"]] == ["same", "צומת בכביש 4", "same"]
+
+
 def test_accidents_file(tmp_path):
     names = pd.DataFrame({"name": ["named"], "geometry": [shapely.points(219550, 626500)]})
     df = add_regions(junction_accidents(), two_regions())

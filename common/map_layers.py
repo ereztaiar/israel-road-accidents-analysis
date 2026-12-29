@@ -211,14 +211,19 @@ def add_regions(df, regions):
     return df
 
 
-def find_junctions(df, names, max_distance=100):
-    """One row per junction with accidents: x, y, name. Accidents at one junction all share the same x and y.
+def find_junctions(df, names, max_distance=100, same_junction=500):
+    """One row per spot with accidents at a junction: x, y, name, junction, junction_x and junction_y.
 
-    The name is the official one when there is a named junction within `max_distance` meters. The rest are
-    described by their road numbers, or as a city junction.
+    Accidents at one junction usually share the same x and y. The name is the official one when there is a named
+    junction within `max_distance` meters. The rest are described by their road numbers, or as a city junction.
+
+    Some named junctions are recorded at a few spots. Spots with the same official name are one junction if the named
+    points are within `same_junction` meters, because far places can share a name. `junction` is its number, from 0,
+    and junction_x and junction_y are its spot with the most accidents.
     """
     at_junction = df[df["road_type"].isin([1, 3]) & (df["location_accuracy"] == 1)]
-    junctions = at_junction.groupby(["x", "y"]).agg(road_1=("road_1", "max"), road_2=("road_2", "max")).reset_index()
+    junctions = at_junction.groupby(["x", "y"]).agg(
+        road_1=("road_1", "max"), road_2=("road_2", "max"), accidents=("x", "size")).reset_index()
     point, nearest = shapely.STRtree(list(names["geometry"])).query_nearest(
         shapely.points(junctions["x"], junctions["y"]), max_distance=max_distance, all_matches=False)
     official = pd.Series(names["name"].to_numpy()[nearest], index=point)
@@ -228,7 +233,20 @@ def find_junctions(df, names, max_distance=100):
     ]
     described = pd.Series([f"צומת בכביש {r}" if r else "צומת עירוני" for r in roads])
     junctions["name"] = official.reindex(junctions.index).fillna(described)
-    return junctions[["x", "y", "name"]]
+
+    # Each named point stands for the first one with its name nearby. Spots without a name stay on their own.
+    points = names["geometry"].to_numpy()
+    first = [
+        next(j for j in range(i + 1) if names["name"].iloc[j] == name and shapely.distance(points[i], points[j]) <= same_junction)
+        for i, name in enumerate(names["name"])
+    ]
+    named = pd.Series([first[i] for i in nearest], index=point, dtype="Int64")
+    key = named.reindex(junctions.index).fillna(-1 - junctions.index.to_series())
+    junctions["junction"] = pd.factorize(key)[0]
+    busiest = junctions.loc[junctions.groupby("junction")["accidents"].idxmax()].set_index("junction")
+    junctions["junction_x"] = junctions["junction"].map(busiest["x"])
+    junctions["junction_y"] = junctions["junction"].map(busiest["y"])
+    return junctions[["x", "y", "name", "junction", "junction_x", "junction_y"]]
 
 
 def write_geojson(table, path, geometry):
@@ -247,14 +265,15 @@ def write_accidents(df, regions, junctions, path):
     """Save the accidents for the map as one list per column, which is much smaller than a list of objects.
 
     month counts from January of the first year. flags = severity (1-3) + 4 if a pedestrian was hit + 8 if the
-    location is exact. junction is a position in `junctions`, or -1. road and road2 are road numbers, or 0: city
+    location is exact. junction is a position in the list of junctions, or -1. road and road2 are road numbers, or 0: city
     accidents have none, and only junctions of two numbered roads have the second.
     """
     df = df[df["x"].notna()]
     region = {name: i for i, name in enumerate(regions["police_region"])}
-    place = {spot: i for i, spot in enumerate(zip(junctions["x"], junctions["y"]))}
+    place = dict(zip(zip(junctions["x"], junctions["y"]), junctions["junction"].tolist()))
+    junctions = junctions.drop_duplicates("junction")  # their numbers follow this order
     at_junction = df["road_type"].isin([1, 3]) & (df["location_accuracy"] == 1)
-    longitude, latitude = TO_WGS84.transform(junctions["x"].to_numpy(), junctions["y"].to_numpy())
+    longitude, latitude = TO_WGS84.transform(junctions["junction_x"].to_numpy(), junctions["junction_y"].to_numpy())
     data = {
         "firstYear": int(df["year"].min()), "lastYear": int(df["year"].max()),
         "regions": regions[["police_region", "police_district"]].to_numpy().tolist(),
