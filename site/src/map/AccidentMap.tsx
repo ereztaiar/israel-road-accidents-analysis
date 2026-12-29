@@ -147,16 +147,16 @@ const Chevron = ({ open }: { open: boolean }) => (
 function FilterRow({ label, chosen, iconsOnly, open, onToggle, children }: FilterRowProps) {
   const id = useId()
   return (
-    <div className="ig-mobile:contents max-ig-mobile:border-[1.5px] border-ig-line">
+    <div className=" border-[1.5px] border-ig-line">
       <button
         type="button"
-        className={`flex w-full min-h-[46px] items-center gap-[8px] px-[12px] py-[6px] text-[14px] text-start cursor-pointer ig-mobile:row-start-1 ig-mobile:flex-wrap ig-mobile:content-start ig-mobile:py-[9px] ig-mobile:border-[1.5px] border-ig-line hover:bg-ig-bg ${open ? 'bg-ig-bg' : ''}`}
+        className={`flex w-full min-h-[46px] items-center gap-[8px] px-[12px] py-[6px] text-[14px] text-start cursor-pointer border-ig-line hover:bg-ig-bg ${open ? 'bg-ig-bg' : ''}`}
         aria-expanded={open}
         aria-controls={id}
         onClick={onToggle}
       >
-        <span className="font-semibold min-w-[64px]">{label}</span>
-        <span className="flex flex-1 flex-wrap gap-[6px] ig-mobile:order-last ig-mobile:flex-none ig-mobile:w-full">
+        <span className="font-semibold min-w-0">{label}</span>
+        <span className="flex flex-1 flex-wrap gap-[6px]">
           {chosen.map((item) => (
             <span
               key={item.icon}
@@ -174,7 +174,7 @@ function FilterRow({ label, chosen, iconsOnly, open, onToggle, children }: Filte
         id={id}
         role="group"
         aria-label={label}
-        className={`flex-wrap items-center gap-[8px] px-[12px] pt-[4px] pb-[12px] bg-ig-bg ig-mobile:row-start-2 ig-mobile:col-span-full ig-mobile:pt-[12px] ig-mobile:border-[1.5px] border-ig-line ${open ? 'flex drop-in' : 'hidden'}`}
+        className={`flex-wrap items-center gap-[8px] px-[12px] pt-[4px] pb-[12px] bg-ig-bg border-ig-line ${open ? 'flex drop-in' : 'hidden'}`}
       >
         {children}
       </div>
@@ -639,6 +639,13 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
 
   const showCountry = () => mapRef.current?.fitBounds(ISRAEL, { padding: roomForControls(container.current), ...still() })
 
+  const toggleFilters = () => {
+    setFiltersOpen(!filtersOpen)
+    // The whole country gets a new size when the map has its new width. A closer view stays as it is.
+    const view = mapRef.current?.getBounds()
+    if (view?.contains(ISRAEL.getSouthWest()) && view.contains(ISRAEL.getNorthEast())) setTimeout(showCountry, 320)
+  }
+
   // Everything as it was when the page opened.
   const reset = () => {
     setFilters(noFilters)
@@ -737,12 +744,15 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     { icon: 'year', label: filters.year ? String(filters.year) : 'כל השנים' },
     ...(filters.month ? [{ icon: 'month' as const, label: months[filters.month - 1] }] : []),
   ]
-  // What differs from the start, for the closed filters.
-  const changed: Chosen[] = [
-    ...views.filter(({ value }) => value === view && value !== startView),
-    ...people.filter(({ value }) => value === filters.who && value !== 'all'),
-    ...severityOptions.filter(({ value }) => value === filters.severity && value !== 'accidents'),
-    ...(filters.year || filters.month ? chosenTime : []),
+  // What differs from the start, in the corner of the map. A click removes it.
+  const changed: (Chosen & { remove: () => void })[] = [
+    ...views.filter(({ value }) => value === view && value !== startView).map((item) => ({ ...item, remove: () => filter('view', startView) })),
+    ...people.filter(({ value }) => value === filters.who && value !== 'all').map((item) => ({ ...item, remove: () => filter('who', 'all') })),
+    ...severityOptions.filter(({ value }) => value === filters.severity && value !== 'accidents').map((item) => ({ ...item, remove: () => filter('severity', 'accidents') })),
+    ...(filters.year ? [{ icon: 'year' as const, label: String(filters.year), remove: () => filter('year', null) }] : []),
+    ...(filters.month ? [{ icon: 'month' as const, label: months[filters.month - 1], remove: () => filter('month', null) }] : []),
+    ...(filters.road !== null ? [{ icon: 'roads' as const, label: `כביש ${filters.road}`, remove: () => setFilters({ ...filters, road: null }) }] : []),
+    ...(filters.place ? [{ icon: filters.place.kind === 'city' ? 'cities' as const : 'regions' as const, label: filters.place.name, remove: () => setFilters({ ...filters, place: null }) }] : []),
   ]
   const row = (label: string, chosen: Chosen[]) => ({
     label, chosen, open: openRow === label, onToggle: () => setOpenRow(openRow === label ? null : label),
@@ -768,78 +778,77 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     <ChartCard entry={table} labels={labels}>
       <div dir="rtl">
         <div className="flex flex-wrap items-start gap-[8px] mb-[12px]">
-        <AskBox key={askKey} file={file} localities={localities} onAnswer={showQuestion} onClear={clearQuestion} />
-        <button
-          type="button"
-          className="flex max-ig-mobile:flex-[1_1_180px] min-h-[46px] items-center gap-[8px] px-[12px] py-[6px] text-[15px] text-start cursor-pointer border-[1.5px] border-ig-line bg-ig-bg"
-          aria-expanded={filtersOpen}
-          aria-controls={filtersId}
-          onClick={() => setFiltersOpen(!filtersOpen)}
-        >
-          <span className="font-semibold whitespace-nowrap">סינון ותצוגה</span>
-          <span className="flex flex-wrap flex-1 gap-[4px]">
-          {changed.map(({ icon, label }) => (
-            <span key={icon} className="inline-flex items-center gap-[6px] h-[28px] px-[6px] border-[1.5px] border-ig-border text-[13px] whitespace-nowrap" title={label}>
-              <FilterIcon name={icon} />
-              {/* There is room in the row for one name, and on a phone for none. */}
-              <span className={changed.length > 1 ? 'sr-only' : 'max-ig-mobile:sr-only'}>{label}</span>
-            </span>
-          ))}
-          </span>
-          <Chevron open={filtersOpen} />
-        </button>
-        <MapGuide />
-        {/* In the same row, so on a computer the map doesn't move when it appears. */}
-        {filters.place && (
-          <button type="button" className={`${buttonClass} min-h-[46px]`} aria-label={`הסרת הסינון: ${filters.place.name}`} onClick={() => setFilters({ ...filters, place: null })}>
-            <FilterIcon name={filters.place.kind === 'city' ? 'cities' : 'regions'} />
-            {filters.place.name}
-            <span className="text-ig-amber-text" aria-hidden="true">✕</span>
+          <AskBox key={askKey} file={file} localities={localities} onAnswer={showQuestion} onClear={clearQuestion} />
+          {/* Where the window is too narrow for the tab beside the map. */}
+          <button
+            type="button"
+            className="min-[1200px]:hidden flex flex-[1_1_150px] ig-mobile:flex-none min-h-[46px] items-center gap-[8px] px-[12px] text-[15px] font-semibold text-start whitespace-nowrap cursor-pointer border-[1.5px] border-ig-line bg-ig-bg"
+            aria-expanded={filtersOpen}
+            aria-controls={filtersId}
+            onClick={toggleFilters}
+          >
+            סינון ותצוגה
+            <Chevron open={filtersOpen} />
           </button>
-        )}
-        </div>
-        <div id={filtersId} className={`grid gap-[8px] ig-mobile:grid-cols-5 mb-[12px] ${filtersOpen ? '' : 'hidden!'}`}>
-          <FilterRow {...row('תצוגה', views.filter(({ value }) => value === view))}>
-            <Choice value={view} onChange={(value) => filter('view', value)} options={views} />
-            <p className="basis-full text-[13px] leading-[1.5] text-ig-text-muted m-0">{viewMeaning[view]}</p>
-          </FilterRow>
-          <FilterRow {...row('מעורבים', people.filter(({ value }) => value === filters.who))}>
-            <Choice value={filters.who} onChange={(who) => filter('who', who)} options={people} />
-          </FilterRow>
-          <FilterRow {...row('חומרה', severityOptions.filter(({ value }) => value === filters.severity))}>
-            <Choice value={filters.severity} onChange={(severity) => filter('severity', severity)} options={severityOptions} />
-            <p className="basis-full text-[13px] leading-[1.5] text-ig-text-muted m-0">{filters.severity === 'accidents' ? severityRule : severityMeaning[filters.severity]}</p>
-          </FilterRow>
-          <FilterRow {...row('מתי', chosenTime)}>
-            <SelectWithIcon icon="year">
-            <select aria-label="שנה" className={selectClass} value={filters.year ?? ''} onChange={(event) => filter('year', event.target.value ? Number(event.target.value) : null)}>
-              <option value="">כל השנים</option>
-              {years.map((year) => <option key={year} value={year}>{year}</option>)}
-            </select>
-            </SelectWithIcon>
-            <SelectWithIcon icon="month">
-            <select aria-label="חודש" className={selectClass} value={filters.month ?? ''} onChange={(event) => filter('month', event.target.value ? Number(event.target.value) : null)}>
-              <option value="">כל החודשים</option>
-              {months.map((month, i) => <option key={month} value={i + 1}>{month}</option>)}
-            </select>
-            </SelectWithIcon>
-          </FilterRow>
-          <FilterRow {...row('על המפה', layers.filter(({ on }) => on))} iconsOnly>
-            {layers.map(({ label, icon, on, set }) => (
-              <label key={label} className="flex items-center gap-[6px] text-[14px] cursor-pointer me-[8px]">
-                <input type="checkbox" checked={on} onChange={(event) => { set(event.target.checked); sendEvent('map_filter', { filter_name: `layer_${icon}`, filter_value: event.target.checked ? 'on' : 'off' }) }} />
-                <FilterIcon name={icon} />
-                {label}
-              </label>
-            ))}
-          </FilterRow>
+          <MapGuide />
         </div>
         <div className="grid grid-cols-[minmax(0,1fr)_280px] grid-rows-[auto_1fr] gap-x-[28px] gap-y-[18px] max-ig-mobile:grid-cols-1 max-ig-mobile:grid-rows-none max-ig-mobile:gap-y-[28px]">
           {failed ? (
             <p>המפה לא נטענה. המספרים מופיעים בטבלה.</p>
           ) : (
             <div>
-              <div className="relative">
+              <div className="flex max-[1199.98px]:block">
+                {/* Beside the map it slides open, and the map gets narrower. Otherwise it opens above the map. */}
+                <div id={filtersId} inert={!filtersOpen} className={`min-[1200px]:flex-none min-[1200px]:h-[680px] min-[1200px]:overflow-x-hidden min-[1200px]:overflow-y-auto min-[1200px]:transition-[width] duration-300 motion-reduce:transition-none ${filtersOpen ? 'min-[1200px]:w-[236px]' : 'min-[1200px]:w-0 max-[1199.98px]:hidden'}`}>
+                  <div className="grid gap-[8px] min-[1200px]:w-[228px] max-[1199.98px]:mb-[12px]">
+                <FilterRow {...row('תצוגה', views.filter(({ value }) => value === view))}>
+                  <Choice value={view} onChange={(value) => filter('view', value)} options={views} />
+                  <p className="basis-full text-[13px] leading-[1.5] text-ig-text-muted m-0">{viewMeaning[view]}</p>
+                </FilterRow>
+                <FilterRow {...row('מעורבים', people.filter(({ value }) => value === filters.who))}>
+                  <Choice value={filters.who} onChange={(who) => filter('who', who)} options={people} />
+                </FilterRow>
+                <FilterRow {...row('חומרה', severityOptions.filter(({ value }) => value === filters.severity))}>
+                  <Choice value={filters.severity} onChange={(severity) => filter('severity', severity)} options={severityOptions} />
+                  <p className="basis-full text-[13px] leading-[1.5] text-ig-text-muted m-0">{filters.severity === 'accidents' ? severityRule : severityMeaning[filters.severity]}</p>
+                </FilterRow>
+                <FilterRow {...row('מתי', chosenTime)}>
+                  <SelectWithIcon icon="year">
+                  <select aria-label="שנה" className={selectClass} value={filters.year ?? ''} onChange={(event) => filter('year', event.target.value ? Number(event.target.value) : null)}>
+                    <option value="">כל השנים</option>
+                    {years.map((year) => <option key={year} value={year}>{year}</option>)}
+                  </select>
+                  </SelectWithIcon>
+                  <SelectWithIcon icon="month">
+                  <select aria-label="חודש" className={selectClass} value={filters.month ?? ''} onChange={(event) => filter('month', event.target.value ? Number(event.target.value) : null)}>
+                    <option value="">כל החודשים</option>
+                    {months.map((month, i) => <option key={month} value={i + 1}>{month}</option>)}
+                  </select>
+                  </SelectWithIcon>
+                </FilterRow>
+                <FilterRow {...row('על המפה', layers.filter(({ on }) => on))} iconsOnly>
+                  {layers.map(({ label, icon, on, set }) => (
+                    <label key={label} className="flex items-center gap-[6px] text-[14px] cursor-pointer me-[8px]">
+                      <input type="checkbox" checked={on} onChange={(event) => { set(event.target.checked); sendEvent('map_filter', { filter_name: `layer_${icon}`, filter_value: event.target.checked ? 'on' : 'off' }) }} />
+                      <FilterIcon name={icon} />
+                      {label}
+                    </label>
+                  ))}
+                </FilterRow>
+                  </div>
+                </div>
+                {/* Closed, it is in the margin of the card, so the map keeps its full width. */}
+                <button
+                  type="button"
+                  className={`max-[1199.98px]:hidden flex-none self-start flex items-center gap-[8px] w-[27px] h-[156px] mt-[24px] justify-center [writing-mode:vertical-rl] rounded-r-[10px] bg-ig-line text-ig-panel text-[15px] font-semibold whitespace-nowrap cursor-pointer transition-[margin] duration-300 motion-reduce:transition-none ${filtersOpen ? '' : 'mr-[-27px]'}`}
+                  aria-expanded={filtersOpen}
+                  aria-controls={filtersId}
+                  onClick={toggleFilters}
+                >
+                  <FilterIcon name="filters" />
+                  סינון ותצוגה
+                </button>
+              <div className="relative flex-1 min-w-0">
                 <div ref={container} dir="ltr" className="h-[680px] max-ig-mobile:h-[500px] overflow-hidden border-2 border-ig-line" />
                 <div className="absolute z-10 top-[10px] start-[10px]">
                   <RoadSearch options={roadOptions} value={filters.road} onChange={(number) => pickRoad(number, 'search')} />
@@ -848,6 +857,18 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
                   <FilterIcon name="country" />
                   חזרה לכל הארץ
                 </button>
+                {changed.length > 0 && (
+                  <div role="group" aria-label="הסינון שנבחר" className="absolute z-10 bottom-[10px] end-[10px] max-w-[calc(100%-172px)] flex flex-wrap-reverse justify-end gap-[6px]">
+                    {changed.map(({ icon, label, color, remove }) => (
+                      <button key={icon} type="button" className="inline-flex items-center gap-[6px] min-h-[32px] max-w-full px-[8px] border-[1.5px] border-ig-line bg-ig-panel text-[13px] cursor-pointer drop-in" style={color ? { borderColor: color, borderWidth: 2.5 } : undefined} aria-label={`הסרת הסינון: ${label}`} title={`הסרת הסינון: ${label}`} onClick={remove}>
+                        <FilterIcon name={icon} />
+                        <span className="truncate">{label}</span>
+                        <span className="text-ig-amber-text" aria-hidden="true">✕</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
               </div>
               <div className="flex flex-wrap items-center gap-[8px] mt-[12px]">
                 <button type="button" className={buttonClass} aria-pressed={pointLinks} onClick={() => setPointLinks(!pointLinks)}>

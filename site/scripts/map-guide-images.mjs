@@ -1,8 +1,7 @@
 // Takes the sample pictures of the map guide (src/map/MapGuide.tsx) from the running site.
 // Run it on the computer itself, not in Docker, after a change in the map or the data:
 //   node site/scripts/map-guide-images.mjs
-//   node site/scripts/map-guide-images.mjs links    only the pictures of the Google links
-//   node site/scripts/map-guide-images.mjs ask      only the pictures of a question
+//   node site/scripts/map-guide-images.mjs road    only one part: links, point (with colors and zoom), filter, ask or road
 // It needs Node 22 or newer and Google Chrome. CHROME and SITE_URL can be set to other places.
 import { spawn } from 'node:child_process'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
@@ -48,7 +47,7 @@ async function openPage(port) {
 
 /** A fresh page in one size and theme, with the helpers that the steps use. */
 async function load(page, { phone, theme }) {
-  await page.send('Emulation.setDeviceMetricsOverride', { width: phone ? 375 : 1000, height: 2400, deviceScaleFactor: 2, mobile: false })
+  await page.send('Emulation.setDeviceMetricsOverride', { width: phone ? 375 : 1280, height: 2400, deviceScaleFactor: 2, mobile: false })
   await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
   await page.send('Page.navigate', { url: siteUrl })
   // The count beside the map appears when the accidents are loaded.
@@ -105,7 +104,7 @@ const drawPointer = (x, y, phone) => {
     : `<svg id="drawn-pointer" style="position:absolute;z-index:99;left:${x}px;top:${y + scrollY}px" width="26" height="30" viewBox="0 0 26 30"><path d="M2 2v22l6-5 4 9 4-2-4-8h8z" fill="#1d1d1d" stroke="#fff" stroke-width="2"/></svg>`)
 }
 
-const mapPart = "() => [document.querySelector('.maplibregl-map').parentElement.parentElement.parentElement]"
+const mapPart = "() => [document.querySelector('.maplibregl-map').closest('.grid'), ...(innerWidth < 1200 ? [] : [button('סינון ותצוגה')])]" // with the tab beside the map
 const mapOnly = "() => [document.querySelector('.maplibregl-map')]" // without the button below it
 
 /** The busiest junction, with the links to Google Maps and Street View open. */
@@ -129,7 +128,7 @@ async function takeLinks(page, look, suffix) {
   await page.run(() => document.activeElement.blur())
   await page.run(drawPointer, x, y, look.phone)
   await wait(300)
-  await shoot(page, `links-${suffix}`, "() => [document.querySelector('.maplibregl-map'), document.querySelector('.maplibregl-map').parentElement.nextElementSibling]", look.phone ? [0.22, 1] : [0.28, 1])
+  await shoot(page, `links-${suffix}`, "() => [document.querySelector('.maplibregl-map'), document.querySelector('.maplibregl-map').parentElement.parentElement.nextElementSibling]", look.phone ? [0.22, 1] : [0.28, 1])
 }
 
 /** A question and its answer. */
@@ -142,19 +141,14 @@ async function takeAsk(page, look, suffix) {
   await shoot(page, `ask-${suffix}`, "() => [document.querySelector('#map section form'), document.querySelector('#map section [aria-live]')]")
 }
 
-async function takeAll(page, look) {
-  const { phone, theme } = look
-  const suffix = `${phone ? 'phone' : 'wide'}-${theme}`
-
-  if (process.argv[2] === 'ask') return takeAsk(page, look, suffix)
-  await takeLinks(page, look, suffix)
-  if (process.argv[2] === 'links') return
-
+/** The details of a place, the colors of the map, and a closer view. */
+async function takePoint(page, look, suffix) {
+  const { phone } = look
   await load(page, look)
   const [x, y] = await pointAt(page, phone ? 'אילת' : 'חיפה')
   await page.run(drawPointer, x, y, phone)
   await wait(400)
-  await shoot(page, `point-${suffix}`, mapPart, phone ? [0.25, 0.63] : [0, 0.56])
+  await shoot(page, `point-${suffix}`, mapPart, phone ? [0.21, 0.57] : [0, 0.56])
   await page.run(() => document.getElementById('drawn-pointer').remove())
   await page.mouse('mouseMoved', 1, 1)
   await wait(1500) // the heat map is the last thing to be drawn
@@ -166,20 +160,24 @@ async function takeAll(page, look) {
   }
   await wait(1200)
   await shoot(page, `zoom-${suffix}`, mapOnly)
+}
 
+async function takeFilter(page, look, suffix) {
+  const { phone } = look
   await load(page, look)
   await page.run(() => button('סינון ותצוגה').click())
   await wait(300)
   await page.run(() => button('חומרה').click())
   await wait(300)
   await page.run(() => button('קטלניות').click())
-  await wait(600)
+  await wait(1800) // the panel has opened, and the map has its new size
   await shoot(page, `filter-${suffix}`, phone
     ? "() => [button('סינון ותצוגה'), button('על המפה')]"
-    : "() => [button('סינון ותצוגה'), button('תצוגה').parentElement.parentElement]")
+    : "() => [document.querySelector('.maplibregl-map').parentElement.parentElement]")
+}
 
-  await takeAsk(page, look, suffix)
-
+async function takeRoad(page, look, suffix) {
+  const { phone } = look
   await load(page, look)
   await page.run(() => document.querySelector('input[role=combobox]').focus())
   await page.send('Input.insertText', { text: '65' })
@@ -189,6 +187,15 @@ async function takeAll(page, look) {
   await page.run(() => document.activeElement.blur())
   await wait(3000)
   await shoot(page, `road-${suffix}`, phone ? mapOnly : mapPart, phone ? [0, 1] : [0, 0.62])
+}
+
+const parts = { links: takeLinks, point: takePoint, filter: takeFilter, ask: takeAsk, road: takeRoad }
+
+async function takeAll(page, look) {
+  const only = process.argv[2]
+  for (const [name, take] of Object.entries(parts)) {
+    if (!only || only === name) await take(page, look, `${look.phone ? 'phone' : 'wide'}-${look.theme}`)
+  }
 }
 
 /** Each look has its own Chrome, so that all of them can be taken at the same time. */
