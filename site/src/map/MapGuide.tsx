@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import { useChartTheme } from '../charts/useChartTheme'
+import { voiceAvailable } from './useSpeech'
 
 // Pictures of this map, taken by scripts/map-guide-images.mjs: guide/<step>-<wide|phone>-<light|dark>.webp
 const pictures = import.meta.glob<string>('./guide/*.webp', { eager: true, query: '?url', import: 'default' })
@@ -50,7 +51,7 @@ const steps: Step[] = [
   {
     id: 'ask',
     title: 'שואלים שאלה',
-    text: 'כתבו שאלה, או לחצו על המיקרופון ושאלו בקול. התשובה מופיעה מתחת לשאלה, והמפה מסתננת בהתאם. הסימן ✕ מנקה את השאלה.',
+    text: `${voiceAvailable ? 'כתבו שאלה, או לחצו על המיקרופון ושאלו בקול.' : 'כתבו שאלה ולחצו על "שאלו".'} התשובה מופיעה מתחת לשאלה, והמפה מסתננת בהתאם. הסימן ✕ מנקה את השאלה.`,
     alt: 'שאלה על התאונות בתיבת השאלות, ומתחתיה התשובה.',
   },
 ]

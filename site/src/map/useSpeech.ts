@@ -20,10 +20,18 @@ const errors: Record<string, string> = {
   'language-not-supported': 'הדפדפן הזה לא מזהה דיבור בעברית.',
 }
 
-/** Speech to text in Hebrew, with the browser's own service. `supported` is false where there is none, such as Firefox. */
+const { SpeechRecognition, webkitSpeechRecognition } = window as Browser
+const Recognizer = SpeechRecognition ?? webkitSpeechRecognition
+
+/** False where the browser has no speech service, such as Firefox. */
+export const voiceAvailable = Boolean(Recognizer)
+
+// A phone that doesn't let the browser use the microphone can look as if it listens, without any error.
+const quietAfter = 8000
+const quietHint = 'לא נקלט דיבור. אם דיברתם, בדקו שלדפדפן יש הרשאה למיקרופון. בטלפון: הגדרות, אפליקציות, הדפדפן, הרשאות, מיקרופון.'
+
+/** Speech to text in Hebrew, with the browser's own service. */
 export function useSpeech(onText: (text: string, final: boolean) => void, onError: (message: string) => void) {
-  const { SpeechRecognition, webkitSpeechRecognition } = window as Browser
-  const Recognizer = SpeechRecognition ?? webkitSpeechRecognition
   const running = useRef<Recognition | null>(null)
   const [listening, setListening] = useState(false)
   const latest = useRef({ onText, onError })
@@ -38,14 +46,18 @@ export function useSpeech(onText: (text: string, final: boolean) => void, onErro
     const recognition = new Recognizer()
     recognition.lang = 'he-IL'
     recognition.interimResults = true
+    const quiet = setTimeout(() => latest.current.onError(quietHint), quietAfter)
     recognition.onresult = ({ results }) => {
+      clearTimeout(quiet)
       const parts = Array.from(results)
       latest.current.onText(parts.map((part) => part[0].transcript).join(' ').trim(), parts.every((part) => part.isFinal))
     }
     recognition.onerror = ({ error }) => {
+      clearTimeout(quiet)
       if (error !== 'aborted') latest.current.onError(errors[error] ?? 'זיהוי הדיבור לא עבד. אפשר להקליד את השאלה.')
     }
     recognition.onend = () => {
+      clearTimeout(quiet)
       running.current = null
       setListening(false)
     }
@@ -54,11 +66,12 @@ export function useSpeech(onText: (text: string, final: boolean) => void, onErro
       recognition.start()
       setListening(true)
     } catch {
+      clearTimeout(quiet)
       running.current = null
       latest.current.onError('זיהוי הדיבור לא עבד. אפשר להקליד את השאלה.')
     }
   }
 
   const cancel = () => running.current?.abort()
-  return { supported: Boolean(Recognizer), listening, toggle, cancel }
+  return { listening, toggle, cancel }
 }

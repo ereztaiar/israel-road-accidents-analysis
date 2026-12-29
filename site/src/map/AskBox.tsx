@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { formatNumber } from '../charts/ChartCard'
 import type { AccidentFile, Localities } from './accidents'
 import { countAnswer, months, parseQuestion, type Answer, type Question } from './ask'
-import { useSpeech } from './useSpeech'
+import { useSpeech, voiceAvailable } from './useSpeech'
 
 const examples = ['באיזה כביש יש הכי הרבה תאונות קטלניות?', 'כמה הולכי רגל נפגעו בחיפה ב-2024?', 'באיזה מחוז משטרתי יש הכי הרבה תאונות?']
 const severityNames = { accidents: 'תאונות', fatal: 'תאונות קטלניות', severe: 'תאונות קשות', light: 'תאונות קלות' }
@@ -98,7 +98,7 @@ export function AskBox({ file, localities, onAnswer, onClear }: AskBoxProps) {
             <button type="button" className="absolute end-[4px] inset-y-0 w-[40px] text-[17px] text-ig-amber-text cursor-pointer" aria-label="ניקוי השאלה" title="ניקוי השאלה" onClick={clear}>✕</button>
           )}
         </div>
-        {speech.supported && (
+        {voiceAvailable && (
           <button
             type="button"
             className={`flex-none w-[46px] min-h-[42px] grid place-items-center ticket-small cursor-pointer disabled:opacity-60 ${speech.listening ? 'bg-ig-red text-[#fffaf0] animate-pulse motion-reduce:animate-none' : 'bg-ig-panel text-ig-text'}`}
@@ -113,7 +113,7 @@ export function AskBox({ file, localities, onAnswer, onClear }: AskBoxProps) {
             </svg>
           </button>
         )}
-        <button type="submit" disabled={!ready} className="ticket-small bg-ig-red text-[#fffaf0] text-[16px] px-[20px] max-ig-mobile:flex-1 cursor-pointer disabled:opacity-60">שאלו</button>
+        <button type="submit" disabled={!ready} className="ticket-small bg-ig-red text-[#fffaf0] text-[16px] px-[20px] min-h-[42px] max-ig-mobile:flex-1 cursor-pointer disabled:opacity-60">שאלו</button>
       </form>
       <div className="flex flex-wrap gap-x-[16px] gap-y-[4px] mt-[8px] text-[14px]">
         {examples.map((example, index) => (
@@ -122,7 +122,7 @@ export function AskBox({ file, localities, onAnswer, onClear }: AskBoxProps) {
           </button>
         ))}
       </div>
-      {speech.supported && <p className="mt-[6px] mb-0 text-[13px] text-ig-text-muted">בשאלה בקול, הדפדפן עשוי לשלוח את ההקלטה לשירות זיהוי הדיבור שלו.</p>}
+      {voiceAvailable && <p className="mt-[6px] mb-0 text-[13px] text-ig-text-muted">בשאלה בקול, הדפדפן עשוי לשלוח את ההקלטה לשירות זיהוי הדיבור שלו.</p>}
       <div aria-live="polite">
         {reply && (
           <div className="mt-[12px] px-[16px] py-[12px] bg-ig-bg border-s-[4px] border-ig-red text-[15px] leading-[1.6] drop-in">
