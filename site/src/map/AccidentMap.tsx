@@ -228,6 +228,7 @@ interface AccidentMapProps {
 export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
   const container = useRef<HTMLDivElement>(null)
   const filtersId = useId()
+  const filtersButton = useRef<HTMLButtonElement>(null)
   const mapRef = useRef<MapLibre | null>(null)
   const closePointLinks = useRef<(() => void) | null>(null)
   const theme = useChartTheme()
@@ -246,7 +247,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
   const [showRoads, setShowRoads] = useState(false)
   const [showJunctions, setShowJunctions] = useState(false)
   const [pointLinks, setPointLinks] = useState(false) // a click on the map offers Google Maps and Street View
-  const [filtersOpen, setFiltersOpen] = useState(false) // on a phone, where they are behind one button
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const [openRow, setOpenRow] = useState<string | null>(null) // one row at a time
   const [hovered, setHovered] = useState<Hovered | null>(null)
 
@@ -650,6 +651,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     setShowRoads(false)
     setShowJunctions(false)
     setPointLinks(false)
+    filtersButton.current?.focus() // the reset button is about to disappear
     setHovered(null)
     mapRef.current?.setFilter('selected-region', ['==', ['get', 'police_region'], ''])
     showCountry()
@@ -737,13 +739,14 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     { icon: 'year', label: filters.year ? String(filters.year) : 'כל השנים' },
     ...(filters.month ? [{ icon: 'month' as const, label: months[filters.month - 1] }] : []),
   ]
-  // What differs from the start, for the closed filters on a phone.
+  // What differs from the start, for the closed filters.
   const changed: Chosen[] = [
     ...views.filter(({ value }) => value === view && value !== startView),
     ...people.filter(({ value }) => value === filters.who && value !== 'all'),
     ...severityOptions.filter(({ value }) => value === filters.severity && value !== 'accidents'),
     ...(filters.year || filters.month ? chosenTime : []),
   ]
+  const canReset = changed.length > 0 || filters.place !== null || filters.road !== null || ranking !== 'roads' || !showCities || !showRoutes || showRoads || showJunctions
   const row = (label: string, chosen: Chosen[]) => ({
     label, chosen, open: openRow === label, onToggle: () => setOpenRow(openRow === label ? null : label),
   })
@@ -767,25 +770,45 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
   return (
     <ChartCard entry={table} labels={labels}>
       <div dir="rtl">
-        <MapGuide />
+        <div className="flex flex-wrap items-start gap-[8px] mb-[12px]">
         <AskBox key={askKey} file={file} localities={localities} onAnswer={showQuestion} onClear={clearQuestion} />
         <button
           type="button"
-          className="ig-mobile:hidden flex w-full min-h-[46px] flex-wrap items-center gap-[8px] px-[12px] py-[6px] mb-[8px] text-[15px] text-start cursor-pointer border-[1.5px] border-ig-line bg-ig-bg"
+          className="flex max-ig-mobile:flex-[1_1_180px] min-h-[46px] items-center gap-[8px] px-[12px] py-[6px] text-[15px] text-start cursor-pointer border-[1.5px] border-ig-line bg-ig-bg"
+          ref={filtersButton}
           aria-expanded={filtersOpen}
           aria-controls={filtersId}
           onClick={() => setFiltersOpen(!filtersOpen)}
         >
-          <span className="font-semibold">סינון ותצוגה</span>
+          <span className="font-semibold whitespace-nowrap">סינון ותצוגה</span>
+          <span className="flex flex-wrap flex-1 gap-[4px]">
           {changed.map(({ icon, label }) => (
-            <span key={icon} className="inline-flex items-center gap-[6px] h-[28px] px-[6px] border-[1.5px] border-ig-border text-[13px] whitespace-nowrap">
+            <span key={icon} className="inline-flex items-center gap-[6px] h-[28px] px-[6px] border-[1.5px] border-ig-border text-[13px] whitespace-nowrap" title={label}>
               <FilterIcon name={icon} />
-              {label}
+              {/* There is room in the row for one name. */}
+              <span className={changed.length > 1 ? 'sr-only' : ''}>{label}</span>
             </span>
           ))}
+          </span>
           <Chevron open={filtersOpen} />
         </button>
-        <div id={filtersId} className={`grid gap-[8px] ig-mobile:grid-cols-5 mb-[12px] ${filtersOpen ? '' : 'max-ig-mobile:hidden'}`}>
+        <MapGuide />
+        {/* In the same row, so on a computer the map doesn't move when they appear. */}
+        {filters.place && (
+          <button type="button" className={`${buttonClass} min-h-[46px]`} aria-label={`הסרת הסינון: ${filters.place.name}`} onClick={() => setFilters({ ...filters, place: null })}>
+            <FilterIcon name={filters.place.kind === 'city' ? 'cities' : 'regions'} />
+            {filters.place.name}
+            <span className="text-ig-amber-text" aria-hidden="true">✕</span>
+          </button>
+        )}
+        {canReset && (
+          <button type="button" className={`${buttonClass} min-h-[46px] bg-ig-line text-ig-panel font-semibold`} onClick={reset}>
+            <FilterIcon name="reset" />
+            איפוס הכול
+          </button>
+        )}
+        </div>
+        <div id={filtersId} className={`grid gap-[8px] ig-mobile:grid-cols-5 mb-[12px] ${filtersOpen ? '' : 'hidden!'}`}>
           <FilterRow {...row('תצוגה', views.filter(({ value }) => value === view))}>
             <Choice value={view} onChange={(value) => filter('view', value)} options={views} />
             <p className="basis-full text-[13px] leading-[1.5] text-ig-text-muted m-0">{viewMeaning[view]}</p>
@@ -821,21 +844,6 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
             ))}
           </FilterRow>
         </div>
-        {/* On a phone, only with the open filters or when there is something to reset. */}
-        <div className={`flex flex-wrap gap-[8px] mb-[18px] ${filtersOpen || changed.length > 0 || filters.place || filters.road ? '' : 'max-ig-mobile:hidden'}`}>
-          <button type="button" className={buttonClass} onClick={reset}>
-            <FilterIcon name="reset" />
-            איפוס הכול
-          </button>
-          {filters.place && (
-            <button type="button" className={buttonClass} aria-label={`הסרת הסינון: ${filters.place.name}`} onClick={() => setFilters({ ...filters, place: null })}>
-              <FilterIcon name={filters.place.kind === 'city' ? 'cities' : 'regions'} />
-              {filters.place.name}
-              <span className="text-ig-amber-text" aria-hidden="true">✕</span>
-            </button>
-          )}
-        </div>
-
         <div className="grid grid-cols-[minmax(0,1fr)_280px] grid-rows-[auto_1fr] gap-x-[28px] gap-y-[18px] max-ig-mobile:grid-cols-1 max-ig-mobile:grid-rows-none max-ig-mobile:gap-y-[28px]">
           {failed ? (
             <p>המפה לא נטענה. המספרים מופיעים בטבלה.</p>

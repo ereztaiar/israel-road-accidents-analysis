@@ -47,10 +47,12 @@ function notesFor({ question }: { question: Question }, located: number) {
 export function AskBox({ file, localities, onAnswer, onClear }: AskBoxProps) {
   const [text, setText] = useState('')
   const [reply, setReply] = useState<Reply | null>(null)
+  const [helpOpen, setHelpOpen] = useState(false) // the examples, while the box is in use
   const ready = file !== null && localities !== null
 
   const ask = (asked: string, input_method: 'typed' | 'voice' | 'example') => {
     if (!file || !localities || !asked.trim()) return
+    setHelpOpen(false)
     const question = parseQuestion(asked, localities, file.regions)
     if (!question) {
       sendEvent('question_asked', { input_method, result: 'not_understood' })
@@ -75,6 +77,7 @@ export function AskBox({ file, localities, onAnswer, onClear }: AskBoxProps) {
 
   const clear = () => {
     speech.cancel()
+    setHelpOpen(false)
     setText('')
     // Without an answer the map wasn't changed by a question.
     if (reply && 'question' in reply) onClear()
@@ -88,26 +91,34 @@ export function AskBox({ file, localities, onAnswer, onClear }: AskBoxProps) {
   }
 
   return (
-    <section aria-label="שאלות על הנתונים" className="mb-[16px]">
-      <form onSubmit={submit} className="flex flex-wrap gap-[8px]">
-        <div className="relative flex-1 min-w-0 max-ig-mobile:basis-full">
+    <section
+      aria-label="שאלות על הנתונים"
+      className="contents"
+      onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setHelpOpen(false) }}
+      onKeyDown={(event) => { if (event.key === 'Escape') setHelpOpen(false) }}
+    >
+      <div className="relative flex-[1_1_250px] min-w-0 max-ig-mobile:basis-full">
+      <form onSubmit={submit} className="flex gap-[8px]">
+        <div className="relative flex-1 min-w-0">
           <input
             type="text"
-            className="w-full ticket-small bg-ig-panel text-ig-text text-[16px] ps-[14px] pe-[46px] py-[9px]"
+            className="w-full ticket-small bg-ig-panel text-ig-text text-[16px] ps-[14px] pe-[48px] min-h-[46px]"
             placeholder={speech.listening ? 'מקשיב…' : 'שאלו את הנתונים'}
             aria-label="שאלה על התאונות"
             maxLength={200}
             value={text}
             onChange={(event) => setText(event.target.value)}
+            onFocus={() => setHelpOpen(true)}
+            onClick={() => setHelpOpen(true)}
           />
-          {(text || reply) && (
+          {(text || reply) && !speech.listening && (
             <button type="button" className="absolute end-[4px] inset-y-0 w-[40px] text-[17px] text-ig-amber-text cursor-pointer" aria-label="ניקוי השאלה" title="ניקוי השאלה" onClick={clear}>✕</button>
           )}
-        </div>
-        {voiceAvailable && (
+          {/* In the same place, so there is one button at a time. */}
+          {voiceAvailable && (speech.listening || (!text && !reply)) && (
           <button
             type="button"
-            className={`flex-none w-[46px] min-h-[42px] grid place-items-center ticket-small cursor-pointer disabled:opacity-60 ${speech.listening ? 'bg-ig-red text-[#fffaf0] animate-pulse motion-reduce:animate-none' : 'bg-ig-panel text-ig-text'}`}
+            className={`absolute end-[4px] inset-y-[4px] w-[40px] grid place-items-center cursor-pointer disabled:opacity-60 ${speech.listening ? 'bg-ig-red text-[#fffaf0] animate-pulse motion-reduce:animate-none' : 'text-ig-text'}`}
             aria-label={speech.listening ? 'סיום ההקלטה' : 'שאלה בקול'}
             title={speech.listening ? 'סיום ההקלטה' : 'שאלה בקול'}
             aria-pressed={speech.listening}
@@ -118,20 +129,26 @@ export function AskBox({ file, localities, onAnswer, onClear }: AskBoxProps) {
               <path d="M12 2.500a3 3 0 0 1 3 3V11a3 3 0 0 1-6 0V5.500a3 3 0 0 1 3-3zM5.500 10.500V11a6.500 6.500 0 0 0 13 0v-.5M12 17.500v4M8.500 21.500h7" />
             </svg>
           </button>
-        )}
-        <button type="submit" disabled={!ready} className="ticket-small bg-ig-red text-[#fffaf0] text-[16px] px-[20px] min-h-[42px] max-ig-mobile:flex-1 cursor-pointer disabled:opacity-60">שאלו</button>
+          )}
+        </div>
+        <button type="submit" disabled={!ready} className="ticket-small bg-ig-red text-[#fffaf0] text-[16px] px-[20px] min-h-[46px] cursor-pointer disabled:opacity-60">שאלו</button>
       </form>
-      <div className="flex flex-wrap gap-x-[16px] gap-y-[4px] mt-[8px] text-[14px]">
-        {examples.map((example, index) => (
-          <button key={example} type="button" className={`text-ig-mono-accent underline cursor-pointer text-start ${index > 0 ? 'max-ig-mobile:hidden' : ''}`} onClick={() => { setText(example); ask(example, 'example') }}>
-            {example}
-          </button>
-        ))}
+      {/* Over the map, so opening it doesn't move the page. Pressing it keeps the box in focus, or it would close before the click. */}
+      {((helpOpen && !reply) || speech.listening) && (
+        <div className="absolute z-20 top-[calc(100%+6px)] inset-x-0 grid justify-items-start gap-[8px] px-[14px] py-[12px] bg-ig-panel border-[1.5px] border-ig-line shadow-[4px_4px_0_var(--ig-border)] text-[14px]" onMouseDown={(event) => event.preventDefault()}>
+          {examples.map((example) => (
+            <button key={example} type="button" className="text-ig-mono-accent underline cursor-pointer text-start" onClick={() => { speech.cancel(); setText(example); ask(example, 'example') }}>
+              {example}
+            </button>
+          ))}
+          {voiceAvailable && <p className="m-0 text-[13px] text-ig-text-muted">בשאלה בקול, הדפדפן עשוי לשלוח את ההקלטה לשירות זיהוי הדיבור שלו.</p>}
+        </div>
+      )}
       </div>
-      {voiceAvailable && <p className="mt-[6px] mb-0 text-[13px] text-ig-text-muted">בשאלה בקול, הדפדפן עשוי לשלוח את ההקלטה לשירות זיהוי הדיבור שלו.</p>}
-      <div aria-live="polite">
+      {/* On a computer, below the whole row and as wide as it. */}
+      <div aria-live="polite" className={reply ? 'basis-full ig-mobile:order-last' : 'sr-only'}>
         {reply && (
-          <div className="mt-[12px] px-[16px] py-[12px] bg-ig-bg border-s-[4px] border-ig-red text-[15px] leading-[1.6] drop-in">
+          <div className="px-[16px] py-[12px] bg-ig-bg border-s-[4px] border-ig-red text-[15px] leading-[1.6] drop-in">
             {'error' in reply ? reply.error : (
               <>
                 {/* First, because the number doesn't answer the whole question. */}

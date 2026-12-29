@@ -2,6 +2,7 @@
 // Run it on the computer itself, not in Docker, after a change in the map or the data:
 //   node site/scripts/map-guide-images.mjs
 //   node site/scripts/map-guide-images.mjs links    only the pictures of the Google links
+//   node site/scripts/map-guide-images.mjs ask      only the pictures of a question
 // It needs Node 22 or newer and Google Chrome. CHROME and SITE_URL can be set to other places.
 import { spawn } from 'node:child_process'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
@@ -131,10 +132,21 @@ async function takeLinks(page, look, suffix) {
   await shoot(page, `links-${suffix}`, "() => [document.querySelector('.maplibregl-map'), document.querySelector('.maplibregl-map').parentElement.nextElementSibling]", look.phone ? [0.22, 1] : [0.28, 1])
 }
 
+/** A question and its answer. */
+async function takeAsk(page, look, suffix) {
+  await load(page, look)
+  await page.run(() => document.querySelector('#map section input').click()) // it opens the examples
+  await wait(300)
+  await page.run((isPhone) => button(isPhone ? 'באיזה כביש' : 'כמה הולכי רגל').click(), look.phone)
+  await wait(1500)
+  await shoot(page, `ask-${suffix}`, "() => [document.querySelector('#map section form'), document.querySelector('#map section [aria-live]')]")
+}
+
 async function takeAll(page, look) {
   const { phone, theme } = look
   const suffix = `${phone ? 'phone' : 'wide'}-${theme}`
 
+  if (process.argv[2] === 'ask') return takeAsk(page, look, suffix)
   await takeLinks(page, look, suffix)
   if (process.argv[2] === 'links') return
 
@@ -156,9 +168,7 @@ async function takeAll(page, look) {
   await shoot(page, `zoom-${suffix}`, mapOnly)
 
   await load(page, look)
-  await page.run((isPhone) => {
-    if (isPhone) button('סינון ותצוגה').click()
-  }, phone)
+  await page.run(() => button('סינון ותצוגה').click())
   await wait(300)
   await page.run(() => button('חומרה').click())
   await wait(300)
@@ -166,13 +176,9 @@ async function takeAll(page, look) {
   await wait(600)
   await shoot(page, `filter-${suffix}`, phone
     ? "() => [button('סינון ותצוגה'), button('על המפה')]"
-    : "() => [button('תצוגה').parentElement.parentElement]")
+    : "() => [button('סינון ותצוגה'), button('תצוגה').parentElement.parentElement]")
 
-  await load(page, look)
-  // A phone shows only the first example.
-  await page.run((isPhone) => button(isPhone ? 'באיזה כביש' : 'כמה הולכי רגל').click(), phone)
-  await wait(1500)
-  await shoot(page, `ask-${suffix}`, "() => [document.querySelector('#map section')]")
+  await takeAsk(page, look, suffix)
 
   await load(page, look)
   await page.run(() => document.querySelector('input[role=combobox]').focus())

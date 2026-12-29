@@ -39,8 +39,7 @@ const steps: Step[] = [
   {
     id: 'filter',
     title: 'מסננים',
-    text: 'פתחו אחת מהתיבות שמעל המפה ובחרו חומרה, סוג מעורבים, שנה או חודש. תחת "תצוגה" אפשר לעבור למפת חום, שמראה גם מקומות שקטים, או למרחבי משטרה. "איפוס הכול" מבטל את הסינון.',
-    phoneText: 'לחצו על "סינון ותצוגה" ובחרו חומרה, סוג מעורבים, שנה או חודש. תחת "תצוגה" אפשר לעבור למפת חום, שמראה גם מקומות שקטים, או למרחבי משטרה. "איפוס הכול" מבטל את הסינון.',
+    text: 'לחצו על "סינון ותצוגה" ובחרו חומרה, סוג מעורבים, שנה או חודש. תחת "תצוגה" אפשר לעבור למפת חום, שמראה גם מקומות שקטים, או למרחבי משטרה. אחרי שינוי מופיע הכפתור "איפוס הכול", שמבטל את הסינון.',
     alt: 'תיבות הסינון. התיבה "חומרה" פתוחה ונבחרו בה תאונות קטלניות.',
   },
   {
@@ -59,7 +58,7 @@ const steps: Step[] = [
   {
     id: 'ask',
     title: 'שואלים שאלה',
-    text: `${voiceAvailable ? 'כתבו שאלה, או לחצו על המיקרופון ושאלו בקול.' : 'כתבו שאלה ולחצו על "שאלו".'} התשובה מופיעה מתחת לשאלה, והמפה מסתננת בהתאם. הסימן ✕ מנקה את השאלה.`,
+    text: `${voiceAvailable ? 'כתבו שאלה, או לחצו על המיקרופון ושאלו בקול.' : 'כתבו שאלה ולחצו על "שאלו".'} לחיצה על התיבה מציגה שאלות לדוגמה. התשובה מופיעה מתחת לשאלה, והמפה מסתננת בהתאם. הסימן ✕ מנקה את השאלה.`,
     alt: 'שאלה על התאונות בתיבת השאלות, ומתחתיה התשובה.',
   },
 ]
@@ -92,12 +91,13 @@ export function MapGuide() {
 
   return (
     <>
-      <button type="button" className="inline-flex items-center gap-[7px] min-h-[36px] px-[12px] mb-[12px] ticket-small text-[14px] font-semibold cursor-pointer hover:bg-ig-bg" onClick={show}>
+      <button type="button" aria-label="עזרה: איך משתמשים במפה?" className="flex-none inline-flex items-center gap-[7px] min-h-[46px] px-[12px] ticket-small bg-ig-line text-ig-panel text-[14px] font-semibold cursor-pointer" onClick={show}>
         <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="9.500" />
           <path d="M9.200 9.300a2.900 2.900 0 1 1 4.300 2.600c-.9.500-1.500 1.100-1.500 2.100M12 17.200v.1" />
         </svg>
-        איך משתמשים במפה?
+        <span className="max-ig-mobile:hidden">איך משתמשים במפה?</span>
+        <span className="ig-mobile:hidden">עזרה</span>
       </button>
       <dialog
         ref={dialog}
