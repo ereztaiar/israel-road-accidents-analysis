@@ -4,8 +4,8 @@
 .pytest_cache/
 __pycache__/
 # downloaded and generated data - rebuilt by run_pipeline.py
+# chart_data/ is kept in git, because the published site is built from it
 /data/
-/chart_data/
 /runs/
 site/node_modules/
 site/dist/

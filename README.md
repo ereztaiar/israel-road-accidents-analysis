@@ -4,6 +4,8 @@ Analysis of road accidents with casualties in Israel, 2020-2024, and a site in H
 charts, a map with filters by severity, people involved, time, road, city and police district, and a box that answers questions
 written or spoken in Hebrew. The questions are read with fixed rules, not with an AI model.
 
+**Site: https://ereztaiar.github.io/israel-road-accidents-analysis/**
+
 Data: Central Bureau of Statistics public use files on [data.gov.il](https://data.gov.il/he/datasets/lamas/2023-puf).
 
 ## Run
@@ -25,12 +27,18 @@ Tests: `docker compose exec -w /home/jovyan/work jupn python -m pytest common/te
 
 The pictures in the map guide (`site/src/map/guide/`) are taken from the running site. After a change in the map or the data, take them again, on the computer itself: `node site/scripts/map-guide-images.mjs` (Node 22 or newer, and Chrome)
 
+## Publishing
+
+Commit the changes in `site/` and `chart_data/`, then run `python publish_site.py` on the computer itself (Python 3, no packages).
+It builds the site in the container and pushes the built files to the branch `gh-pages`, which GitHub Pages serves.
+
 ## New data
 
 `python check_new_data.py` compares data.gov.il with `config/source_versions.json` and lists new, updated and removed files.
 For a new year: add its data and dictionary links to `config/sources.json`, set `FORCE_DOWNLOAD=True` in `.env`, run
 `docker compose up -d` and the pipeline, check the years written in the texts and in the picture `site/public/share.png`
-(shown when the site is shared), then run `python check_new_data.py --save`.
+(shown when the site is shared), then run `python check_new_data.py --save`
+commit `chart_data/` and publish.
 
 ## Layout
 
@@ -50,9 +58,10 @@ For a new year: add its data and dictionary links to `config/sources.json`, set 
 | `common/` | Python shared by the notebooks, with tests |
 | `run_pipeline.py` | Runs the notebooks in order. Executed copies go to `runs/` |
 | `check_new_data.py` | Checks data.gov.il for new files. See above |
+| `publish_site.py` | Builds the site and publishes it on GitHub Pages. See above |
 | `site/` | React + Vite site. It counts visits with Google Analytics only on the published address, and only after the visitor agrees |
 
-`data/`, `chart_data/` and `runs/` are gitignored and can be rebuilt.
+`data/` and `runs/` are gitignored and can be rebuilt. `chart_data/` is in git, because the published site is built from it.
 
 ## License
 

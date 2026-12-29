@@ -1,0 +1,561 @@
+locality_name,accidents,fatal,severe,light,pedestrian_accidents,fatal_percent
+Tel Aviv - Yafo,4947,82,960,3905,1265,1.7
+Jerusalem,3805,71,880,2854,1187,1.9
+Haifa,2141,37,366,1738,624,1.7
+Petah Tiqwa,1550,29,230,1291,521,1.9
+Netanya,1203,23,178,1002,465,1.9
+Holon,1197,19,194,984,390,1.6
+Ashdod,1058,25,224,809,352,2.4
+Ramat Gan,1043,8,222,813,358,0.8
+Be'er Sheva,1022,30,227,765,203,2.9
+Bat Yam,933,16,135,782,370,1.7
+Rishon Leziyyon,767,27,236,504,279,3.5
+Bene Beraq,735,12,147,576,363,1.6
+Ashqelon,637,12,148,477,214,1.9
+Hadera,615,10,118,487,208,1.6
+Kefar Sava,477,4,74,399,167,0.8
+Rehovot,452,7,89,356,158,1.5
+Herzeliyya,428,8,72,348,108,1.9
+Ra'anana,286,8,43,235,83,2.8
+Qiryat Atta,274,1,49,224,74,0.4
+Afula,265,4,36,225,131,1.5
+Akko,249,5,29,215,105,2.0
+Nahariyya,248,4,28,216,73,1.6
+Giv'atayim,246,3,43,200,89,1.2
+Elat,241,3,36,202,91,1.2
+Rosh Haayin,230,6,33,191,84,2.6
+Bet Shemesh,222,5,66,151,118,2.3
+Qiryat Yam,222,4,38,180,55,1.8
+Lod,217,9,83,125,100,4.1
+Hod Hasharon,205,7,28,170,80,3.4
+Modi'in-Makkabbim-Re'ut,202,3,61,138,60,1.5
+Tiberias,201,2,56,143,66,1.0
+Karmi'el,200,1,27,172,82,0.5
+Nof Hagalil,195,6,33,156,95,3.1
+Ramla,195,4,64,127,99,2.1
+Pardes Hanna-Karkur,181,1,25,155,47,0.6
+Qiryat Gat,179,1,31,147,84,0.6
+Nesher,173,1,21,151,28,0.6
+Nazareth,156,8,46,102,32,5.1
+Nes Ziyyona,149,2,31,116,37,1.3
+Qiryat Ono,148,2,21,125,50,1.4
+Qiryat Motzkin,143,3,28,112,94,2.1
+Ramat Hasharon,137,0,31,106,56,0.0
+Or Yehuda,136,2,33,101,58,1.5
+Yavne,133,3,35,95,62,2.3
+Baqa Al-Gharbiyye,107,2,32,73,18,1.9
+Tayibe,106,4,37,65,29,3.8
+Umm Al-Fahm,97,2,35,60,34,2.1
+Shefar'am,96,3,25,68,21,3.1
+Tirat Karmel,88,0,13,75,44,0.0
+Rahat,87,12,62,13,51,13.8
+Ma'ale Adummim,86,1,14,71,37,1.2
+Qiryat Bialik,84,3,18,63,40,3.6
+Or Aqiva,82,1,17,64,42,1.2
+El'ad,81,0,18,63,54,0.0
+Netivot,81,6,27,48,24,7.4
+Sederot,81,0,22,59,32,0.0
+Tire,80,3,24,53,17,3.8
+Yehud-Monoson,72,1,22,49,32,1.4
+Giv'at Shemu'el,70,0,18,52,29,0.0
+Qiryat Shemona,70,3,14,53,14,4.3
+Betar Illit,67,2,34,31,50,3.0
+Kafar Qara,67,1,22,44,10,1.5
+Zefat,67,1,20,46,30,1.5
+Sakhnin,66,3,17,46,15,4.5
+Judeide-Maker,65,2,10,53,4,3.1
+Tamra,63,2,20,41,14,3.2
+Migdal Haemeq,61,2,15,44,41,3.3
+Kefar Yona,60,0,11,49,21,0.0
+Kafar Qasem,59,5,18,36,15,8.5
+Gan Yavne,57,0,9,48,13,0.0
+Mevasseret Ziyyon,57,1,8,48,27,1.8
+Ofaqim,57,1,21,35,25,1.8
+Harish,53,0,12,41,15,0.0
+Qiryat Mal'akhi,53,1,9,43,33,1.9
+Dimona,50,3,23,24,30,6.0
+Yirka,50,2,13,35,11,4.0
+Qalansawe,48,0,21,27,8,0.0
+Daliyat Al-Karmel,47,1,11,35,8,2.1
+Ari'el,45,1,6,38,15,2.2
+Bet She'an,45,0,11,34,20,0.0
+Gedera,44,0,11,33,21,0.0
+Zikhron Ya'aqov,44,1,7,36,19,2.3
+Be'er Ya'aqov,42,1,11,30,24,2.4
+Modi'in Illit,40,4,17,19,36,10.0
+Azor,39,1,6,32,12,2.6
+Qadima-Zoran,39,0,5,34,8,0.0
+Arad,38,2,15,21,16,5.3
+Qiryat Eqron,38,3,7,28,12,7.9
+Isifya,36,2,15,19,6,5.6
+Shoham,36,0,5,31,18,0.0
+Ma'alot-Tarshiha,35,1,10,24,22,2.9
+Ar'ara,34,2,19,13,9,5.9
+Ganne Tiqwa,34,1,8,25,13,2.9
+Tel Mond,34,0,3,31,12,0.0
+Arrabe,32,1,12,19,10,3.1
+Majd Al-Kurum,32,1,15,16,9,3.1
+Yoqne'am Illit,32,1,8,23,14,3.1
+Qesariyya,30,0,4,26,3,0.0
+Kafar Manda,29,1,16,12,18,3.4
+Giv'at Ze'ev,28,0,7,21,13,0.0
+Qiryat Tiv'on,28,1,5,22,15,3.6
+Abu Sinan,27,3,7,17,6,11.1
+Kafar Yasif,27,0,9,18,3,0.0
+Mazkeret Batya,26,1,8,17,7,3.8
+Binyamina,25,1,5,19,11,4.0
+Jaat,25,0,2,23,1,0.0
+Jisr Az-Zarqa,25,1,12,12,14,4.0
+Even Yehuda,23,0,5,18,11,0.0
+Julis,23,1,4,18,1,4.3
+Kabul,21,2,3,16,4,9.5
+Nahef,20,0,3,17,3,0.0
+Tel Sheva,20,4,15,1,13,20.0
+Hazor Hagelilit,19,0,5,14,6,0.0
+Iksal,19,0,10,9,6,0.0
+Kafar Kanna,19,1,13,5,8,5.3
+Savyon,19,1,2,16,6,5.3
+Yafi,18,2,4,12,8,11.1
+Ma'ale Iron,17,1,8,8,5,5.9
+Qazrin,17,0,2,15,6,0.0
+Reine,17,1,9,7,5,5.9
+Rosh Pinna,17,0,3,14,8,0.0
+Abu Ghosh,16,0,6,10,5,0.0
+I'billin,16,2,7,7,4,12.5
+Mughar,16,0,6,10,0,0.0
+Segev-Shalom,16,2,13,1,8,12.5
+Sha'ab,16,1,5,10,5,6.2
+Fureidis,15,0,7,8,3,0.0
+Tur'an,15,3,10,2,8,20.0
+Dabburye,14,3,5,6,1,21.4
+Zemer,14,2,2,10,4,14.3
+Alfe Menashe,13,0,5,8,2,0.0
+Basma,13,0,5,8,4,0.0
+Jaljulye,13,0,7,6,4,0.0
+Kefar Shemaryahu,13,0,6,7,1,0.0
+Laqye,13,2,9,2,5,15.4
+Yeroham,13,1,7,5,4,7.7
+Hura,12,4,7,1,8,33.3
+Qiryat Arba,12,1,4,7,6,8.3
+Ar'ara-Banegev,11,0,11,0,6,0.0
+Beit Jann,11,1,4,6,2,9.1
+Deir Al-Asad,11,2,2,7,4,18.2
+Kefar Tavor,11,0,0,11,2,0.0
+Kochav Yair Tsur Yi,11,0,2,9,3,0.0
+Abu Tulul,10,3,7,0,6,30.0
+Deir Hanna,10,0,3,7,3,0.0
+Oranit,10,0,2,8,3,0.0
+Rekhasim,10,0,5,5,3,0.0
+Shelomi,10,0,2,8,2,0.0
+Yanuh-Jat,10,0,5,5,1,0.0
+Zarzir,10,1,5,4,5,10.0
+Atlit,9,0,2,7,2,0.0
+Bet Dagan,9,0,4,5,4,0.0
+Bir El-Maksur,9,0,6,3,2,0.0
+Ka'abiyye-Tabbash-Ha,9,0,5,4,1,0.0
+Kuseife,9,1,7,1,5,11.1
+Majdal Shams,9,0,4,5,4,0.0
+Omer,9,0,0,9,0,0.0
+Bi Ne,8,0,3,5,2,0.0
+Sha'ar Shomron,8,0,2,6,5,0.0
+Tuba-Zangariyye,8,0,4,4,2,0.0
+Efrat,7,0,2,5,3,0.0
+Elyakhin,7,0,2,5,2,0.0
+Kefar Hasidim Alef,7,0,4,3,1,0.0
+Qarne Shomeron,7,0,1,6,2,0.0
+Shibli,7,1,5,1,1,14.3
+Yedidya,7,0,2,5,0,0.0
+Abu Qureinat,6,1,5,0,4,16.7
+Bareqet,6,0,4,2,0,0.0
+Bat Hefer,6,0,2,4,3,0.0
+Be'er Tuveya,6,2,1,3,2,33.3
+Bene Ayish,6,0,3,3,1,0.0
+Bet El,6,0,3,3,4,0.0
+Bet El'azari,6,0,2,4,0,0.0
+Kafar Bara,6,0,1,5,0,0.0
+Kefar Vitkin,6,0,0,6,0,0.0
+Metar,6,0,3,3,0,0.0
+Peqi'in (Buqei'a),6,0,2,4,0,0.0
+Sallama,6,1,1,4,4,16.7
+Berekhya,5,0,5,0,2,0.0
+Bu'eine-Nujeidat,5,1,2,2,1,20.0
+Ein Mahel,5,1,3,1,4,20.0
+Har Adar,5,0,2,3,2,0.0
+Hussniyya,5,0,1,4,1,0.0
+Ilut,5,1,3,1,1,20.0
+Kefar Masaryk,5,0,3,2,0,0.0
+Kefar Sirkin,5,0,1,4,0,0.0
+Kisra-Sumei,5,0,4,1,1,0.0
+Nes Harim,5,0,3,2,0,0.0
+Regba,5,0,0,5,1,0.0
+Tel Adashim,5,0,3,2,1,0.0
+Zur Yizhaq,5,0,0,5,5,0.0
+Bazra,4,0,1,3,0,0.0
+Bet Yizhaq-Sh. Hefer,4,0,1,3,0,0.0
+Buq'ata,4,0,3,1,3,0.0
+En Wered,4,0,2,2,0,0.0
+Geva Binyamin,4,0,3,1,1,0.0
+Kefar Yehezqel,4,0,4,0,1,0.0
+Meshhed,4,0,2,2,2,0.0
+Nehalim,4,0,1,3,1,0.0
+Qiryat Ye'arim,4,0,2,2,2,0.0
+Ramat Yishay,4,0,0,4,3,0.0
+Rame,4,0,3,1,2,0.0
+Ramot Hashavim,4,1,0,3,0,25.0
+Sede Uzziyyahu,4,1,0,3,0,25.0
+Tenuvot,4,0,1,3,0,0.0
+Uzeir,4,0,3,1,4,0.0
+Yoqne'am(Moshava),4,0,4,0,0,0.0
+Zur Hadassa,4,0,2,2,2,0.0
+Basmat Tab'un,3,0,0,3,2,0.0
+Bene Atarot,3,1,2,0,0,33.3
+Bene Deror,3,0,0,3,1,0.0
+Bet Yehoshua,3,0,1,2,0,0.0
+Bustan Hagalil,3,0,1,2,0,0.0
+Ein Naqquba,3,0,1,2,1,0.0
+Elishama,3,0,1,2,0,0.0
+Even Yizhaq(Gal'ed),3,0,2,1,0,0.0
+Fassuta,3,0,2,1,1,0.0
+Gan Shemu'el,3,0,0,3,1,0.0
+Ge'a,3,0,2,1,0,0.0
+Giv'at Hen,3,0,2,1,0,0.0
+Giv'at Koah,3,0,2,1,1,0.0
+Hulda,3,0,2,1,0,0.0
+Hurfeish,3,0,2,1,0,0.0
+Immanu'el,3,1,0,2,1,33.3
+Jish(Gush Halav),3,0,1,2,0,0.0
+Kaokab Abu Al-Hija,3,0,1,2,1,0.0
+Karme Yosef,3,0,2,1,1,0.0
+Kefar Bilu,3,0,0,3,2,0.0
+Kefar Malal,3,0,0,3,0,0.0
+Mas'ade,3,1,1,1,0,33.3
+Mi'elya,3,0,1,2,0,0.0
+Mishmar Hashiv'a,3,0,3,0,0,0.0
+Muqeible,3,0,0,3,0,0.0
+Newe Yaraq,3,0,0,3,0,0.0
+Pardesiyya,3,0,0,3,0,0.0
+Qedumim,3,0,0,3,1,0.0
+Ras Ali,3,0,0,3,0,0.0
+Sajur,3,0,1,2,1,0.0
+Sha'ar Efrayim,3,0,0,3,0,0.0
+Shahar,3,0,3,0,0,0.0
+Shefayim,3,0,1,2,0,0.0
+Shetulim,3,0,1,2,1,0.0
+Shilat,3,0,3,0,0,0.0
+Tamra (Yizre'el),3,0,2,1,0,0.0
+Tayibe(Baemeq),3,1,2,0,2,33.3
+Tel Yizhaq,3,0,0,3,0,0.0
+Ya'ara,3,0,1,2,0,0.0
+Yashresh,3,1,2,0,0,33.3
+Zofit,3,0,1,2,1,0.0
+Ahi'ezer,2,0,1,1,0,0.0
+Ahisamakh,2,1,1,0,1,50.0
+Ahuzzat Baraq,2,0,1,1,0,0.0
+Allon Hagalil,2,1,1,0,0,50.0
+Avihayil,2,0,0,2,0,0.0
+Avne Hefez,2,0,1,1,1,0.0
+Ayanot,2,0,2,0,0,0.0
+Azri'el,2,0,1,1,0,0.0
+Azriqam,2,0,1,1,0,0.0
+Bar Giyyora,2,0,2,0,0,0.0
+Beer Gannim,2,1,1,0,1,50.0
+Ben Zakkay,2,1,1,0,1,50.0
+Bene Yehuda,2,0,1,1,1,0.0
+Bene Ziyyon,2,0,0,2,1,0.0
+Bet Berl,2,0,0,2,0,0.0
+Bet Ezra,2,0,2,0,0,0.0
+Bet Halevi,2,0,1,1,1,0.0
+Bet Hillel,2,0,1,1,1,0.0
+Bet Nehemya,2,0,0,2,0,0.0
+Bet Qeshet,2,0,1,1,0,0.0
+Bitan Aharon,2,1,0,1,0,50.0
+Brukhin,2,0,0,2,0,0.0
+Dafna,2,0,1,1,1,0.0
+Dalton,2,0,1,1,0,0.0
+Eilabun,2,0,2,0,0,0.0
+Eli,2,0,0,2,1,0.0
+Elqana,2,0,0,2,1,0.0
+Elyaqim,2,0,0,2,0,0.0
+Elyashiv,2,0,1,1,0,0.0
+En Dor,2,1,1,0,0,50.0
+En Hamifraz,2,0,0,2,0,0.0
+En Iron,2,0,1,1,0,0.0
+En Karmel,2,0,1,1,0,0.0
+En Sarid,2,1,0,1,1,50.0
+Ga'ash,2,0,0,2,1,0.0
+Gat Rimmon,2,0,0,2,0,0.0
+Gat(Qibbuz),2,0,0,2,0,0.0
+Ge'ulim,2,0,2,0,0,0.0
+Giv'at Brenner,2,0,1,1,0,0.0
+Giv'at Hayyim (Ihud),2,0,1,1,0,0.0
+Giv'olim,2,0,0,2,0,0.0
+Hadid,2,0,1,1,0,0.0
+Hagosherim,2,0,1,1,0,0.0
+Hanni'el,2,0,0,2,1,0.0
+Haruzim,2,0,0,2,0,0.0
+Hashmona'im,2,0,2,0,1,0.0
+Kafar Kama,2,0,1,1,0,0.0
+Kannot,2,0,1,1,0,0.0
+Kefar Barukh,2,0,1,1,0,0.0
+Kefar Netter,2,0,0,2,0,0.0
+Kefar Shemu'el,2,0,2,0,0,0.0
+Kefar Uriyya,2,0,1,1,1,0.0
+Kefar Ya'bez,2,0,0,2,0,0.0
+Kefar Yehoshua,2,1,0,1,0,50.0
+Ma'ale Gilboa,2,0,2,0,0,0.0
+Ma'anit,2,0,2,0,1,0.0
+Ma'as,2,0,1,1,0,0.0
+Ma'galim,2,0,0,2,0,0.0
+Manot,2,0,0,2,1,0.0
+Mash'en,2,0,2,0,1,0.0
+Mattan,2,0,0,2,0,0.0
+Megiddo,2,1,1,0,1,50.0
+Mehola,2,1,0,1,1,50.0
+Meron,2,0,1,1,0,0.0
+Mikhmoret,2,0,2,0,1,0.0
+Mizpe Ramon,2,0,2,0,0,0.0
+Nahalal,2,0,1,1,0,0.0
+Nein,2,0,0,2,0,0.0
+Nevatim,2,0,2,0,1,0.0
+Newe Ziv,2,0,1,1,1,0.0
+Nir Eliyyahu,2,0,0,2,0,0.0
+Nizzan,2,0,1,1,0,0.0
+Nizzane Oz,2,0,1,1,0,0.0
+Or Haganuz,2,0,1,1,0,0.0
+Palmahim,2,0,1,1,0,0.0
+Pedaya,2,0,2,0,0,0.0
+Peqi'in Hadasha,2,0,0,2,0,0.0
+Porat,2,0,0,2,0,0.0
+Poriyya Illit,2,0,0,2,0,0.0
+Qasr as-Sir,2,0,2,0,2,0.0
+Qazir,2,0,0,2,1,0.0
+Revadim,2,0,2,0,0,0.0
+Rumat Heib,2,0,1,1,1,0.0
+Sa'ad,2,0,1,1,0,0.0
+Sa'wa,2,0,2,0,2,0.0
+Sede Boqer,2,0,1,1,0,0.0
+Sede Moshe,2,0,0,2,1,0.0
+Sede Nahum,2,0,1,1,0,0.0
+Sede Warburg,2,0,1,1,0,0.0
+Sedot Yam,2,1,0,1,0,50.0
+Shadmot Devora,2,0,2,0,1,0.0
+Shafir,2,0,0,2,0,0.0
+Shamerat,2,0,0,2,0,0.0
+Sheikh Dannun,2,0,1,1,1,0.0
+Sheluhot,2,0,2,0,0,0.0
+Shilo,2,0,1,1,1,0.0
+Tarabin As-Sani,2,1,1,0,2,50.0
+Tel Tsiyon,2,0,2,0,1,0.0
+Tene,2,0,1,1,0,0.0
+Umm Al-Qutuf,2,0,1,1,0,0.0
+Yagur,2,0,0,2,1,0.0
+Yavne'el,2,0,2,0,1,0.0
+Yaziz,2,0,1,1,0,0.0
+Yesud Hama'ala,2,0,1,1,0,0.0
+Yodefat,2,0,0,2,0,0.0
+Zohar,2,0,1,1,0,0.0
+A'sam,1,0,1,0,1,0.0
+Abu Ammar,1,1,0,0,0,100.0
+Abu Juwei'id,1,1,0,0,0,100.0
+Abu Rubei'a,1,0,1,0,1,0.0
+Adderet,1,0,0,1,1,0.0
+Ahihud,1,0,0,1,0,0.0
+Ahituv,1,0,1,0,0,0.0
+Allonim,1,0,1,0,0,0.0
+Almon,1,0,0,1,0,0.0
+Amqa,1,0,1,0,0,0.0
+Asefar,1,0,1,0,0,0.0
+Ashalim,1,0,1,0,0,0.0
+Atrash,1,0,1,0,1,0.0
+Avi'el,1,0,0,1,0,0.0
+Avital,1,0,0,1,0,0.0
+Avtalyon,1,0,0,1,0,0.0
+Barqan,1,0,0,1,0,0.0
+Barqay,1,0,1,0,0,0.0
+Be'eri,1,0,1,0,0,0.0
+Be'erotayim,1,0,0,1,1,0.0
+Ben Shemen (Moshav),1,0,1,0,0,0.0
+Ben Shemen(K.no'ar),1,0,1,0,0,0.0
+Bet Arye,1,0,1,0,0,0.0
+Bet Gamli'el,1,0,0,1,0,0.0
+Bet Guvrin,1,0,1,0,0,0.0
+Bet Hanan,1,0,0,1,0,0.0
+Bet Hananya,1,0,0,1,0,0.0
+Bet Hashitta,1,0,0,1,0,0.0
+Bet Herut,1,0,0,1,0,0.0
+Bet Me'ir,1,0,0,1,0,0.0
+Bet Oren,1,0,1,0,0,0.0
+Bet Rabban,1,0,1,0,0,0.0
+Bet Shiqma,1,0,1,0,0,0.0
+Bet Yannay,1,0,0,1,0,0.0
+Bezet,1,0,0,1,0,0.0
+Bir Hadage,1,1,0,0,0,100.0
+Biriyya,1,0,0,1,0,0.0
+Burgeta,1,0,0,1,0,0.0
+Daliyya,1,0,1,0,0,0.0
+Devora,1,0,1,0,0,0.0
+Dishon,1,0,0,1,0,0.0
+Ein Hod,1,0,1,0,0,0.0
+Ein Qiniyye,1,0,0,1,0,0.0
+Elon More,1,0,0,1,1,0.0
+Elot,1,0,0,1,0,0.0
+En Ayyala,1,0,0,1,1,0.0
+En Gedi,1,0,1,0,0,0.0
+En Habesor,1,0,1,0,0,0.0
+En Haemeq,1,0,1,0,0,0.0
+En Hahoresh,1,0,0,1,0,0.0
+En Shemer,1,0,0,1,0,0.0
+En Ya'aqov,1,0,0,1,0,0.0
+En Yahav,1,0,1,0,0,0.0
+Enav,1,1,0,0,1,100.0
+Eshhar,1,0,1,0,0,0.0
+Etan,1,1,0,0,0,100.0
+Eyal,1,0,0,1,0,0.0
+Ga'ton,1,0,0,1,0,0.0
+Gal'on,1,0,1,0,0,0.0
+Gan Ner,1,0,0,1,0,0.0
+Gan Yoshiyya,1,0,0,1,0,0.0
+Ge'alya,1,0,0,1,0,0.0
+Gesher,1,0,1,0,0,0.0
+Gesher Haziw,1,0,0,1,0,0.0
+Gezer,1,0,1,0,0,0.0
+Gilat,1,0,1,0,0,0.0
+Ginnaton,1,0,1,0,0,0.0
+Giv'at Hashelosha,1,0,1,0,0,0.0
+Giv'at Ye'arim,1,0,0,1,0,0.0
+Giv'ati,1,0,1,0,0,0.0
+Giv'ot Eden,1,0,1,0,0,0.0
+Had-Nes,1,0,1,0,0,0.0
+Hadar Am,1,0,0,1,0,0.0
+Hahoterim,1,0,1,0,0,0.0
+Hamra,1,0,1,0,0,0.0
+Hanita,1,0,0,1,0,0.0
+Hannaton,1,0,1,0,0,0.0
+Harduf,1,0,0,1,0,0.0
+Havazzelet Hasharon,1,0,1,0,0,0.0
+Hazeva,1,0,1,0,1,0.0
+Hazon,1,0,0,1,0,0.0
+Hazorea,1,0,1,0,1,0.0
+Hebron,1,0,1,0,0,0.0
+Hodiyya,1,0,1,0,1,0.0
+Hofit,1,0,0,1,1,0.0
+Horeshim,1,0,1,0,0,0.0
+Ibtin,1,0,1,0,1,0.0
+Kammana,1,0,1,0,1,0.0
+Kefar Adummim,1,0,0,1,0,0.0
+Kefar Ahim,1,0,0,1,0,0.0
+Kefar Bialik,1,0,0,1,0,0.0
+Kefar Gid'on,1,0,0,1,0,0.0
+Kefar Hananya,1,0,0,1,0,0.0
+Kefar Hittim,1,0,0,1,0,0.0
+Kefar Hoshen,1,0,0,1,0,0.0
+Kefar Maymon,1,1,0,0,1,100.0
+Kefar Monash,1,0,0,1,0,0.0
+Kefar Rosh Haniqra,1,0,0,1,0,0.0
+Kefar Truman,1,0,1,0,1,0.0
+Kefar Weradim,1,0,1,0,0,0.0
+Kerem Ben Zimra,1,0,0,1,0,0.0
+Kesalon,1,0,1,0,0,0.0
+Kishor,1,0,1,0,0,0.0
+Kissufim,1,0,1,0,0,0.0
+Kokhav Hashahar,1,0,1,0,1,0.0
+Kokhav Mikha'el,1,0,0,1,0,0.0
+Kokhav Ya'aqov,1,0,0,1,1,0.0
+Korazim,1,0,0,1,0,0.0
+Lappidot,1,0,1,0,0,0.0
+Liman,1,0,1,0,0,0.0
+Ma'agan,1,0,1,0,0,0.0
+Ma'agan Mikha'el,1,0,1,0,0,0.0
+Mahseya,1,0,0,1,0,0.0
+Makchul,1,0,1,0,1,0.0
+Malkiyya,1,0,1,0,0,0.0
+Manshiyyet Zabda,1,0,0,1,0,0.0
+Margaliyyot,1,0,1,0,0,0.0
+Mash'abbe Sade,1,0,1,0,0,0.0
+Maskiyyot,1,0,1,0,1,0.0
+Massad,1,0,1,0,0,0.0
+Massada,1,0,0,1,0,0.0
+Matta,1,0,1,0,0,0.0
+Mavqi'im,1,0,0,1,0,0.0
+Mazliah,1,0,0,1,0,0.0
+Mazra'a,1,0,0,1,1,0.0
+Megadim,1,0,1,0,0,0.0
+Menahemya,1,0,0,1,0,0.0
+Merhavya(Qibbuz),1,0,0,1,0,0.0
+Merkaz Shappira,1,0,0,1,0,0.0
+Merom Golan,1,0,1,0,0,0.0
+Meshar,1,0,1,0,0,0.0
+Mesillat Ziyyon,1,0,1,0,1,0.0
+Metula,1,0,0,1,0,0.0
+Mevo Betar,1,0,0,1,1,0.0
+Mevo Modi'im,1,0,1,0,0,0.0
+Migdal,1,0,1,0,0,0.0
+Migdal Oz,1,0,0,1,0,0.0
+Mishmar Ayyalon,1,0,1,0,1,0.0
+Mishmar Hasharon,1,0,0,1,0,0.0
+Mishmarot,1,0,0,1,0,0.0
+Mizpe Aviv,1,0,1,0,0,0.0
+Nahshonim,1,0,1,0,0,0.0
+Nehora,1,1,0,0,1,100.0
+Nes Ammim,1,0,0,1,0,0.0
+Newe Yamin,1,1,0,0,1,100.0
+Nezer Sereni,1,0,1,0,0,0.0
+Nir Dawid (Tel Amal),1,0,0,1,0,0.0
+Nir Yafe,1,0,1,0,0,0.0
+Nizzan B,1,0,0,1,0,0.0
+Nofekh,1,0,1,0,0,0.0
+Nofit,1,0,1,0,0,0.0
+Nogah,1,0,1,0,1,0.0
+Noqedim,1,0,1,0,1,0.0
+Nordiyya,1,0,0,1,1,0.0
+Odem,1,0,1,0,0,0.0
+Ora,1,0,0,1,0,0.0
+Parod,1,0,1,0,0,0.0
+Pedu'el,1,0,0,1,0,0.0
+Poriyya-Kefar Avoda,1,0,1,0,0,0.0
+Poriyya-Newe Oved,1,0,0,1,0,0.0
+Qedar,1,0,0,1,0,0.0
+Qidron,1,0,0,1,0,0.0
+Ramat Zevi,1,0,0,1,0,0.0
+Ramot Menashe,1,0,0,1,0,0.0
+Rewaha,1,0,1,0,1,0.0
+Rewaya,1,0,1,0,0,0.0
+Rishpon,1,0,0,1,0,0.0
+Sede Ilan,1,0,0,1,0,0.0
+Sede Yizhaq,1,0,0,1,0,0.0
+Segula,1,0,1,0,0,0.0
+Shadmot Mehola,1,0,0,1,1,0.0
+Sharsheret,1,0,1,0,0,0.0
+Sheqef,1,1,0,0,0,100.0
+Shibbolim,1,0,0,1,0,0.0
+Shimshit,1,0,0,1,0,0.0
+Sitriyya,1,0,1,0,0,0.0
+Tal Shahar,1,0,1,0,0,0.0
+Tal-El,1,0,0,1,0,0.0
+Talme Yehi'el,1,0,1,0,0,0.0
+Talmon,1,0,1,0,1,0.0
+Tefahot,1,0,1,0,0,0.0
+Tel Yosef,1,0,1,0,0,0.0
+Teqoa,1,0,1,0,0,0.0
+Tidhar,1,0,1,0,1,0.0
+Tifrah,1,0,1,0,1,0.0
+Tirat Yehuda,1,0,1,0,0,0.0
+Udim,1,0,0,1,0,0.0
+Umm Batin,1,0,0,1,0,0.0
+Uqbi (Banu Uqba),1,0,1,0,1,0.0
+Wardon,1,0,1,0,0,0.0
+Yad Binyamin,1,0,1,0,0,0.0
+Yad Natan,1,0,1,0,0,0.0
+Yagel,1,0,0,1,0,0.0
+Yaqir,1,0,0,1,0,0.0
+Yaqum,1,0,1,0,0,0.0
+Yarhiv,1,0,0,1,1,0.0
+Yesodot,1,0,0,1,0,0.0
+Yif'at,1,0,1,0,0,0.0
+Yizhar,1,0,0,1,0,0.0
+Ze'elim,1,0,1,0,0,0.0
+Zerahya,1,0,0,1,0,0.0
+Zerufa,1,0,0,1,1,0.0
+Zetan,1,0,0,1,1,0.0
+Ziqim,1,0,0,1,0,0.0
+Zufin,1,0,0,1,0,0.0

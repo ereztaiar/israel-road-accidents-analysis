@@ -1,0 +1,1610 @@
+[
+  {
+    "id": "accident-map",
+    "title": "",
+    "explanation": "המספרים אינם מותאמים לגודל האוכלוסייה או לתנועה, ולכן אינם מראים איזה אזור מסוכן יותר.",
+    "notebook": "06_map",
+    "chart_type": "map",
+    "columns": [
+      "region",
+      "district",
+      "accidents",
+      "fatal",
+      "severe",
+      "pedestrian"
+    ],
+    "data": [
+      {
+        "region": "שרון",
+        "district": "מרכז",
+        "accidents": 6872,
+        "fatal": 206,
+        "severe": 1294,
+        "pedestrian": 1739
+      },
+      {
+        "region": "איילון",
+        "district": "תל אביב",
+        "accidents": 5335,
+        "fatal": 111,
+        "severe": 969,
+        "pedestrian": 1419
+      },
+      {
+        "region": "ציון",
+        "district": "ירושלים",
+        "accidents": 3747,
+        "fatal": 94,
+        "severe": 952,
+        "pedestrian": 1088
+      },
+      {
+        "region": "אשר",
+        "district": "חוף",
+        "accidents": 3677,
+        "fatal": 109,
+        "severe": 586,
+        "pedestrian": 656
+      },
+      {
+        "region": "ירקון",
+        "district": "תל אביב",
+        "accidents": 3642,
+        "fatal": 60,
+        "severe": 768,
+        "pedestrian": 830
+      },
+      {
+        "region": "שפלה",
+        "district": "מרכז",
+        "accidents": 3630,
+        "fatal": 160,
+        "severe": 1135,
+        "pedestrian": 933
+      },
+      {
+        "region": "דן",
+        "district": "תל אביב",
+        "accidents": 2884,
+        "fatal": 47,
+        "severe": 622,
+        "pedestrian": 1022
+      },
+      {
+        "region": "לכיש",
+        "district": "דרום",
+        "accidents": 2799,
+        "fatal": 102,
+        "severe": 651,
+        "pedestrian": 736
+      },
+      {
+        "region": "מנשה",
+        "district": "חוף",
+        "accidents": 2734,
+        "fatal": 89,
+        "severe": 618,
+        "pedestrian": 512
+      },
+      {
+        "region": "כרמל",
+        "district": "חוף",
+        "accidents": 2344,
+        "fatal": 46,
+        "severe": 413,
+        "pedestrian": 637
+      },
+      {
+        "region": "עמקים",
+        "district": "צפון",
+        "accidents": 2149,
+        "fatal": 110,
+        "severe": 503,
+        "pedestrian": 429
+      },
+      {
+        "region": "נגב מערבי",
+        "district": "דרום",
+        "accidents": 2088,
+        "fatal": 109,
+        "severe": 588,
+        "pedestrian": 352
+      },
+      {
+        "region": "כנרת",
+        "district": "צפון",
+        "accidents": 1865,
+        "fatal": 64,
+        "severe": 499,
+        "pedestrian": 223
+      },
+      {
+        "region": "גליל",
+        "district": "צפון",
+        "accidents": 1791,
+        "fatal": 64,
+        "severe": 379,
+        "pedestrian": 260
+      },
+      {
+        "region": "קדם",
+        "district": "ירושלים",
+        "accidents": 1139,
+        "fatal": 25,
+        "severe": 268,
+        "pedestrian": 302
+      },
+      {
+        "region": "שומרון",
+        "district": "ש\"י",
+        "accidents": 1137,
+        "fatal": 79,
+        "severe": 267,
+        "pedestrian": 115
+      },
+      {
+        "region": "רותם",
+        "district": "דרום",
+        "accidents": 859,
+        "fatal": 118,
+        "severe": 386,
+        "pedestrian": 140
+      },
+      {
+        "region": "יהודה",
+        "district": "ש\"י",
+        "accidents": 410,
+        "fatal": 28,
+        "severe": 130,
+        "pedestrian": 72
+      },
+      {
+        "region": "גלעד",
+        "district": "ש\"י",
+        "accidents": 394,
+        "fatal": 33,
+        "severe": 96,
+        "pedestrian": 50
+      },
+      {
+        "region": "אילת",
+        "district": "דרום",
+        "accidents": 287,
+        "fatal": 11,
+        "severe": 53,
+        "pedestrian": 88
+      },
+      {
+        "region": "נתב\"ג",
+        "district": "מרכז",
+        "accidents": 30,
+        "fatal": 1,
+        "severe": 12,
+        "pedestrian": 4
+      },
+      {
+        "region": "דוד",
+        "district": "ירושלים",
+        "accidents": 14,
+        "fatal": 0,
+        "severe": 3,
+        "pedestrian": 6
+      }
+    ]
+  },
+  {
+    "id": "yearly",
+    "title": "תאונות עם נפגעים לפי שנה",
+    "explanation": "כל התאונות שנרשמו בקובץ, מחולקות לפי חומרה. המספר מעל העמודה הוא סך כל התאונות.",
+    "notebook": "05_analysis",
+    "chart_type": "stacked-bar",
+    "columns": [
+      "year",
+      "accidents",
+      "fatal",
+      "severe",
+      "light"
+    ],
+    "data": [
+      {
+        "year": 2020,
+        "accidents": 10836,
+        "fatal": 286,
+        "severe": 1899,
+        "light": 8651
+      },
+      {
+        "year": 2021,
+        "accidents": 11554,
+        "fatal": 336,
+        "severe": 2208,
+        "light": 9010
+      },
+      {
+        "year": 2022,
+        "accidents": 10404,
+        "fatal": 319,
+        "severe": 2320,
+        "light": 7765
+      },
+      {
+        "year": 2023,
+        "accidents": 8832,
+        "fatal": 338,
+        "severe": 2374,
+        "light": 6120
+      },
+      {
+        "year": 2024,
+        "accidents": 8315,
+        "fatal": 405,
+        "severe": 2452,
+        "light": 5458
+      }
+    ]
+  },
+  {
+    "id": "yearly-severity",
+    "title": "תאונות קטלניות וקשות לפי שנה",
+    "explanation": "**קטלנית:** נהרג בה אדם אחד לפחות, או מת מפצעיו בתוך 30 יום.\n**קשה:** נפצע בה קשה אדם אחד לפחות ואיש לא נהרג.",
+    "notebook": "05_analysis",
+    "chart_type": "line",
+    "columns": [
+      "year",
+      "fatal",
+      "severe"
+    ],
+    "data": [
+      {
+        "year": 2020,
+        "fatal": 286,
+        "severe": 1899
+      },
+      {
+        "year": 2021,
+        "fatal": 336,
+        "severe": 2208
+      },
+      {
+        "year": 2022,
+        "fatal": 319,
+        "severe": 2320
+      },
+      {
+        "year": 2023,
+        "fatal": 338,
+        "severe": 2374
+      },
+      {
+        "year": 2024,
+        "fatal": 405,
+        "severe": 2452
+      }
+    ]
+  },
+  {
+    "id": "week-hour",
+    "title": "מתי קורות תאונות",
+    "explanation": "מספר התאונות לפי יום בשבוע ושעה, 2020-2024. צבע חזק יותר פירושו יותר תאונות.",
+    "notebook": "05_analysis",
+    "chart_type": "heatmap",
+    "columns": [
+      "day",
+      "hour",
+      "accidents"
+    ],
+    "data": [
+      {
+        "day": "ראשון",
+        "hour": 0,
+        "accidents": 162
+      },
+      {
+        "day": "ראשון",
+        "hour": 1,
+        "accidents": 103
+      },
+      {
+        "day": "ראשון",
+        "hour": 2,
+        "accidents": 65
+      },
+      {
+        "day": "ראשון",
+        "hour": 3,
+        "accidents": 53
+      },
+      {
+        "day": "ראשון",
+        "hour": 4,
+        "accidents": 45
+      },
+      {
+        "day": "ראשון",
+        "hour": 5,
+        "accidents": 109
+      },
+      {
+        "day": "ראשון",
+        "hour": 6,
+        "accidents": 205
+      },
+      {
+        "day": "ראשון",
+        "hour": 7,
+        "accidents": 425
+      },
+      {
+        "day": "ראשון",
+        "hour": 8,
+        "accidents": 452
+      },
+      {
+        "day": "ראשון",
+        "hour": 9,
+        "accidents": 392
+      },
+      {
+        "day": "ראשון",
+        "hour": 10,
+        "accidents": 448
+      },
+      {
+        "day": "ראשון",
+        "hour": 11,
+        "accidents": 399
+      },
+      {
+        "day": "ראשון",
+        "hour": 12,
+        "accidents": 460
+      },
+      {
+        "day": "ראשון",
+        "hour": 13,
+        "accidents": 502
+      },
+      {
+        "day": "ראשון",
+        "hour": 14,
+        "accidents": 530
+      },
+      {
+        "day": "ראשון",
+        "hour": 15,
+        "accidents": 562
+      },
+      {
+        "day": "ראשון",
+        "hour": 16,
+        "accidents": 539
+      },
+      {
+        "day": "ראשון",
+        "hour": 17,
+        "accidents": 559
+      },
+      {
+        "day": "ראשון",
+        "hour": 18,
+        "accidents": 491
+      },
+      {
+        "day": "ראשון",
+        "hour": 19,
+        "accidents": 418
+      },
+      {
+        "day": "ראשון",
+        "hour": 20,
+        "accidents": 337
+      },
+      {
+        "day": "ראשון",
+        "hour": 21,
+        "accidents": 313
+      },
+      {
+        "day": "ראשון",
+        "hour": 22,
+        "accidents": 219
+      },
+      {
+        "day": "ראשון",
+        "hour": 23,
+        "accidents": 192
+      },
+      {
+        "day": "שני",
+        "hour": 0,
+        "accidents": 113
+      },
+      {
+        "day": "שני",
+        "hour": 1,
+        "accidents": 85
+      },
+      {
+        "day": "שני",
+        "hour": 2,
+        "accidents": 42
+      },
+      {
+        "day": "שני",
+        "hour": 3,
+        "accidents": 27
+      },
+      {
+        "day": "שני",
+        "hour": 4,
+        "accidents": 43
+      },
+      {
+        "day": "שני",
+        "hour": 5,
+        "accidents": 83
+      },
+      {
+        "day": "שני",
+        "hour": 6,
+        "accidents": 185
+      },
+      {
+        "day": "שני",
+        "hour": 7,
+        "accidents": 406
+      },
+      {
+        "day": "שני",
+        "hour": 8,
+        "accidents": 424
+      },
+      {
+        "day": "שני",
+        "hour": 9,
+        "accidents": 352
+      },
+      {
+        "day": "שני",
+        "hour": 10,
+        "accidents": 411
+      },
+      {
+        "day": "שני",
+        "hour": 11,
+        "accidents": 399
+      },
+      {
+        "day": "שני",
+        "hour": 12,
+        "accidents": 440
+      },
+      {
+        "day": "שני",
+        "hour": 13,
+        "accidents": 501
+      },
+      {
+        "day": "שני",
+        "hour": 14,
+        "accidents": 489
+      },
+      {
+        "day": "שני",
+        "hour": 15,
+        "accidents": 453
+      },
+      {
+        "day": "שני",
+        "hour": 16,
+        "accidents": 542
+      },
+      {
+        "day": "שני",
+        "hour": 17,
+        "accidents": 542
+      },
+      {
+        "day": "שני",
+        "hour": 18,
+        "accidents": 481
+      },
+      {
+        "day": "שני",
+        "hour": 19,
+        "accidents": 353
+      },
+      {
+        "day": "שני",
+        "hour": 20,
+        "accidents": 348
+      },
+      {
+        "day": "שני",
+        "hour": 21,
+        "accidents": 290
+      },
+      {
+        "day": "שני",
+        "hour": 22,
+        "accidents": 237
+      },
+      {
+        "day": "שני",
+        "hour": 23,
+        "accidents": 197
+      },
+      {
+        "day": "שלישי",
+        "hour": 0,
+        "accidents": 142
+      },
+      {
+        "day": "שלישי",
+        "hour": 1,
+        "accidents": 67
+      },
+      {
+        "day": "שלישי",
+        "hour": 2,
+        "accidents": 61
+      },
+      {
+        "day": "שלישי",
+        "hour": 3,
+        "accidents": 43
+      },
+      {
+        "day": "שלישי",
+        "hour": 4,
+        "accidents": 29
+      },
+      {
+        "day": "שלישי",
+        "hour": 5,
+        "accidents": 70
+      },
+      {
+        "day": "שלישי",
+        "hour": 6,
+        "accidents": 200
+      },
+      {
+        "day": "שלישי",
+        "hour": 7,
+        "accidents": 373
+      },
+      {
+        "day": "שלישי",
+        "hour": 8,
+        "accidents": 419
+      },
+      {
+        "day": "שלישי",
+        "hour": 9,
+        "accidents": 390
+      },
+      {
+        "day": "שלישי",
+        "hour": 10,
+        "accidents": 378
+      },
+      {
+        "day": "שלישי",
+        "hour": 11,
+        "accidents": 402
+      },
+      {
+        "day": "שלישי",
+        "hour": 12,
+        "accidents": 447
+      },
+      {
+        "day": "שלישי",
+        "hour": 13,
+        "accidents": 474
+      },
+      {
+        "day": "שלישי",
+        "hour": 14,
+        "accidents": 501
+      },
+      {
+        "day": "שלישי",
+        "hour": 15,
+        "accidents": 528
+      },
+      {
+        "day": "שלישי",
+        "hour": 16,
+        "accidents": 569
+      },
+      {
+        "day": "שלישי",
+        "hour": 17,
+        "accidents": 538
+      },
+      {
+        "day": "שלישי",
+        "hour": 18,
+        "accidents": 498
+      },
+      {
+        "day": "שלישי",
+        "hour": 19,
+        "accidents": 431
+      },
+      {
+        "day": "שלישי",
+        "hour": 20,
+        "accidents": 367
+      },
+      {
+        "day": "שלישי",
+        "hour": 21,
+        "accidents": 279
+      },
+      {
+        "day": "שלישי",
+        "hour": 22,
+        "accidents": 276
+      },
+      {
+        "day": "שלישי",
+        "hour": 23,
+        "accidents": 218
+      },
+      {
+        "day": "רביעי",
+        "hour": 0,
+        "accidents": 119
+      },
+      {
+        "day": "רביעי",
+        "hour": 1,
+        "accidents": 72
+      },
+      {
+        "day": "רביעי",
+        "hour": 2,
+        "accidents": 47
+      },
+      {
+        "day": "רביעי",
+        "hour": 3,
+        "accidents": 37
+      },
+      {
+        "day": "רביעי",
+        "hour": 4,
+        "accidents": 36
+      },
+      {
+        "day": "רביעי",
+        "hour": 5,
+        "accidents": 84
+      },
+      {
+        "day": "רביעי",
+        "hour": 6,
+        "accidents": 193
+      },
+      {
+        "day": "רביעי",
+        "hour": 7,
+        "accidents": 367
+      },
+      {
+        "day": "רביעי",
+        "hour": 8,
+        "accidents": 426
+      },
+      {
+        "day": "רביעי",
+        "hour": 9,
+        "accidents": 376
+      },
+      {
+        "day": "רביעי",
+        "hour": 10,
+        "accidents": 384
+      },
+      {
+        "day": "רביעי",
+        "hour": 11,
+        "accidents": 376
+      },
+      {
+        "day": "רביעי",
+        "hour": 12,
+        "accidents": 434
+      },
+      {
+        "day": "רביעי",
+        "hour": 13,
+        "accidents": 471
+      },
+      {
+        "day": "רביעי",
+        "hour": 14,
+        "accidents": 510
+      },
+      {
+        "day": "רביעי",
+        "hour": 15,
+        "accidents": 537
+      },
+      {
+        "day": "רביעי",
+        "hour": 16,
+        "accidents": 542
+      },
+      {
+        "day": "רביעי",
+        "hour": 17,
+        "accidents": 571
+      },
+      {
+        "day": "רביעי",
+        "hour": 18,
+        "accidents": 489
+      },
+      {
+        "day": "רביעי",
+        "hour": 19,
+        "accidents": 375
+      },
+      {
+        "day": "רביעי",
+        "hour": 20,
+        "accidents": 400
+      },
+      {
+        "day": "רביעי",
+        "hour": 21,
+        "accidents": 287
+      },
+      {
+        "day": "רביעי",
+        "hour": 22,
+        "accidents": 203
+      },
+      {
+        "day": "רביעי",
+        "hour": 23,
+        "accidents": 220
+      },
+      {
+        "day": "חמישי",
+        "hour": 0,
+        "accidents": 118
+      },
+      {
+        "day": "חמישי",
+        "hour": 1,
+        "accidents": 87
+      },
+      {
+        "day": "חמישי",
+        "hour": 2,
+        "accidents": 46
+      },
+      {
+        "day": "חמישי",
+        "hour": 3,
+        "accidents": 49
+      },
+      {
+        "day": "חמישי",
+        "hour": 4,
+        "accidents": 31
+      },
+      {
+        "day": "חמישי",
+        "hour": 5,
+        "accidents": 96
+      },
+      {
+        "day": "חמישי",
+        "hour": 6,
+        "accidents": 177
+      },
+      {
+        "day": "חמישי",
+        "hour": 7,
+        "accidents": 394
+      },
+      {
+        "day": "חמישי",
+        "hour": 8,
+        "accidents": 445
+      },
+      {
+        "day": "חמישי",
+        "hour": 9,
+        "accidents": 376
+      },
+      {
+        "day": "חמישי",
+        "hour": 10,
+        "accidents": 398
+      },
+      {
+        "day": "חמישי",
+        "hour": 11,
+        "accidents": 423
+      },
+      {
+        "day": "חמישי",
+        "hour": 12,
+        "accidents": 477
+      },
+      {
+        "day": "חמישי",
+        "hour": 13,
+        "accidents": 546
+      },
+      {
+        "day": "חמישי",
+        "hour": 14,
+        "accidents": 513
+      },
+      {
+        "day": "חמישי",
+        "hour": 15,
+        "accidents": 588
+      },
+      {
+        "day": "חמישי",
+        "hour": 16,
+        "accidents": 542
+      },
+      {
+        "day": "חמישי",
+        "hour": 17,
+        "accidents": 533
+      },
+      {
+        "day": "חמישי",
+        "hour": 18,
+        "accidents": 488
+      },
+      {
+        "day": "חמישי",
+        "hour": 19,
+        "accidents": 423
+      },
+      {
+        "day": "חמישי",
+        "hour": 20,
+        "accidents": 357
+      },
+      {
+        "day": "חמישי",
+        "hour": 21,
+        "accidents": 355
+      },
+      {
+        "day": "חמישי",
+        "hour": 22,
+        "accidents": 286
+      },
+      {
+        "day": "חמישי",
+        "hour": 23,
+        "accidents": 276
+      },
+      {
+        "day": "שישי",
+        "hour": 0,
+        "accidents": 231
+      },
+      {
+        "day": "שישי",
+        "hour": 1,
+        "accidents": 170
+      },
+      {
+        "day": "שישי",
+        "hour": 2,
+        "accidents": 136
+      },
+      {
+        "day": "שישי",
+        "hour": 3,
+        "accidents": 121
+      },
+      {
+        "day": "שישי",
+        "hour": 4,
+        "accidents": 89
+      },
+      {
+        "day": "שישי",
+        "hour": 5,
+        "accidents": 110
+      },
+      {
+        "day": "שישי",
+        "hour": 6,
+        "accidents": 164
+      },
+      {
+        "day": "שישי",
+        "hour": 7,
+        "accidents": 299
+      },
+      {
+        "day": "שישי",
+        "hour": 8,
+        "accidents": 288
+      },
+      {
+        "day": "שישי",
+        "hour": 9,
+        "accidents": 309
+      },
+      {
+        "day": "שישי",
+        "hour": 10,
+        "accidents": 335
+      },
+      {
+        "day": "שישי",
+        "hour": 11,
+        "accidents": 416
+      },
+      {
+        "day": "שישי",
+        "hour": 12,
+        "accidents": 453
+      },
+      {
+        "day": "שישי",
+        "hour": 13,
+        "accidents": 460
+      },
+      {
+        "day": "שישי",
+        "hour": 14,
+        "accidents": 441
+      },
+      {
+        "day": "שישי",
+        "hour": 15,
+        "accidents": 475
+      },
+      {
+        "day": "שישי",
+        "hour": 16,
+        "accidents": 405
+      },
+      {
+        "day": "שישי",
+        "hour": 17,
+        "accidents": 357
+      },
+      {
+        "day": "שישי",
+        "hour": 18,
+        "accidents": 366
+      },
+      {
+        "day": "שישי",
+        "hour": 19,
+        "accidents": 246
+      },
+      {
+        "day": "שישי",
+        "hour": 20,
+        "accidents": 203
+      },
+      {
+        "day": "שישי",
+        "hour": 21,
+        "accidents": 188
+      },
+      {
+        "day": "שישי",
+        "hour": 22,
+        "accidents": 222
+      },
+      {
+        "day": "שישי",
+        "hour": 23,
+        "accidents": 246
+      },
+      {
+        "day": "שבת",
+        "hour": 0,
+        "accidents": 128
+      },
+      {
+        "day": "שבת",
+        "hour": 1,
+        "accidents": 123
+      },
+      {
+        "day": "שבת",
+        "hour": 2,
+        "accidents": 111
+      },
+      {
+        "day": "שבת",
+        "hour": 3,
+        "accidents": 66
+      },
+      {
+        "day": "שבת",
+        "hour": 4,
+        "accidents": 63
+      },
+      {
+        "day": "שבת",
+        "hour": 5,
+        "accidents": 56
+      },
+      {
+        "day": "שבת",
+        "hour": 6,
+        "accidents": 66
+      },
+      {
+        "day": "שבת",
+        "hour": 7,
+        "accidents": 82
+      },
+      {
+        "day": "שבת",
+        "hour": 8,
+        "accidents": 84
+      },
+      {
+        "day": "שבת",
+        "hour": 9,
+        "accidents": 120
+      },
+      {
+        "day": "שבת",
+        "hour": 10,
+        "accidents": 153
+      },
+      {
+        "day": "שבת",
+        "hour": 11,
+        "accidents": 160
+      },
+      {
+        "day": "שבת",
+        "hour": 12,
+        "accidents": 203
+      },
+      {
+        "day": "שבת",
+        "hour": 13,
+        "accidents": 212
+      },
+      {
+        "day": "שבת",
+        "hour": 14,
+        "accidents": 245
+      },
+      {
+        "day": "שבת",
+        "hour": 15,
+        "accidents": 275
+      },
+      {
+        "day": "שבת",
+        "hour": 16,
+        "accidents": 284
+      },
+      {
+        "day": "שבת",
+        "hour": 17,
+        "accidents": 256
+      },
+      {
+        "day": "שבת",
+        "hour": 18,
+        "accidents": 321
+      },
+      {
+        "day": "שבת",
+        "hour": 19,
+        "accidents": 294
+      },
+      {
+        "day": "שבת",
+        "hour": 20,
+        "accidents": 372
+      },
+      {
+        "day": "שבת",
+        "hour": 21,
+        "accidents": 311
+      },
+      {
+        "day": "שבת",
+        "hour": 22,
+        "accidents": 292
+      },
+      {
+        "day": "שבת",
+        "hour": 23,
+        "accidents": 231
+      }
+    ]
+  },
+  {
+    "id": "hour-rate",
+    "title": "חלק התאונות הקטלניות לפי שעה",
+    "explanation": "אחוז התאונות הקטלניות מתוך התאונות עם נפגעים שאירעו באותה שעה.",
+    "notebook": "05_analysis",
+    "chart_type": "bar",
+    "columns": [
+      "hour",
+      "accidents",
+      "fatal",
+      "fatal_rate"
+    ],
+    "data": [
+      {
+        "hour": 0,
+        "accidents": 1013,
+        "fatal": 56,
+        "fatal_rate": 5.5
+      },
+      {
+        "hour": 1,
+        "accidents": 707,
+        "fatal": 41,
+        "fatal_rate": 5.8
+      },
+      {
+        "hour": 2,
+        "accidents": 508,
+        "fatal": 31,
+        "fatal_rate": 6.1
+      },
+      {
+        "hour": 3,
+        "accidents": 396,
+        "fatal": 29,
+        "fatal_rate": 7.3
+      },
+      {
+        "hour": 4,
+        "accidents": 336,
+        "fatal": 42,
+        "fatal_rate": 12.5
+      },
+      {
+        "hour": 5,
+        "accidents": 608,
+        "fatal": 47,
+        "fatal_rate": 7.7
+      },
+      {
+        "hour": 6,
+        "accidents": 1190,
+        "fatal": 60,
+        "fatal_rate": 5.0
+      },
+      {
+        "hour": 7,
+        "accidents": 2346,
+        "fatal": 71,
+        "fatal_rate": 3.0
+      },
+      {
+        "hour": 8,
+        "accidents": 2538,
+        "fatal": 56,
+        "fatal_rate": 2.2
+      },
+      {
+        "hour": 9,
+        "accidents": 2315,
+        "fatal": 68,
+        "fatal_rate": 2.9
+      },
+      {
+        "hour": 10,
+        "accidents": 2507,
+        "fatal": 72,
+        "fatal_rate": 2.9
+      },
+      {
+        "hour": 11,
+        "accidents": 2575,
+        "fatal": 64,
+        "fatal_rate": 2.5
+      },
+      {
+        "hour": 12,
+        "accidents": 2914,
+        "fatal": 73,
+        "fatal_rate": 2.5
+      },
+      {
+        "hour": 13,
+        "accidents": 3166,
+        "fatal": 78,
+        "fatal_rate": 2.5
+      },
+      {
+        "hour": 14,
+        "accidents": 3229,
+        "fatal": 86,
+        "fatal_rate": 2.7
+      },
+      {
+        "hour": 15,
+        "accidents": 3418,
+        "fatal": 81,
+        "fatal_rate": 2.4
+      },
+      {
+        "hour": 16,
+        "accidents": 3423,
+        "fatal": 92,
+        "fatal_rate": 2.7
+      },
+      {
+        "hour": 17,
+        "accidents": 3356,
+        "fatal": 114,
+        "fatal_rate": 3.4
+      },
+      {
+        "hour": 18,
+        "accidents": 3134,
+        "fatal": 103,
+        "fatal_rate": 3.3
+      },
+      {
+        "hour": 19,
+        "accidents": 2540,
+        "fatal": 95,
+        "fatal_rate": 3.7
+      },
+      {
+        "hour": 20,
+        "accidents": 2384,
+        "fatal": 92,
+        "fatal_rate": 3.9
+      },
+      {
+        "hour": 21,
+        "accidents": 2023,
+        "fatal": 82,
+        "fatal_rate": 4.1
+      },
+      {
+        "hour": 22,
+        "accidents": 1735,
+        "fatal": 77,
+        "fatal_rate": 4.4
+      },
+      {
+        "hour": 23,
+        "accidents": 1580,
+        "fatal": 74,
+        "fatal_rate": 4.7
+      }
+    ]
+  },
+  {
+    "id": "road-rate",
+    "title": "חלק התאונות הקטלניות לפי סוג דרך",
+    "explanation": "מתוך כל 100 תאונות עם נפגעים בכל סוג דרך, כמה היו קטלניות.",
+    "notebook": "05_analysis",
+    "chart_type": "bar",
+    "columns": [
+      "road",
+      "accidents",
+      "fatal",
+      "fatal_rate"
+    ],
+    "data": [
+      {
+        "road": "לא-עירונית לא בצומת",
+        "accidents": 9969,
+        "fatal": 820,
+        "fatal_rate": 8.2
+      },
+      {
+        "road": "לא-עירונית בצומת",
+        "accidents": 6524,
+        "fatal": 167,
+        "fatal_rate": 2.6
+      },
+      {
+        "road": "עירונית לא בצומת",
+        "accidents": 17446,
+        "fatal": 440,
+        "fatal_rate": 2.5
+      },
+      {
+        "road": "עירונית בצומת",
+        "accidents": 16002,
+        "fatal": 257,
+        "fatal_rate": 1.6
+      }
+    ]
+  },
+  {
+    "id": "speed-rate",
+    "title": "חלק התאונות הקטלניות לפי מהירות מותרת",
+    "explanation": "אחוז התאונות הקטלניות מתוך התאונות עם נפגעים, לפי המהירות המותרת בדרך (בקמ\"ש).\nב-11% מהתאונות המהירות המותרת לא ידועה, ולכן הן לא מופיעות בגרף.",
+    "notebook": "05_analysis",
+    "chart_type": "bar",
+    "columns": [
+      "speed",
+      "accidents",
+      "fatal",
+      "fatal_rate"
+    ],
+    "data": [
+      {
+        "speed": "עד 50",
+        "accidents": 28983,
+        "fatal": 654,
+        "fatal_rate": 2.3
+      },
+      {
+        "speed": "60",
+        "accidents": 2009,
+        "fatal": 78,
+        "fatal_rate": 3.9
+      },
+      {
+        "speed": "70",
+        "accidents": 2814,
+        "fatal": 137,
+        "fatal_rate": 4.9
+      },
+      {
+        "speed": "80",
+        "accidents": 5060,
+        "fatal": 340,
+        "fatal_rate": 6.7
+      },
+      {
+        "speed": "90",
+        "accidents": 4654,
+        "fatal": 335,
+        "fatal_rate": 7.2
+      },
+      {
+        "speed": "100+",
+        "accidents": 901,
+        "fatal": 112,
+        "fatal_rate": 12.4
+      }
+    ]
+  },
+  {
+    "id": "type-fatal",
+    "title": "סוגי התאונות עם הכי הרבה תאונות קטלניות",
+    "explanation": "מספר התאונות הקטלניות, 2020-2024. מוצגים שמונת הסוגים עם המספר הגבוה ביותר.",
+    "notebook": "05_analysis",
+    "chart_type": "bar",
+    "columns": [
+      "type",
+      "fatal",
+      "accidents",
+      "fatal_rate"
+    ],
+    "data": [
+      {
+        "type": "פגיעה בהולך רגל",
+        "fatal": 483,
+        "accidents": 11628,
+        "fatal_rate": 4.2
+      },
+      {
+        "type": "התנגשות חזית בצד",
+        "fatal": 265,
+        "accidents": 18830,
+        "fatal_rate": 1.4
+      },
+      {
+        "type": "התנגשות חזית בחזית",
+        "fatal": 222,
+        "accidents": 3766,
+        "fatal_rate": 5.9
+      },
+      {
+        "type": "התנגשות חזית באחור",
+        "fatal": 218,
+        "accidents": 4300,
+        "fatal_rate": 5.1
+      },
+      {
+        "type": "התנגשות עם עצם דומם",
+        "fatal": 138,
+        "accidents": 2128,
+        "fatal_rate": 6.5
+      },
+      {
+        "type": "התהפכות",
+        "fatal": 99,
+        "accidents": 1274,
+        "fatal_rate": 7.8
+      },
+      {
+        "type": "התנגשות צד בצד",
+        "fatal": 87,
+        "accidents": 4246,
+        "fatal_rate": 2.0
+      },
+      {
+        "type": "החלקה",
+        "fatal": 76,
+        "accidents": 1309,
+        "fatal_rate": 5.8
+      }
+    ]
+  },
+  {
+    "id": "area",
+    "title": "תאונות עם נפגעים לפי נפה",
+    "explanation": "מספר התאונות, 2020-2024. המספרים לא מותאמים לגודל האוכלוסייה או לנפח התנועה, ולכן הם לא מראים איפה מסוכן יותר.",
+    "notebook": "05_analysis",
+    "chart_type": "bar",
+    "columns": [
+      "area",
+      "accidents",
+      "fatal",
+      "severe",
+      "fatal_rate"
+    ],
+    "data": [
+      {
+        "area": "תל אביב",
+        "accidents": 11515,
+        "fatal": 206,
+        "severe": 2269,
+        "fatal_rate": 1.8
+      },
+      {
+        "area": "ירושלים",
+        "accidents": 4776,
+        "fatal": 113,
+        "severe": 1192,
+        "fatal_rate": 2.4
+      },
+      {
+        "area": "פתח תקווה",
+        "accidents": 4491,
+        "fatal": 132,
+        "severe": 808,
+        "fatal_rate": 2.9
+      },
+      {
+        "area": "חיפה",
+        "accidents": 4338,
+        "fatal": 95,
+        "severe": 757,
+        "fatal_rate": 2.2
+      },
+      {
+        "area": "עכו",
+        "accidents": 3582,
+        "fatal": 123,
+        "severe": 644,
+        "fatal_rate": 3.4
+      },
+      {
+        "area": "באר שבע",
+        "accidents": 2953,
+        "fatal": 228,
+        "severe": 961,
+        "fatal_rate": 7.7
+      },
+      {
+        "area": "אשקלון",
+        "accidents": 2937,
+        "fatal": 109,
+        "severe": 683,
+        "fatal_rate": 3.7
+      },
+      {
+        "area": "חדרה",
+        "accidents": 2805,
+        "fatal": 95,
+        "severe": 637,
+        "fatal_rate": 3.4
+      },
+      {
+        "area": "השרון",
+        "accidents": 2565,
+        "fatal": 82,
+        "severe": 533,
+        "fatal_rate": 3.2
+      },
+      {
+        "area": "רחובות",
+        "accidents": 2466,
+        "fatal": 106,
+        "severe": 713,
+        "fatal_rate": 4.3
+      },
+      {
+        "area": "יזרעאל",
+        "accidents": 2166,
+        "fatal": 118,
+        "severe": 510,
+        "fatal_rate": 5.4
+      },
+      {
+        "area": "יהודה ושומרון",
+        "accidents": 2084,
+        "fatal": 146,
+        "severe": 532,
+        "fatal_rate": 7.0
+      },
+      {
+        "area": "רמלה",
+        "accidents": 1497,
+        "fatal": 64,
+        "severe": 513,
+        "fatal_rate": 4.3
+      },
+      {
+        "area": "כנרת",
+        "accidents": 691,
+        "fatal": 18,
+        "severe": 186,
+        "fatal_rate": 2.6
+      },
+      {
+        "area": "צפת",
+        "accidents": 687,
+        "fatal": 22,
+        "severe": 169,
+        "fatal_rate": 3.2
+      },
+      {
+        "area": "גולן",
+        "accidents": 284,
+        "fatal": 11,
+        "severe": 93,
+        "fatal_rate": 3.9
+      }
+    ]
+  },
+  {
+    "id": "summary",
+    "title": "",
+    "explanation": "",
+    "notebook": "05_analysis",
+    "chart_type": "summary",
+    "columns": [
+      "first_year",
+      "last_year",
+      "accidents",
+      "fatal",
+      "severe",
+      "accidents_change",
+      "fatal_change",
+      "severe_change",
+      "light_change"
+    ],
+    "data": [
+      {
+        "first_year": 2020,
+        "last_year": 2024,
+        "accidents": 49941,
+        "fatal": 1684,
+        "severe": 11253,
+        "accidents_change": -23,
+        "fatal_change": 42,
+        "severe_change": 29,
+        "light_change": -37
+      }
+    ]
+  }
+]

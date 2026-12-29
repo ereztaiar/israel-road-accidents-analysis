@@ -38,7 +38,9 @@ function pageTags(): Plugin {
   }
 }
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  // GitHub Pages serves the built site from a folder named after the repo; the local site stays at /.
+  base: command === 'build' ? new URL(SITE_URL).pathname : '/',
   plugins: [react(), tailwindcss(), pageTags()],
   worker: { format: 'es' },
   server: {
@@ -47,4 +49,4 @@ export default defineConfig({
       usePolling: true,
     },
   },
-})
+}))
