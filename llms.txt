@@ -7,6 +7,7 @@ Read this before using the numbers:
 - One row in the source is one accident, not one person. The number of people hurt or killed is not in the files. Severity is the worst injury in the accident.
 - These are counts, not risk. They are not adjusted for population or traffic, so they do not show which place or road is more dangerous.
 - Only accidents reported to the police and investigated are included. According to the CBS, changes in when the police open a case affect comparisons between years. 2020 was also a COVID-19 year.
+- Severe accidents rose from 1,899 in 2020 to 2,452 in 2024. Most of the rise is in rows where all road and weather details are unknown (from 405 to 949), so part of it may come from how accidents are recorded.
 - fatal_percent is the share of fatal accidents among the recorded accidents in that row.
 - Road numbers are recorded only outside localities. An accident at a junction of two numbered roads counts for both. The road tables leave out the 114 accidents without a recorded location, as on the map.
 
@@ -15,6 +16,7 @@ Read this before using the numbers:
 - [Site](https://ereztaiar.github.io/israel-road-accidents-analysis/): charts and an interactive map, in Hebrew
 - [All numbered roads](https://ereztaiar.github.io/israel-road-accidents-analysis/roads.csv): accidents by severity for 700 roads
 - [All localities](https://ereztaiar.github.io/israel-road-accidents-analysis/localities.csv): accidents by severity for 560 cities, towns and villages
+- [Full table on Kaggle](https://www.kaggle.com/datasets/ereztaiar/israel-road-accidents-2020-2024): one row per accident, 61 columns, in English
 - [Code](https://github.com/ereztaiar/israel-road-accidents-analysis): how the data was cleaned and counted
 
 ## Source and license

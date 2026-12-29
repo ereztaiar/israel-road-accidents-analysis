@@ -1,0 +1,24 @@
+{
+  "name": "תאונות דרכים עם נפגעים בישראל",
+  "short_name": "תאונות דרכים",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./",
+  "display": "browser",
+  "background_color": "#f4eee2",
+  "theme_color": "#f4eee2",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
