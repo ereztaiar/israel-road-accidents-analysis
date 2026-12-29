@@ -876,7 +876,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
               <p className="text-[13px] text-ig-text-muted mt-[8px] mb-0 min-h-[52px]">
                 {{
                   roads: 'רק תאונות מחוץ לערים. כבישים ארוכים ועמוסים יופיעו ראשונים.',
-                  junctions: 'לרוב הצמתים בערים אין שם בנתונים. המספר מופיע גם על המפה, ולחיצה מראה את המקום.',
+                  junctions: 'צומת מקבל שם רשמי אם יש צומת עם שם עד 100 מטר ממנו. לרוב הצמתים בערים אין שם. המספר מופיע גם על המפה.',
                   regions: 'החלוקה היא לפי מרחבים של משטרת ישראל, לא לפי ערים או נפות.',
                 }[ranking]}
               </p>
