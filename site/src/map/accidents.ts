@@ -56,11 +56,18 @@ export const inPlace = (file: AccidentFile, localities: Localities | null, place
 /** The city of each junction, or its police region outside cities. */
 export function junctionPlaces(file: AccidentFile, localities: Localities | null) {
   const places: string[] = []
+  const cities: Record<string, number>[] = [] // for each junction, how many accidents name each city
   file.junction.forEach((junction, i) => {
     if (junction < 0) return
     const city = localities?.names[localities.locality[i]]
-    if (city) places[junction] = city
-    else places[junction] ??= `מרחב ${file.regions[file.region[i]]?.[0] ?? ''}`
+    if (!city) {
+      places[junction] ??= `מרחב ${file.regions[file.region[i]]?.[0] ?? ''}`
+      return
+    }
+    // The city of most accidents, because a single one can be recorded in the wrong city.
+    const counts = (cities[junction] ??= {})
+    counts[city] = (counts[city] ?? 0) + 1
+    if (counts[city] >= Math.max(...Object.values(counts))) places[junction] = city
   })
   return places
 }
