@@ -9,7 +9,7 @@ Read this before using the numbers:
 - Only accidents reported to the police and investigated are included. According to the CBS, changes in when the police open a case affect comparisons between years. 2020 was also a COVID-19 year.
 - Severe accidents rose from 1,899 in 2020 to 2,452 in 2024. Most of the rise is in rows where all road and weather details are unknown (from 405 to 949), so part of it may come from how accidents are recorded.
 - fatal_percent is the share of fatal accidents among the recorded accidents in that row.
-- Road numbers are recorded only outside localities. An accident at a junction of two numbered roads counts for both. The road tables leave out the 114 accidents without a recorded location, as on the map.
+- Road numbers are recorded only outside localities. An accident at a junction of two numbered roads counts for both. The road tables leave out the 114 accidents without a recorded location and the 31 whose recorded location is far from their city, as on the map.
 
 ## Pages and files
 
@@ -38,27 +38,27 @@ Read this before using the numbers:
 
 | police_region | accidents | fatal | severe | light | pedestrian_accidents | fatal_percent |
 | --- | --- | --- | --- | --- | --- | --- |
-| Sharon | 6872 | 206 | 1294 | 5372 | 1739 | 3.0 |
-| Ayalon | 5335 | 111 | 969 | 4255 | 1419 | 2.1 |
+| Sharon | 6869 | 206 | 1294 | 5369 | 1736 | 3.0 |
+| Ayalon | 5334 | 111 | 968 | 4255 | 1418 | 2.1 |
 | Zion | 3747 | 94 | 952 | 2701 | 1088 | 2.5 |
-| Asher | 3677 | 109 | 586 | 2982 | 656 | 3.0 |
-| Yarkon | 3642 | 60 | 768 | 2814 | 830 | 1.6 |
+| Asher | 3674 | 109 | 586 | 2979 | 654 | 3.0 |
+| Yarkon | 3641 | 60 | 768 | 2813 | 830 | 1.6 |
 | Shfela | 3630 | 160 | 1135 | 2335 | 933 | 4.4 |
-| Dan | 2884 | 47 | 622 | 2215 | 1022 | 1.6 |
-| Lachish | 2799 | 102 | 651 | 2046 | 736 | 3.6 |
+| Dan | 2878 | 47 | 621 | 2210 | 1016 | 1.6 |
+| Lachish | 2798 | 102 | 651 | 2045 | 736 | 3.6 |
 | Menashe | 2734 | 89 | 618 | 2027 | 512 | 3.3 |
-| Carmel | 2344 | 46 | 413 | 1885 | 637 | 2.0 |
-| Amakim | 2149 | 110 | 503 | 1536 | 429 | 5.1 |
+| Carmel | 2343 | 46 | 412 | 1885 | 637 | 2.0 |
+| Amakim | 2148 | 110 | 502 | 1536 | 428 | 5.1 |
 | Western Negev | 2088 | 109 | 588 | 1391 | 352 | 5.2 |
-| Kinneret | 1865 | 64 | 499 | 1302 | 223 | 3.4 |
+| Kinneret | 1864 | 64 | 498 | 1302 | 222 | 3.4 |
 | Galil | 1791 | 64 | 379 | 1348 | 260 | 3.6 |
 | Kedem | 1139 | 25 | 268 | 846 | 302 | 2.2 |
 | Shomron | 1137 | 79 | 267 | 791 | 115 | 6.9 |
-| Rotem | 859 | 118 | 386 | 355 | 140 | 13.7 |
+| Rotem | 846 | 118 | 384 | 344 | 138 | 13.9 |
 | Yehuda | 410 | 28 | 130 | 252 | 72 | 6.8 |
 | Gilad | 394 | 33 | 96 | 265 | 50 | 8.4 |
 | Eilat | 287 | 11 | 53 | 223 | 88 | 3.8 |
-| Unknown | 114 | 18 | 61 | 35 | 15 | 15.8 |
+| Unknown | 145 | 18 | 68 | 59 | 31 | 12.4 |
 | Ben Gurion Airport | 30 | 1 | 12 | 17 | 4 | 3.3 |
 | David | 14 | 0 | 3 | 11 | 6 | 0.0 |
 

@@ -5,6 +5,7 @@ from pathlib import Path
 import pandas as pd
 
 from common.kaggle_export import LICENSE_URL, LOCALITIES, SOURCE_URL
+from common.map_layers import on_map
 
 OUT_DIR = Path("chart_data")
 SITE_URL = "https://ereztaiar.github.io/israel-road-accidents-analysis/"
@@ -27,7 +28,7 @@ def count(table, by):
 
 def count_roads(table):
     """As on the site: a junction of two numbered roads counts for both. Accidents in cities have no road number."""
-    located = table[table["x"].notna()]
+    located = on_map(table)
     first = located.assign(road=located["road_1"])
     second = located[located["road_2"] != located["road_1"]].assign(road=located["road_2"])
     roads = pd.concat([first, second])
@@ -35,10 +36,10 @@ def count_roads(table):
 
 
 def write_localities(table):
-    """The locality of each accident, for the question box: positions match map_accidents.json, which has only located accidents."""
+    """The locality of each accident, for the question box: positions match map_accidents.json, which has only the accidents on the map."""
     hebrew = pd.read_csv(LOCALITIES, encoding="utf-8", dtype=str)
     names = dict(zip(hebrew["סמל_ישוב"].astype(int), hebrew["שם_ישוב"].str.strip()))
-    codes = table.loc[table["x"].notna(), "locality_code"]
+    codes = on_map(table)["locality_code"]
     known = [code for code in codes.value_counts().index if code in names]  # most accidents first
     position = {code: i for i, code in enumerate(known)}
     data = {"names": [names[code] for code in known], "locality": [position.get(code, -1) for code in codes]}
@@ -53,6 +54,9 @@ def markdown(table):
 def write_llms(table):
     first, last = table["year"].min(), table["year"].max()
     years = f"{first}-{last}"
+    # As on the map: a wrong location also gives a wrong police region.
+    unlocated, misplaced = table["x"].isna().sum(), table["x"].notna().sum() - len(on_map(table))
+    table = table.assign(police_region=table["police_region"].where(table.index.isin(on_map(table).index), "Unknown"))
     roads = count_roads(table)
     localities = count(table[~table["locality_name"].isin(["Outside localities", "Not listed"])], "locality_name")
     known_speed = table[table["speed_limit"] != 0]
@@ -77,7 +81,7 @@ Read this before using the numbers:
 - These are counts, not risk. They are not adjusted for population or traffic, so they do not show which place or road is more dangerous.
 - Only accidents reported to the police and investigated are included. According to the CBS, changes in when the police open a case affect comparisons between years. 2020 was also a COVID-19 year.
 {severe_note}- fatal_percent is the share of fatal accidents among the recorded accidents in that row.
-- Road numbers are recorded only outside localities. An accident at a junction of two numbered roads counts for both. The road tables leave out the {table['x'].isna().sum()} accidents without a recorded location, as on the map.
+- Road numbers are recorded only outside localities. An accident at a junction of two numbered roads counts for both. The road tables leave out the {unlocated} accidents without a recorded location and the {misplaced} whose recorded location is far from their city, as on the map.
 
 ## Pages and files
 

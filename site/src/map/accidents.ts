@@ -2,6 +2,7 @@
 export interface AccidentFile {
   firstYear: number
   lastYear: number
+  misplaced: number // left out: recorded far from their city
   regions: [name: string, district: string][]
   junctions: [name: string, longitude: number, latitude: number][]
   longitude: number[]

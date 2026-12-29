@@ -80,7 +80,7 @@ and city populations (Population and Immigration Authority).
 ## Good to know
 
 - One row is one accident, not one casualty.
-- The map, the question box and `roads.csv` count only accidents with a recorded location (49,827 of 49,941), so their numbers are slightly lower than in the charts.
+- The map, the question box and `roads.csv` count only accidents with a usable location (49,796 of 49,941), so their numbers are slightly lower than in the charts.
 - Codebook files are listed but disabled: the API returns them without labels. The dictionary files have the labels.
 - Missing codes are -1 in the clean data. Leave them out of counts and averages.
 - All accidents in the Judea and Samaria district carry the sub-district code for Hebron, so they are labelled with the district name.

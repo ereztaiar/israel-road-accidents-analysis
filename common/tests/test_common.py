@@ -126,7 +126,7 @@ def test_unknown_station_in_the_split_region_is_an_error():
 def junction_accidents():
     return pd.DataFrame({
         "x": [219500.0, 219500.0, 220500.0, 220600.0, 219529.0], "y": [626500.0] * 4 + [626907.0],
-        "road_type": [3, 3, 3, 1, 4], "location_accuracy": [1, 1, 1, 1, 3], "road_1": [4, 4, 4, -1, 4], "road_2": [85, 0, 85, -1, 0],
+        "locality_code": 0, "road_type": [3, 3, 3, 1, 4], "location_accuracy": [1, 1, 1, 1, 3], "road_1": [4, 4, 4, -1, 4], "road_2": [85, 0, 85, -1, 0],
         "year": [2020, 2021, 2020, 2020, 2020], "month": [1, 2, 12, 1, 1], "severity": [1, 3, 2, 3, 3], "accident_type": [1, 2, 2, 2, 2],
     })
 
@@ -141,7 +141,7 @@ def test_spots_of_one_junction(tmp_path):
     names = pd.DataFrame({"name": ["same"] * 3, "geometry": shapely.points([219500, 219650, 240000], [626500] * 3)})
     df = pd.DataFrame({
         "x": [219500.0, 219650.0, 219650.0, 240000.0, 230000.0], "y": [626500.0] * 5,
-        "road_type": 3, "location_accuracy": 1, "road_1": 4, "road_2": 0,
+        "locality_code": 0, "road_type": 3, "location_accuracy": 1, "road_1": 4, "road_2": 0,
         "year": 2020, "month": 1, "severity": 3, "accident_type": 2,
     })
     junctions = find_junctions(df, names).set_index("x")
@@ -150,6 +150,17 @@ def test_spots_of_one_junction(tmp_path):
     data = write_accidents(add_regions(df, two_regions()), two_regions(), junctions.reset_index(), tmp_path / "map.json")
     assert data["junction"] == [0, 0, 0, 2, 1]
     assert [name for name, *_ in data["junctions"]] == ["same", "צומת בכביש 4", "same"]
+
+
+def test_accidents_far_from_their_city_are_not_on_the_map(tmp_path):
+    # City 7 has one accident 50 km away and one without a location. Outside cities (0), any distance is fine.
+    df = pd.concat([junction_accidents()] * 2, ignore_index=True)
+    df["locality_code"] = [7] * 7 + [0] * 3
+    df.loc[3, "x"], df.loc[4, "x"], df.loc[9, "x"] = 270600.0, None, 270600.0
+    assert map_layers.on_map(df).index.tolist() == [0, 1, 2, 5, 6, 7, 8, 9]
+    names = pd.DataFrame({"name": ["named"], "geometry": [shapely.points(219550, 626500)]})
+    data = write_accidents(add_regions(df, two_regions()), two_regions(), find_junctions(df, names), tmp_path / "map.json")
+    assert data["misplaced"] == 1 and len(data["month"]) == 8
 
 
 def test_accidents_file(tmp_path):
@@ -225,7 +236,7 @@ def test_kaggle_labels_cover_every_known_code_and_fail_on_a_new_one():
 
 
 def test_a_junction_of_two_roads_counts_for_both():
-    table = pd.DataFrame({"road_1": [4, 4, -1, 6], "road_2": [0, 5, -1, 6], "severity": [1, 3, 3, 2], "accident_type": [1, 2, 2, 2], "x": [1.0] * 4})
+    table = pd.DataFrame({"road_1": [4, 4, -1, 6], "road_2": [0, 5, -1, 6], "severity": [1, 3, 3, 2], "accident_type": [1, 2, 2, 2], "x": 1.0, "y": 1.0, "locality_code": 0})
     roads = count_roads(table).set_index("road")
     assert roads["accidents"].to_dict() == {4: 2, 5: 1, 6: 1}
     assert roads.loc[4, "fatal"] == 1 and roads.loc[4, "fatal_percent"] == 50

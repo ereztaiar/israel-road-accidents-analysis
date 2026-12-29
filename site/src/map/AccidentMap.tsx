@@ -867,7 +867,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
               {file && (
                 <InfoTip
                   label="למה המספר שונה מזה שבגרפים?"
-                  text={`במפה נספרות רק תאונות שמיקומן נרשם: ${formatNumber(file.month.length)} מתוך ${formatNumber(recorded)}. ל-${formatNumber(recorded - file.month.length)} תאונות אין מיקום בקובץ, ולכן המספרים כאן נמוכים מעט מאלה שבראש העמוד ובגרפים.`}
+                  text={`במפה נספרות ${formatNumber(file.month.length)} מתוך ${formatNumber(recorded)} תאונות. ל-${formatNumber(recorded - file.month.length - file.misplaced)} תאונות אין מיקום בקובץ, ול-${formatNumber(file.misplaced)} נרשם מיקום רחוק מאוד מהעיר שלהן, למשל תאונות באילת שנרשמו ליד יהוד. לכן המספרים כאן נמוכים מעט מאלה שבראש העמוד ובגרפים.`}
                 />
               )}
             </div>

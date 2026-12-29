@@ -211,6 +211,20 @@ def add_regions(df, regions):
     return df
 
 
+def on_map(df, max_distance=12_000):
+    """The accidents whose location can be trusted.
+
+    Leaves out those without a location, and those recorded more than `max_distance` meters from the middle of the
+    accidents of their own city. In the 2020-2024 files these are 31 accidents at 11 spots, such as six in Eilat with the
+    coordinates of a junction in Yehud. The city, the district and the police unit agree with each other there, so it is
+    the coordinates that are wrong. The biggest cities reach about 11 km from the middle.
+    """
+    df = df[df["x"].notna()]
+    middle = df.groupby("locality_code")[["x", "y"]].transform("median")
+    distance = np.hypot(df["x"] - middle["x"], df["y"] - middle["y"])
+    return df[(df["locality_code"] <= 0) | (distance <= max_distance)]  # 0 = outside localities
+
+
 def find_junctions(df, names, max_distance=100, same_junction=500):
     """One row per spot with accidents at a junction: x, y, name, junction, junction_x and junction_y.
 
@@ -221,6 +235,7 @@ def find_junctions(df, names, max_distance=100, same_junction=500):
     points are within `same_junction` meters, because far places can share a name. `junction` is its number, from 0,
     and junction_x and junction_y are its spot with the most accidents.
     """
+    df = on_map(df)
     at_junction = df[df["road_type"].isin([1, 3]) & (df["location_accuracy"] == 1)]
     junctions = at_junction.groupby(["x", "y"]).agg(
         road_1=("road_1", "max"), road_2=("road_2", "max"), accidents=("x", "size")).reset_index()
@@ -266,9 +281,11 @@ def write_accidents(df, regions, junctions, path):
 
     month counts from January of the first year. flags = severity (1-3) + 4 if a pedestrian was hit + 8 if the
     location is exact. junction is a position in the list of junctions, or -1. road and road2 are road numbers, or 0: city
-    accidents have none, and only junctions of two numbered roads have the second.
+    accidents have none, and only junctions of two numbered roads have the second. misplaced is how many accidents
+    were left out because their location is far from their city.
     """
-    df = df[df["x"].notna()]
+    recorded = df["x"].notna().sum()
+    df = on_map(df)
     region = {name: i for i, name in enumerate(regions["police_region"])}
     place = dict(zip(zip(junctions["x"], junctions["y"]), junctions["junction"].tolist()))
     junctions = junctions.drop_duplicates("junction")  # their numbers follow this order
@@ -276,6 +293,7 @@ def write_accidents(df, regions, junctions, path):
     longitude, latitude = TO_WGS84.transform(junctions["junction_x"].to_numpy(), junctions["junction_y"].to_numpy())
     data = {
         "firstYear": int(df["year"].min()), "lastYear": int(df["year"].max()),
+        "misplaced": int(recorded - len(df)),
         "regions": regions[["police_region", "police_district"]].to_numpy().tolist(),
         "junctions": [[name, round(lon, 5), round(lat, 5)] for name, lon, lat in zip(junctions["name"], longitude, latitude)],
         "longitude": (df["longitude"] * 1e5).round().astype(int).tolist(),
