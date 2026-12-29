@@ -34,3 +34,5 @@ The license allows copying, sharing, adapting and commercial use, with credit to
 Locality names: Population and Immigration Authority. Police boundaries: Israel Police. Both from data.gov.il.
 
 The code, and an interactive map in Hebrew: https://github.com/ereztaiar/israel-road-accidents-analysis
+
+Interactive map: https://ereztaiar.github.io/israel-road-accidents-analysis/

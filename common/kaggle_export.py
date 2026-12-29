@@ -102,6 +102,11 @@ def build_columns(table, english):
     return pd.DataFrame(rows, columns=["column", "description", "cbs_name", "type"])
 
 
+def describe_file(path, description, columns):
+    fields = [{"name": name, "description": meaning} for name, meaning in columns.items()]
+    return {"path": path, "description": description, "schema": {"fields": fields}}
+
+
 def export_kaggle(df):
     english = json.loads(ENGLISH.read_text(encoding="utf-8"))
     localities = read_localities(english["locality_fixes"])
@@ -125,15 +130,27 @@ def export_kaggle(df):
     metadata = {
         "title": f"Israel Road Accidents {first}-{last}",
         "subtitle": "Every recorded accident with casualties: place, time, road and severity",
-        "id": "ereztaiar/israel-road-accidents",
+        "id": "ereztaiar/israel-road-accidents-2020-2024",
         "licenses": [{"name": "other"}],
-        "keywords": ["transportation", "israel", "geospatial analysis"],
+        "keywords": ["transportation", "geospatial analysis", "middle east"],
+        "expectedUpdateFrequency": "annually",
+        "userSpecifiedSources": f"Israel Central Bureau of Statistics (CBS), road accidents with casualties, public use files {first}-{last}, {SOURCE_URL}",
         "description": description,
         "resources": [
-            {"path": "accidents.csv", "description": "One row per accident",
-             "schema": {"fields": [{"name": c, "description": d} for c, d in zip(columns["column"], columns["description"])]}},
-            {"path": "codebook.csv", "description": "Every code in accidents.csv, in English and Hebrew"},
-            {"path": "columns.csv", "description": "What each column means, with its original CBS name"},
+            describe_file("accidents.csv", "One row per accident", dict(zip(columns["column"], columns["description"]))),
+            describe_file("codebook.csv", "Every code in accidents.csv, in English and Hebrew", {
+                "column": "Column of accidents.csv that the code belongs to",
+                "code": "The code, as it appears in that column",
+                "label_en": "Meaning in English, translated by hand",
+                "label_he": "Meaning in Hebrew, from the CBS dictionary",
+                "accidents": "Number of accidents with this code",
+            }),
+            describe_file("columns.csv", "What each column means, with its original CBS name", {
+                "column": "Column of accidents.csv",
+                "description": "What the column means",
+                "cbs_name": "Its name in the original CBS files. Empty for columns that were added here",
+                "type": "Data type of the column",
+            }),
         ],
     }
     # For Kaggle's command line tool. In the browser, the description is pasted from DESCRIPTION.md.
