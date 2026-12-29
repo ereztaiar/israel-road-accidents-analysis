@@ -5,6 +5,7 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import type { FeatureCollection, Geometry, LineString, MultiLineString, MultiPolygon, Point, Polygon } from 'geojson'
 import type { ChartDataEntry } from '../data/chartData.generated'
 import { InfoTip } from '../components/InfoTip'
+import { sendEvent } from '../analytics'
 import { ChartCard, formatNumber, type ColumnLabels } from '../charts/ChartCard'
 import { categoricalPalette } from '../charts/chartTokens'
 import { useChartTheme } from '../charts/useChartTheme'
@@ -651,6 +652,12 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     if (!bounds.isEmpty()) mapRef.current?.fitBounds(bounds, { padding: 40, maxZoom: 13, ...still() })
   }
 
+  // By the visitor's own click, not by a question.
+  const pickRoad = (number: number | null, selected_from: 'list' | 'search') => {
+    chooseRoad(number)
+    if (number !== null) sendEvent('map_select', { place_type: 'road', place_name: String(number), selected_from })
+  }
+
   // The list and the map together, so the numbers can be found on both.
   const listJunctions = () => {
     setRanking('junctions')
@@ -715,6 +722,14 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     label, chosen, open: openRow === label, onToggle: () => setOpenRow(openRow === label ? null : label),
   })
 
+  // For the buttons and lists of filters. A question also changes the filters, and must not be counted here.
+  const filter = (name: 'view' | 'who' | 'severity' | 'year' | 'month', value: string | number | null) => {
+    if (value === (name === 'view' ? view : filters[name])) return
+    if (name === 'view') setView(value as View)
+    else setFilters({ ...filters, [name]: value })
+    sendEvent('map_filter', { filter_name: name, filter_value: String(value ?? 'all') })
+  }
+
   const flyTo = (index: number) => {
     if (!file) return
     const [name, longitude, latitude] = file.junctions[index]
@@ -746,24 +761,24 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
         </button>
         <div id={filtersId} className={`grid gap-[8px] ig-mobile:grid-cols-5 mb-[12px] ${filtersOpen ? '' : 'max-ig-mobile:hidden'}`}>
           <FilterRow {...row('תצוגה', views.filter(({ value }) => value === view))}>
-            <Choice value={view} onChange={setView} options={views} />
+            <Choice value={view} onChange={(value) => filter('view', value)} options={views} />
           </FilterRow>
           <FilterRow {...row('מעורבים', people.filter(({ value }) => value === filters.who))}>
-            <Choice value={filters.who} onChange={(who) => setFilters({ ...filters, who })} options={people} />
+            <Choice value={filters.who} onChange={(who) => filter('who', who)} options={people} />
           </FilterRow>
           <FilterRow {...row('חומרה', severityOptions.filter(({ value }) => value === filters.severity))}>
-            <Choice value={filters.severity} onChange={(severity) => setFilters({ ...filters, severity })} options={severityOptions} />
+            <Choice value={filters.severity} onChange={(severity) => filter('severity', severity)} options={severityOptions} />
             <p className="basis-full text-[13px] leading-[1.5] text-ig-text-muted m-0">{filters.severity === 'accidents' ? severityRule : severityMeaning[filters.severity]}</p>
           </FilterRow>
           <FilterRow {...row('מתי', chosenTime)}>
             <SelectWithIcon icon="year">
-            <select aria-label="שנה" className={selectClass} value={filters.year ?? ''} onChange={(event) => setFilters({ ...filters, year: event.target.value ? Number(event.target.value) : null })}>
+            <select aria-label="שנה" className={selectClass} value={filters.year ?? ''} onChange={(event) => filter('year', event.target.value ? Number(event.target.value) : null)}>
               <option value="">כל השנים</option>
               {years.map((year) => <option key={year} value={year}>{year}</option>)}
             </select>
             </SelectWithIcon>
             <SelectWithIcon icon="month">
-            <select aria-label="חודש" className={selectClass} value={filters.month ?? ''} onChange={(event) => setFilters({ ...filters, month: event.target.value ? Number(event.target.value) : null })}>
+            <select aria-label="חודש" className={selectClass} value={filters.month ?? ''} onChange={(event) => filter('month', event.target.value ? Number(event.target.value) : null)}>
               <option value="">כל החודשים</option>
               {months.map((month, i) => <option key={month} value={i + 1}>{month}</option>)}
             </select>
@@ -772,7 +787,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
           <FilterRow {...row('על המפה', layers.filter(({ on }) => on))} iconsOnly>
             {layers.map(({ label, icon, on, set }) => (
               <label key={label} className="flex items-center gap-[6px] text-[14px] cursor-pointer me-[8px]">
-                <input type="checkbox" checked={on} onChange={(event) => set(event.target.checked)} />
+                <input type="checkbox" checked={on} onChange={(event) => { set(event.target.checked); sendEvent('map_filter', { filter_name: `layer_${icon}`, filter_value: event.target.checked ? 'on' : 'off' }) }} />
                 <FilterIcon name={icon} />
                 {label}
               </label>
@@ -805,7 +820,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
             <div className="relative">
               <div ref={container} dir="ltr" className="h-[680px] max-ig-mobile:h-[500px] overflow-hidden border-2 border-ig-line" />
               <div className="absolute z-10 top-[10px] start-[10px]">
-                <RoadSearch options={roadOptions} value={filters.road} onChange={chooseRoad} />
+                <RoadSearch options={roadOptions} value={filters.road} onChange={(number) => pickRoad(number, 'search')} />
               </div>
             </div>
           )}
@@ -857,7 +872,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
                           type="button"
                           className="w-full flex justify-between gap-[10px] py-[3px] cursor-pointer text-start hover:underline aria-pressed:text-ig-amber-text"
                           aria-pressed={filters.road === number}
-                          onClick={() => chooseRoad(filters.road === number ? null : number)}
+                          onClick={() => pickRoad(filters.road === number ? null : number, 'list')}
                         >
                           <span>כביש {number}</span>
                           <span className="font-semibold">{formatNumber(count)}</span>
@@ -866,7 +881,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
                     ))
                   : ranking === 'regions' ? topRegions.map(({ index, count }) => (
                       <li key={index}>
-                        <button type="button" className="w-full flex justify-between gap-[10px] py-[3px] cursor-pointer text-start hover:underline" onClick={() => showRegion(index)}>
+                        <button type="button" className="w-full flex justify-between gap-[10px] py-[3px] cursor-pointer text-start hover:underline" onClick={() => { showRegion(index); if (file) sendEvent('map_select', { place_type: 'region', place_name: file.regions[index][0], selected_from: 'list' }) }}>
                           <span>{file?.regions[index][0]}</span>
                           <span className="font-semibold">{formatNumber(count)}</span>
                         </button>
@@ -874,7 +889,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
                     ))
                   : listed.map(({ index, count }, rank) => (
                       <li key={index}>
-                        <button type="button" className="w-full flex justify-between gap-[10px] py-[3px] cursor-pointer text-start hover:underline" onClick={() => flyTo(index)}>
+                        <button type="button" className="w-full flex justify-between gap-[10px] py-[3px] cursor-pointer text-start hover:underline" onClick={() => { flyTo(index); if (file) sendEvent('map_select', { place_type: 'junction', place_name: file.junctions[index][0], selected_from: 'list' }) }}>
                           <span>
                             <span className="inline-block min-w-[24px] me-[8px] px-[4px] bg-ig-red text-[#fffaf0] rounded-[4px] text-center text-[12px] font-semibold leading-[1.5]">{rank + 1}</span>
                             {file?.junctions[index][0]} <span className="text-[13px] text-ig-text-muted">{junctionPlace[index]}</span>

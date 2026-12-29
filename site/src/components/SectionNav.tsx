@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react'
+import { sendEvent } from '../analytics'
 import { smoothScrollTo } from '../smoothScroll'
 
 /** Poster inks. Cream text is readable on each of them (contrast of at least 4.7). */
@@ -31,6 +32,16 @@ export function SectionNav({ sections }: { sections: { id: string; label: string
     }
     return () => observer.disconnect()
   }, [sections])
+
+  // Once per visit, and only after a moment there, so sections that were scrolled past are not counted.
+  const counted = useRef(new Set<string>())
+  useEffect(() => {
+    if (!current || counted.current.has(current)) return
+    const timer = setTimeout(() => {
+      if (sendEvent('section_reached', { section: current })) counted.current.add(current)
+    }, 1500)
+    return () => clearTimeout(timer)
+  }, [current])
 
   const jump = (event: MouseEvent, id: string) => {
     const element = document.getElementById(id)

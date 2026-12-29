@@ -17,17 +17,40 @@ export function saveConsent(consent: Consent) {
   localStorage.setItem(STORAGE_KEY, consent)
 }
 
+/**
+ * What visitors do on the page, besides opening it. Never add what someone typed or said, or a value taken from it:
+ * a question can hold anything, also personal details.
+ */
+interface Events {
+  question_asked: { input_method: 'typed' | 'voice' | 'example'; result: 'answered' | 'not_understood' | 'year_not_in_data' }
+  map_filter: { filter_name: string; filter_value: string }
+  /** Picked in a list or in the road search, not by a question. */
+  map_select: { place_type: 'road' | 'junction' | 'region'; place_name: string; selected_from: 'list' | 'search' }
+  section_reached: { section: string }
+  map_guide_open: Record<string, never>
+  theme_change: { theme: string }
+  accessibility_open: Record<string, never>
+}
+
 let started = false
+
+// Google's script expects the arguments object itself, not an array.
+function gtag(..._args: unknown[]) {
+  const page = window as unknown as { dataLayer?: unknown[] }
+  page.dataLayer = page.dataLayer ?? []
+  page.dataLayer.push(arguments)
+}
+
+/** Sends nothing before the visitor agrees, or after a change of mind. Tells whether it was sent. */
+export function sendEvent<Name extends keyof Events>(name: Name, ...[details]: Events[Name] extends Record<string, never> ? [] : [Events[Name]]) {
+  if (!started || readConsent() !== 'granted') return false
+  gtag('event', name, details ?? {})
+  return true
+}
 
 export function startAnalytics() {
   if (started || !analyticsAvailable || readConsent() !== 'granted') return
   started = true
-  const page = window as unknown as { dataLayer: unknown[] }
-  page.dataLayer = page.dataLayer ?? []
-  // Google's script expects the arguments object itself, not an array.
-  function gtag(..._args: unknown[]) {
-    page.dataLayer.push(arguments)
-  }
   gtag('js', new Date())
   gtag('config', MEASUREMENT_ID, { allow_google_signals: false, allow_ad_personalization_signals: false })
   const script = document.createElement('script')

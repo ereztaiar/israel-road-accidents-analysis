@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { sendEvent } from '../../analytics'
 import { applySettings, defaults, loadSettings, type AccessibilitySettings } from './settings'
 
 const sizes = [
@@ -35,7 +36,7 @@ export function AccessibilityMenu() {
         title="נגישות"
         aria-haspopup="dialog"
         className="flex items-center justify-center w-[48px] h-[48px] rounded-full border border-ig-border bg-ig-line text-ig-panel cursor-pointer shadow-[0_4px_16px_rgba(0,0,0,0.25)] max-ig-mobile:w-[44px] max-ig-mobile:h-[44px]"
-        onClick={() => dialog.current?.showModal()}
+        onClick={() => { dialog.current?.showModal(); sendEvent('accessibility_open') }}
       >
         <svg className="w-[26px] h-[26px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <circle cx="12" cy="4.500" r="1.700" fill="currentColor" stroke="none" />

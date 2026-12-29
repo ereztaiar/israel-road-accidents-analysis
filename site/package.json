@@ -9,7 +9,7 @@
     "prebuild": "node scripts/generate-chart-data.mjs",
     "build": "tsc -b && vite build && node scripts/prerender.mjs",
     "preview": "vite preview",
-    "test": "node scripts/test-ask.mjs"
+    "test": "node scripts/test-ask.mjs && node scripts/test-analytics.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans-hebrew": "^6.0.0",

@@ -23,7 +23,7 @@ export function ConsentNotice() {
       <button type="button" className="block mt-[14px] text-[15px] text-ig-mono-accent underline cursor-pointer" onClick={() => setOpen(true)}>
         הגדרות עוגיות
       </button>
-      <p className="mt-[6px] mb-0 text-[13px] text-ig-text-muted">השימוש באתר נמדד עם Google Analytics, ורק אחרי הסכמה.</p>
+      <p className="mt-[6px] mb-0 text-[13px] text-ig-text-muted">השימוש באתר, כמו כניסות וסינון המפה, נמדד עם Google Analytics ורק אחרי הסכמה. תוכן השאלות לא נשלח ל-Google Analytics.</p>
       {open && (
         <section
           aria-label="עוגיות"

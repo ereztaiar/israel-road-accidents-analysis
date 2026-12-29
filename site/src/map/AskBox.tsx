@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { sendEvent } from '../analytics'
 import { formatNumber } from '../charts/ChartCard'
 import type { AccidentFile, Localities } from './accidents'
 import { countAnswer, months, parseQuestion, type Answer, type Question } from './ask'
@@ -48,13 +49,18 @@ export function AskBox({ file, localities, onAnswer, onClear }: AskBoxProps) {
   const [reply, setReply] = useState<Reply | null>(null)
   const ready = file !== null && localities !== null
 
-  const ask = (asked: string) => {
+  const ask = (asked: string, input_method: 'typed' | 'voice' | 'example') => {
     if (!file || !localities || !asked.trim()) return
     const question = parseQuestion(asked, localities, file.regions)
-    if (!question) return setReply({ error: `לא הבנתי את השאלה. ${help}` })
+    if (!question) {
+      sendEvent('question_asked', { input_method, result: 'not_understood' })
+      return setReply({ error: `לא הבנתי את השאלה. ${help}` })
+    }
     if (question.year !== null && (question.year < file.firstYear || question.year > file.lastYear)) {
+      sendEvent('question_asked', { input_method, result: 'year_not_in_data' })
       return setReply({ error: `יש נתונים רק לשנים ${file.firstYear}–${file.lastYear}.` })
     }
+    sendEvent('question_asked', { input_method, result: 'answered' })
     setReply({ question, answer: countAnswer(file, localities, question) })
     onAnswer(question)
   }
@@ -62,7 +68,7 @@ export function AskBox({ file, localities, onAnswer, onClear }: AskBoxProps) {
   const speech = useSpeech(
     (heard, final) => {
       setText(heard)
-      if (final) ask(heard)
+      if (final) ask(heard, 'voice')
     },
     (error) => setReply({ error }),
   )
@@ -78,7 +84,7 @@ export function AskBox({ file, localities, onAnswer, onClear }: AskBoxProps) {
   const submit = (event: FormEvent) => {
     event.preventDefault()
     speech.cancel()
-    ask(text)
+    ask(text, 'typed')
   }
 
   return (
@@ -117,7 +123,7 @@ export function AskBox({ file, localities, onAnswer, onClear }: AskBoxProps) {
       </form>
       <div className="flex flex-wrap gap-x-[16px] gap-y-[4px] mt-[8px] text-[14px]">
         {examples.map((example, index) => (
-          <button key={example} type="button" className={`text-ig-mono-accent underline cursor-pointer text-start ${index > 0 ? 'max-ig-mobile:hidden' : ''}`} onClick={() => { setText(example); ask(example) }}>
+          <button key={example} type="button" className={`text-ig-mono-accent underline cursor-pointer text-start ${index > 0 ? 'max-ig-mobile:hidden' : ''}`} onClick={() => { setText(example); ask(example, 'example') }}>
             {example}
           </button>
         ))}

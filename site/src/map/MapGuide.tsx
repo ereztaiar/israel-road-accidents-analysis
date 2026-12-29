@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
+import { sendEvent } from '../analytics'
 import { useChartTheme } from '../charts/useChartTheme'
 import { voiceAvailable } from './useSpeech'
 
@@ -73,6 +74,7 @@ export function MapGuide() {
     setIndex(0)
     setOpened(true)
     dialog.current?.showModal()
+    sendEvent('map_guide_open')
   }
 
   // The page runs from right to left, so the left arrow goes forward.

@@ -59,7 +59,7 @@ For a new year: add its data and dictionary links to `config/sources.json`, set 
 | `run_pipeline.py` | Runs the notebooks in order. Executed copies go to `runs/` |
 | `check_new_data.py` | Checks data.gov.il for new files. See above |
 | `publish_site.py` | Builds the site and publishes it on GitHub Pages. See above |
-| `site/` | React + Vite site. It counts visits with Google Analytics only on the published address, and only after the visitor agrees |
+| `site/` | React + Vite site. It counts visits with Google Analytics only on the published address, and only after the visitor agrees. The events are listed in `site/src/analytics.ts`; the text of a question is never sent |
 
 `data/` and `runs/` are gitignored and can be rebuilt. `chart_data/` is in git, because the published site is built from it.
 
