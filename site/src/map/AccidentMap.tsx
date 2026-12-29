@@ -808,7 +808,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
           </FilterRow>
         </div>
         {/* On a phone, only with the open filters or when there is something to reset. */}
-        <div className={`flex flex-wrap gap-[8px] mb-[18px] ${filtersOpen || changed.length > 0 || filters.place || filters.road || pointLinks ? '' : 'max-ig-mobile:hidden'}`}>
+        <div className={`flex flex-wrap gap-[8px] mb-[18px] ${filtersOpen || changed.length > 0 || filters.place || filters.road ? '' : 'max-ig-mobile:hidden'}`}>
           <button type="button" className={buttonClass} onClick={showCountry}>
             <FilterIcon name="country" />
             חזרה לכל הארץ
@@ -817,11 +817,6 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
             <FilterIcon name="reset" />
             איפוס הכול
           </button>
-          <button type="button" className={buttonClass} aria-pressed={pointLinks} onClick={() => setPointLinks(!pointLinks)}>
-            <FilterIcon name="pin" />
-            Google Maps ו-Street View
-          </button>
-          {pointLinks && <p className="self-center m-0 text-[14px] text-ig-text-muted" role="status">לחצו על המפה, והקישורים ייפתחו ליד התאונה הקרובה ביותר.</p>}
           {filters.place && (
             <button type="button" className={buttonClass} aria-label={`הסרת הסינון: ${filters.place.name}`} onClick={() => setFilters({ ...filters, place: null })}>
               <FilterIcon name={filters.place.kind === 'city' ? 'cities' : 'regions'} />
@@ -839,6 +834,14 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
               <div ref={container} dir="ltr" className="h-[680px] max-ig-mobile:h-[500px] overflow-hidden border-2 border-ig-line" />
               <div className="absolute z-10 top-[10px] start-[10px]">
                 <RoadSearch options={roadOptions} value={filters.road} onChange={(number) => pickRoad(number, 'search')} />
+              </div>
+              <div className="flex flex-wrap items-center gap-[8px] mt-[12px]">
+                <button type="button" className={buttonClass} aria-pressed={pointLinks} onClick={() => setPointLinks(!pointLinks)}>
+                  <FilterIcon name="pin" />
+                  Google Maps ו-Street View
+                </button>
+                {/* Its place is kept on a phone, so the button doesn't move what is below it. */}
+                <p className="m-0 text-[14px] text-ig-text-muted max-ig-mobile:min-h-[52px]" role="status">{pointLinks && 'לחצו על המפה, והקישורים ייפתחו ליד התאונה הקרובה ביותר.'}</p>
               </div>
             </div>
           )}

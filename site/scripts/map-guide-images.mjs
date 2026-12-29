@@ -105,21 +105,17 @@ const drawPointer = (x, y, phone) => {
 }
 
 const mapPart = "() => [document.querySelector('.maplibregl-map').parentElement.parentElement]"
-const mapOnly = "() => [document.querySelector('.maplibregl-map').parentElement]"
+const mapOnly = "() => [document.querySelector('.maplibregl-map')]" // without the button below it
 
 /** The busiest junction, with the links to Google Maps and Street View open. */
 async function takeLinks(page, look, suffix) {
   await load(page, look)
-  await page.run(async (isPhone) => {
-    const pause = () => new Promise((resolve) => setTimeout(resolve, 300))
-    if (isPhone) button('סינון ותצוגה').click()
-    await pause()
+  await page.run(async () => {
     button('Google Maps').click()
-    if (isPhone) button('סינון ותצוגה').click()
     button('צמתים').click()
-    await pause()
+    await new Promise((resolve) => setTimeout(resolve, 300))
     document.querySelector('#map ol button').click()
-  }, look.phone)
+  })
   await wait(2500)
   const [x, y] = await page.run(() => {
     const box = document.querySelector('.maplibregl-canvas').getBoundingClientRect()
@@ -132,7 +128,7 @@ async function takeLinks(page, look, suffix) {
   await page.run(() => document.activeElement.blur())
   await page.run(drawPointer, x, y, look.phone)
   await wait(300)
-  await shoot(page, `links-${suffix}`, `() => [button('Google Maps'), ...(${look.phone ? mapOnly : mapPart})()]`, look.phone ? [0, 0.72] : [0, 0.6])
+  await shoot(page, `links-${suffix}`, "() => [document.querySelector('.maplibregl-map'), document.querySelector('.maplibregl-map').parentElement.lastElementChild]", look.phone ? [0.22, 1] : [0.28, 1])
 }
 
 async function takeAll(page, look) {
