@@ -170,7 +170,7 @@ async function takeFilter(page, look, suffix) {
   await page.run(() => button('חומרה').click())
   await wait(300)
   await page.run(() => button('קטלניות').click())
-  await wait(1800) // the panel has opened, and the map has its new size
+  await wait(2800) // the panel has opened, and the map has its new size
   await shoot(page, `filter-${suffix}`, phone
     ? "() => [button('סינון ותצוגה'), button('על המפה')]"
     : "() => [document.querySelector('.maplibregl-map').parentElement.parentElement.parentElement]")

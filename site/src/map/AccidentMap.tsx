@@ -29,7 +29,7 @@ const ISRAEL = new LngLatBounds([34.2, 29.45], [35.95, 33.35])
 const LIMITS = new LngLatBounds([32.2, 28.4], [38, 34.4])
 // The filters beside the map: the panel, and the tab that is in the margin while they are closed.
 const PANEL_WIDTH = 236 + 27
-const PANEL_TIME = 1600
+const PANEL_TIME = 2500
 const PANEL_SPARE = 14 // the bounce takes the map a little past its full width
 const ISRAEL_CENTER = new MercatorCoordinate(
   (MercatorCoordinate.fromLngLat(ISRAEL.getSouthWest()).x + MercatorCoordinate.fromLngLat(ISRAEL.getNorthEast()).x) / 2,
@@ -844,7 +844,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
             <div>
               <div className="flex max-[1199.98px]:block">
                 {/* Beside the map it slides open, and the map gets narrower. Otherwise it opens above the map. */}
-                <div id={filtersId} inert={!filtersOpen} className={`min-[1200px]:flex-none min-[1200px]:h-[680px] min-[1200px]:overflow-x-hidden min-[1200px]:overflow-y-auto min-[1200px]:transition-[width] duration-1600 ease-out-elastic motion-reduce:transition-none ${filtersOpen ? 'min-[1200px]:w-[236px]' : 'min-[1200px]:w-0 max-[1199.98px]:hidden'}`}>
+                <div id={filtersId} inert={!filtersOpen} className={`min-[1200px]:flex-none min-[1200px]:h-[680px] min-[1200px]:overflow-x-hidden min-[1200px]:overflow-y-auto min-[1200px]:transition-[width] duration-2500 ease-out-back motion-reduce:transition-none ${filtersOpen ? 'min-[1200px]:w-[236px]' : 'min-[1200px]:w-0 max-[1199.98px]:hidden'}`}>
                   <div className="filter-boxes grid gap-[8px] min-[1200px]:w-[228px] max-[1199.98px]:mb-[12px]">
                 <FilterRow {...row('תצוגה', views.filter(({ value }) => value === view))}>
                   <Choice value={view} onChange={(value) => filter('view', value)} options={views} />
@@ -885,7 +885,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
                 {/* Closed, it is in the margin of the card, so the map keeps its full width. */}
                 <button
                   type="button"
-                  className={`max-[1199.98px]:hidden flex-none self-start flex items-center gap-[8px] w-[27px] h-[156px] mt-[24px] justify-center [writing-mode:vertical-rl] rounded-r-[10px] bg-ig-line text-ig-panel text-[15px] font-semibold whitespace-nowrap cursor-pointer transition-[margin] duration-1600 ease-out-elastic motion-reduce:transition-none ${filtersOpen ? '' : 'mr-[-27px]'}`}
+                  className={`max-[1199.98px]:hidden flex-none self-start flex items-center gap-[8px] w-[27px] h-[156px] mt-[24px] justify-center [writing-mode:vertical-rl] rounded-r-[10px] bg-ig-line text-ig-panel text-[15px] font-semibold whitespace-nowrap cursor-pointer transition-[margin] duration-2500 ease-out-back motion-reduce:transition-none ${filtersOpen ? '' : 'mr-[-27px]'}`}
                   aria-expanded={filtersOpen}
                   aria-controls={filtersId}
                   onClick={toggleFilters}
