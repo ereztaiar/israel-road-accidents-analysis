@@ -19,6 +19,7 @@ import { addPointLinks } from './pointLinks'
 import { wantsNoMotion } from '../components/Accessibility/settings'
 import { severityMeaning, severityRule } from '../severity'
 import { MapGuide } from './MapGuide'
+import { MissingNote } from './MissingNote'
 import { RoadSearch } from './RoadSearch'
 
 // Vite moves the library, so it can't find its own worker file.
@@ -835,7 +836,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
           )}
         </div>
 
-        <div className="grid grid-cols-[minmax(0,1fr)_280px] gap-[28px] max-ig-mobile:grid-cols-1">
+        <div className="grid grid-cols-[minmax(0,1fr)_280px] grid-rows-[auto_1fr] gap-x-[28px] gap-y-[18px] max-ig-mobile:grid-cols-1 max-ig-mobile:grid-rows-none max-ig-mobile:gap-y-[28px]">
           {failed ? (
             <p>המפה לא נטענה. המספרים מופיעים בטבלה.</p>
           ) : (
@@ -860,7 +861,8 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
               </div>
             </div>
           )}
-          <div className="text-[15px]">
+          {/* Beside both the map and the note below it. */}
+          <div className="text-[15px] ig-mobile:row-span-2">
             <div className="text-[14px] text-ig-text-muted">בסינון הנוכחי</div>
             <div className="relative flex items-center gap-[4px]">
               <span className="font-poster text-[34px] leading-[1.3] text-ig-line">{formatNumber(result?.total[filters.severity])}</span>
@@ -959,6 +961,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
               </p>
             )}
           </div>
+          {file && localities && <MissingNote list={localities.misplaced} shown={file.month.length} recorded={recorded} className="self-start ig-mobile:col-start-1 ig-mobile:row-start-2" />}
         </div>
       </div>
     </ChartCard>

@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 
 from common.kaggle_export import LICENSE_URL, LOCALITIES, SOURCE_URL
-from common.map_layers import on_map
+from common.map_layers import list_misplaced, on_map
 
 OUT_DIR = Path("chart_data")
 SITE_URL = "https://ereztaiar.github.io/israel-road-accidents-analysis/"
@@ -36,13 +36,17 @@ def count_roads(table):
 
 
 def write_localities(table):
-    """The locality of each accident, for the question box: positions match map_accidents.json, which has only the accidents on the map."""
+    """The locality of each accident, for the question box: positions match map_accidents.json, which has only the accidents on the map.
+
+    Also the accidents that were left out because of a wrong location, for the note below the map.
+    """
     hebrew = pd.read_csv(LOCALITIES, encoding="utf-8", dtype=str)
     names = dict(zip(hebrew["סמל_ישוב"].astype(int), hebrew["שם_ישוב"].str.strip()))
     codes = on_map(table)["locality_code"]
     known = [code for code in codes.value_counts().index if code in names]  # most accidents first
     position = {code: i for i, code in enumerate(known)}
     data = {"names": [names[code] for code in known], "locality": [position.get(code, -1) for code in codes]}
+    data["misplaced"] = [[names[row["locality_code"]], names[row["near"]], row["months"]] for row in list_misplaced(table)]
     (OUT_DIR / "map_localities.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 

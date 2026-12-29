@@ -20,6 +20,7 @@ export interface AccidentFile {
 export interface Localities {
   names: string[] // most accidents first
   locality: number[] // per accident, as in AccidentFile. -1 = outside localities
+  misplaced: [city: string, near: string, months: string[]][] // not on the map, because the location is far from the city. Months such as 2020-09
 }
 
 export type Severity = 'accidents' | 'fatal' | 'severe' | 'light'

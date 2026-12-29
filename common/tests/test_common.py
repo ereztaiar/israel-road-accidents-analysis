@@ -161,6 +161,8 @@ def test_accidents_far_from_their_city_are_not_on_the_map(tmp_path):
     names = pd.DataFrame({"name": ["named"], "geometry": [shapely.points(219550, 626500)]})
     data = write_accidents(add_regions(df, two_regions()), two_regions(), find_junctions(df, names), tmp_path / "map.json")
     assert data["misplaced"] == 1 and len(data["month"]) == 8
+    df.loc[0, "locality_code"] = 8
+    assert map_layers.list_misplaced(df) == [{"locality_code": 7, "near": 7, "months": ["2020-01"]}]
 
 
 def test_accidents_file(tmp_path):

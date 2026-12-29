@@ -225,6 +225,22 @@ def on_map(df, max_distance=12_000):
     return df[(df["locality_code"] <= 0) | (distance <= max_distance)]  # 0 = outside localities
 
 
+def list_misplaced(df):
+    """One row per wrong location: locality_code, near (the locality of the closest accident that is on the map) and months.
+
+    months are texts such as 2020-09, one per accident. Most accidents first.
+    """
+    good = on_map(df)
+    wrong = df[df["x"].notna() & ~df.index.isin(good.index)]
+    cities = good[good["locality_code"] > 0]
+    rows = []
+    for (code, x, y), group in wrong.groupby(["locality_code", "x", "y"]):
+        near = cities["locality_code"].loc[np.hypot(cities["x"] - x, cities["y"] - y).idxmin()]
+        months = sorted(f"{year}-{month:02}" for year, month in zip(group["year"], group["month"]))
+        rows.append({"locality_code": int(code), "near": int(near), "months": months})
+    return sorted(rows, key=lambda row: (-len(row["months"]), row["months"]))
+
+
 def find_junctions(df, names, max_distance=100, same_junction=500):
     """One row per spot with accidents at a junction: x, y, name, junction, junction_x and junction_y.
 
