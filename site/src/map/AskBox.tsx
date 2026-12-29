@@ -98,7 +98,8 @@ export function AskBox({ file, localities, onAnswer, onClear }: AskBoxProps) {
       onKeyDown={(event) => { if (event.key === 'Escape') setHelpOpen(false) }}
     >
       <div className="relative flex-[1_1_250px] min-w-0 max-ig-mobile:basis-full">
-      <form onSubmit={submit} className="flex gap-[8px]">
+      {/* With the tab beside the map, the box is as wide as the map, and the two buttons as wide as the numbers beside it. */}
+      <form onSubmit={submit} className="flex gap-[8px] min-[1200px]:gap-[28px]">
         <div className="relative flex-1 min-w-0">
           <input
             type="text"
@@ -131,11 +132,11 @@ export function AskBox({ file, localities, onAnswer, onClear }: AskBoxProps) {
           </button>
           )}
         </div>
-        <button type="submit" disabled={!ready} className="ticket-small bg-ig-red text-[#fffaf0] text-[16px] px-[20px] min-h-[46px] cursor-pointer disabled:opacity-60">שאלו</button>
+        <button type="submit" disabled={!ready} className="ticket-small bg-ig-red text-[#fffaf0] text-[16px] px-[20px] min-[1200px]:px-0 min-[1200px]:w-[82px] min-h-[46px] cursor-pointer disabled:opacity-60">שאלו</button>
       </form>
       {/* Over the map, so opening it doesn't move the page. Pressing it keeps the box in focus, or it would close before the click. */}
       {((helpOpen && !reply) || speech.listening) && (
-        <div className="absolute z-20 top-[calc(100%+6px)] inset-x-0 grid justify-items-start gap-[8px] px-[14px] py-[12px] bg-ig-panel border-[1.5px] border-ig-line shadow-[4px_4px_0_var(--ig-border)] text-[14px]" onMouseDown={(event) => event.preventDefault()}>
+        <div className="absolute z-20 top-[calc(100%+6px)] inset-x-0 min-[1200px]:end-[110px] grid justify-items-start gap-[8px] px-[14px] py-[12px] bg-ig-panel border-[1.5px] border-ig-line shadow-[4px_4px_0_var(--ig-border)] text-[14px]" onMouseDown={(event) => event.preventDefault()}>
           {examples.map((example) => (
             <button key={example} type="button" className="text-ig-mono-accent underline cursor-pointer text-start" onClick={() => { speech.cancel(); setText(example); ask(example, 'example') }}>
               {example}

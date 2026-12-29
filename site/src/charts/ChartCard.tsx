@@ -29,12 +29,13 @@ interface ChartCardProps {
   labels: ColumnLabels
   /** What the chart shows and how to read it, one line each. */
   takeaways?: string[]
+  className?: string
   children: ReactNode
 }
 
-export function ChartCard({ entry, labels, takeaways, children }: ChartCardProps) {
+export function ChartCard({ entry, labels, takeaways, className = '', children }: ChartCardProps) {
   return (
-    <div className="bg-ig-panel ticket px-[26px] py-[22px] h-full min-w-0">
+    <div className={`bg-ig-panel ticket px-[26px] py-[22px] h-full min-w-0 ${className}`}>
       {entry.title && <h3 className="font-poster font-normal text-[20px] leading-[1.3] text-ig-text mt-0 mb-[8px]">{entry.title}</h3>}
       <p className="text-[14px] text-ig-text-muted leading-[1.45] whitespace-pre-line mt-0 mb-[20px]">{withBold(sentencePerLine(entry.explanation))}</p>
       <div dir="ltr">{children}</div>

@@ -92,7 +92,7 @@ export function MapGuide() {
 
   return (
     <>
-      <button type="button" aria-label="עזרה: איך משתמשים במפה?" className="flex-none inline-flex items-center gap-[7px] min-h-[46px] px-[12px] ticket-small bg-ig-line text-ig-panel text-[14px] font-semibold cursor-pointer" onClick={show}>
+      <button type="button" aria-label="עזרה: איך משתמשים במפה?" className="flex-none min-[1200px]:w-[190px] inline-flex items-center justify-center gap-[7px] min-h-[46px] px-[12px] ticket-small bg-ig-line text-ig-panel text-[14px] font-semibold cursor-pointer" onClick={show}>
         <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="9.500" />
           <path d="M9.200 9.300a2.900 2.900 0 1 1 4.300 2.600c-.9.500-1.500 1.100-1.500 2.100M12 17.200v.1" />

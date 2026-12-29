@@ -643,7 +643,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     setFiltersOpen(!filtersOpen)
     // The whole country gets a new size when the map has its new width. A closer view stays as it is.
     const view = mapRef.current?.getBounds()
-    if (view?.contains(ISRAEL.getSouthWest()) && view.contains(ISRAEL.getNorthEast())) setTimeout(showCountry, 320)
+    if (view?.contains(ISRAEL.getSouthWest()) && view.contains(ISRAEL.getNorthEast())) setTimeout(showCountry, wantsNoMotion() ? 50 : 720)
   }
 
   // Everything as it was when the page opened.
@@ -775,7 +775,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
   }
 
   return (
-    <ChartCard entry={table} labels={labels}>
+    <ChartCard entry={table} labels={labels} className="min-[1200px]:pr-[38px]">{/* room for the tab beside the map */}
       <div dir="rtl">
         <div className="flex flex-wrap items-start gap-[8px] mb-[12px]">
           <AskBox key={askKey} file={file} localities={localities} onAnswer={showQuestion} onClear={clearQuestion} />
@@ -799,7 +799,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
             <div>
               <div className="flex max-[1199.98px]:block">
                 {/* Beside the map it slides open, and the map gets narrower. Otherwise it opens above the map. */}
-                <div id={filtersId} inert={!filtersOpen} className={`min-[1200px]:flex-none min-[1200px]:h-[680px] min-[1200px]:overflow-x-hidden min-[1200px]:overflow-y-auto min-[1200px]:transition-[width] duration-300 motion-reduce:transition-none ${filtersOpen ? 'min-[1200px]:w-[236px]' : 'min-[1200px]:w-0 max-[1199.98px]:hidden'}`}>
+                <div id={filtersId} inert={!filtersOpen} className={`min-[1200px]:flex-none min-[1200px]:h-[680px] min-[1200px]:overflow-x-hidden min-[1200px]:overflow-y-auto min-[1200px]:transition-[width] duration-700 ease-in-elastic motion-reduce:transition-none ${filtersOpen ? 'min-[1200px]:w-[236px]' : 'min-[1200px]:w-0 max-[1199.98px]:hidden'}`}>
                   <div className="grid gap-[8px] min-[1200px]:w-[228px] max-[1199.98px]:mb-[12px]">
                 <FilterRow {...row('תצוגה', views.filter(({ value }) => value === view))}>
                   <Choice value={view} onChange={(value) => filter('view', value)} options={views} />
@@ -840,7 +840,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
                 {/* Closed, it is in the margin of the card, so the map keeps its full width. */}
                 <button
                   type="button"
-                  className={`max-[1199.98px]:hidden flex-none self-start flex items-center gap-[8px] w-[27px] h-[156px] mt-[24px] justify-center [writing-mode:vertical-rl] rounded-r-[10px] bg-ig-line text-ig-panel text-[15px] font-semibold whitespace-nowrap cursor-pointer transition-[margin] duration-300 motion-reduce:transition-none ${filtersOpen ? '' : 'mr-[-27px]'}`}
+                  className={`max-[1199.98px]:hidden flex-none self-start flex items-center gap-[8px] w-[27px] h-[156px] mt-[24px] justify-center [writing-mode:vertical-rl] rounded-r-[10px] bg-ig-line text-ig-panel text-[15px] font-semibold whitespace-nowrap cursor-pointer transition-[margin] duration-700 ease-in-elastic motion-reduce:transition-none ${filtersOpen ? '' : 'mr-[-27px]'}`}
                   aria-expanded={filtersOpen}
                   aria-controls={filtersId}
                   onClick={toggleFilters}
