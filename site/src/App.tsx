@@ -9,6 +9,8 @@ import { ProfileLinks } from './components/ProfileLinks'
 import { AccessibilityMenu } from './components/Accessibility/AccessibilityMenu'
 import { Reveal } from './components/Reveal'
 import { SectionNav } from './components/SectionNav'
+import { SeverityMeanings } from './components/SeverityMeanings'
+import { severitySource } from './severity'
 import { keepTogether, sentencePerLine } from './lineBreaks'
 import { ThemeToggle } from './components/ThemeToggle'
 import { AccidentMap } from './map/AccidentMap'
@@ -115,7 +117,7 @@ interface Note { title: string; text: string }
 const dataNotes: Note[] = [
   { title: 'תאונות, לא אנשים', text: peopleNote.slice(peopleNote.indexOf('.') + 2) },
   { title: 'רק תאונות שדווחו', text: 'הקובץ כולל רק תאונות שדווחו למשטרה ונחקרו. לפי הלמ"ס, שינויים בקריטריונים של המשטרה לפתיחת תיקים משפיעים על ההשוואה בין שנים.' },
-  { title: 'חומרת התאונה', text: 'נקבעת משילוב של נתוני המשטרה ובתי החולים.' },
+  { title: 'חומרת התאונה', text: 'נקבעת משילוב של נתוני המשטרה ובתי החולים. פצוע קשה הוא מי שאושפז וחומרת פציעתו 3 עד 6 במדד הרפואי MAIS. מי שמופיע רק ברישומי המשטרה מסווג לפיהם: פצוע קשה הוא מי שאושפז 24 שעות או יותר, שלא להשגחה בלבד. מי שמת יותר מ-30 יום אחרי התאונה נספר כפצוע קשה.' },
   { title: 'לא מדד לסיכון', text: 'הנתונים אינם מותאמים לגודל האוכלוסייה או לנפח התנועה, ולכן אי אפשר להסיק מהם איזה אזור מסוכן יותר.' },
 ]
 
@@ -130,6 +132,7 @@ const mapNotes: Note[] = [
 
 const sources: { label: string; name: string; href?: string }[] = [
   { label: 'תאונות', name: 'הלמ"ס, data.gov.il', href: 'https://data.gov.il/he/datasets/lamas/2023-puf' },
+  { label: 'הגדרות החומרה', name: 'הלמ"ס, תאונות דרכים עם נפגעים 2022 (PDF)', href: severitySource },
   { label: 'גבולות המרחבים', name: 'משטרת ישראל', href: 'https://data.gov.il/he/datasets/israel-police/police_boundaries' },
   { label: 'כבישים וצמתים', name: 'משרד התחבורה', href: 'https://data.gov.il/he/datasets/ministry_of_transport/roadnumbers' },
   { label: 'אוכלוסייה', name: 'רשות האוכלוסין וההגירה, data.gov.il' },
@@ -198,6 +201,7 @@ export default function App() {
           ))}
         </div>
         <p className="whitespace-pre-line text-[15px] text-ig-body leading-[1.6] max-w-[760px] mt-[26px] mb-0 mx-auto">{sentencePerLine(peopleNote)}</p>
+        <SeverityMeanings />
       </header>
       <SectionNav sections={pageSections} />
 
@@ -257,7 +261,7 @@ export default function App() {
           <Reveal delay={120}><NotesCard title="על המפה" notes={mapNotes} /></Reveal>
         </div>
         <h3 className="font-poster font-normal text-[20px] leading-[1.3] text-ig-text mt-[36px] mb-[14px]">מקורות</h3>
-        <dl className="m-0 grid grid-cols-4 gap-x-[20px] gap-y-[14px] border-t-[1.5px] border-ig-line pt-[14px] max-ig-mobile:grid-cols-1">
+        <dl className="m-0 grid grid-cols-5 gap-x-[20px] gap-y-[14px] border-t-[1.5px] border-ig-line pt-[14px] max-ig-mobile:grid-cols-1">
           {sources.map(({ label, name, href }) => (
             <div key={label}>
               <dt className="text-[13px] text-ig-text-muted">{label}</dt>

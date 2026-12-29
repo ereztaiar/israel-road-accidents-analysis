@@ -15,6 +15,7 @@ import { FilterIcon, type FilterIconName } from './FilterIcon'
 import { findHotspots } from './hotspots'
 import { addLabels } from './labels'
 import { wantsNoMotion } from '../components/Accessibility/settings'
+import { severityMeaning, severityRule } from '../severity'
 import { MapGuide } from './MapGuide'
 import { RoadSearch } from './RoadSearch'
 
@@ -738,6 +739,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
           </FilterRow>
           <FilterRow {...row('חומרה', severityOptions.filter(({ value }) => value === filters.severity))}>
             <Choice value={filters.severity} onChange={(severity) => setFilters({ ...filters, severity })} options={severityOptions} />
+            <p className="basis-full text-[13px] leading-[1.5] text-ig-text-muted m-0">{filters.severity === 'accidents' ? severityRule : severityMeaning[filters.severity]}</p>
           </FilterRow>
           <FilterRow {...row('מתי', chosenTime)}>
             <SelectWithIcon icon="year">
