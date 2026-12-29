@@ -228,7 +228,6 @@ interface AccidentMapProps {
 export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
   const container = useRef<HTMLDivElement>(null)
   const filtersId = useId()
-  const filtersButton = useRef<HTMLButtonElement>(null)
   const mapRef = useRef<MapLibre | null>(null)
   const closePointLinks = useRef<(() => void) | null>(null)
   const theme = useChartTheme()
@@ -651,7 +650,6 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     setShowRoads(false)
     setShowJunctions(false)
     setPointLinks(false)
-    filtersButton.current?.focus() // the reset button is about to disappear
     setHovered(null)
     mapRef.current?.setFilter('selected-region', ['==', ['get', 'police_region'], ''])
     showCountry()
@@ -746,7 +744,6 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     ...severityOptions.filter(({ value }) => value === filters.severity && value !== 'accidents'),
     ...(filters.year || filters.month ? chosenTime : []),
   ]
-  const canReset = changed.length > 0 || filters.place !== null || filters.road !== null || ranking !== 'roads' || !showCities || !showRoutes || showRoads || showJunctions
   const row = (label: string, chosen: Chosen[]) => ({
     label, chosen, open: openRow === label, onToggle: () => setOpenRow(openRow === label ? null : label),
   })
@@ -775,7 +772,6 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
         <button
           type="button"
           className="flex max-ig-mobile:flex-[1_1_180px] min-h-[46px] items-center gap-[8px] px-[12px] py-[6px] text-[15px] text-start cursor-pointer border-[1.5px] border-ig-line bg-ig-bg"
-          ref={filtersButton}
           aria-expanded={filtersOpen}
           aria-controls={filtersId}
           onClick={() => setFiltersOpen(!filtersOpen)}
@@ -785,26 +781,20 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
           {changed.map(({ icon, label }) => (
             <span key={icon} className="inline-flex items-center gap-[6px] h-[28px] px-[6px] border-[1.5px] border-ig-border text-[13px] whitespace-nowrap" title={label}>
               <FilterIcon name={icon} />
-              {/* There is room in the row for one name. */}
-              <span className={changed.length > 1 ? 'sr-only' : ''}>{label}</span>
+              {/* There is room in the row for one name, and on a phone for none. */}
+              <span className={changed.length > 1 ? 'sr-only' : 'max-ig-mobile:sr-only'}>{label}</span>
             </span>
           ))}
           </span>
           <Chevron open={filtersOpen} />
         </button>
         <MapGuide />
-        {/* In the same row, so on a computer the map doesn't move when they appear. */}
+        {/* In the same row, so on a computer the map doesn't move when it appears. */}
         {filters.place && (
           <button type="button" className={`${buttonClass} min-h-[46px]`} aria-label={`הסרת הסינון: ${filters.place.name}`} onClick={() => setFilters({ ...filters, place: null })}>
             <FilterIcon name={filters.place.kind === 'city' ? 'cities' : 'regions'} />
             {filters.place.name}
             <span className="text-ig-amber-text" aria-hidden="true">✕</span>
-          </button>
-        )}
-        {canReset && (
-          <button type="button" className={`${buttonClass} min-h-[46px] bg-ig-line text-ig-panel font-semibold`} onClick={reset}>
-            <FilterIcon name="reset" />
-            איפוס הכול
           </button>
         )}
         </div>
@@ -863,6 +853,10 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
                 <button type="button" className={buttonClass} aria-pressed={pointLinks} onClick={() => setPointLinks(!pointLinks)}>
                   <FilterIcon name="pin" />
                   Google Maps ו-Street View
+                </button>
+                <button type="button" className={`${buttonClass} bg-ig-line text-ig-panel font-semibold`} onClick={reset}>
+                  <FilterIcon name="reset" />
+                  איפוס הכול
                 </button>
                 {/* Its place is kept on a phone, so the button doesn't move what is below it. */}
                 <p className="m-0 text-[14px] text-ig-text-muted max-ig-mobile:min-h-[52px]" role="status">{pointLinks && 'לחצו על המפה, והקישורים ייפתחו ליד התאונה הקרובה ביותר.'}</p>
