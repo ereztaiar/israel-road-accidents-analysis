@@ -12,6 +12,13 @@ import '@fontsource/suez-one/latin-400.css'
 import './index.css'
 import './theme.css'
 import App from './App'
+import { links } from './components/ProfileLinks'
+
+// For those who look behind the scenes.
+console.log(
+  `%cתאונות דרכים עם נפגעים בישראל%c\nErez Taiar\n${links.map(({ label, url }) => `${label}: ${url}`).join('\n')}`,
+  'font-size: 20px; font-weight: bold; color: #c0463f', 'font-size: 14px; line-height: 1.7',
+)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

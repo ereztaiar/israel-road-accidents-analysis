@@ -216,6 +216,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
   const container = useRef<HTMLDivElement>(null)
   const filtersId = useId()
   const mapRef = useRef<MapLibre | null>(null)
+  const closePointLinks = useRef<(() => void) | null>(null)
   const theme = useChartTheme()
   const [file, setFile] = useState<AccidentFile | null>(null)
   const [ready, setReady] = useState(false)
@@ -231,13 +232,14 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
   const [showRoutes, setShowRoutes] = useState(true)
   const [showRoads, setShowRoads] = useState(false)
   const [showJunctions, setShowJunctions] = useState(false)
+  const [pointLinks, setPointLinks] = useState(false) // a click on the map offers Google Maps and Street View
   const [filtersOpen, setFiltersOpen] = useState(false) // on a phone, where they are behind one button
   const [openRow, setOpenRow] = useState<string | null>(null) // one row at a time
   const [hovered, setHovered] = useState<Hovered | null>(null)
 
   const result = useMemo(() => (file ? applyFilters(file, localities, filters) : null), [file, localities, filters])
-  const latest = useRef({ file, view, theme, localities, matching: result?.matching ?? [] })
-  latest.current = { file, view, theme, localities, matching: result?.matching ?? [] }
+  const latest = useRef({ file, view, theme, localities, matching: result?.matching ?? [], pointLinks })
+  latest.current = { file, view, theme, localities, matching: result?.matching ?? [], pointLinks }
 
   useEffect(() => {
     const load = (name: string) => fetch(`${base}${name}`).then((response) => response.json())
@@ -338,7 +340,8 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
       const near = map.queryRenderedFeatures([[x - 4, y - 4], [x + 4, y + 4]], { layers: ['junctions', 'cities', 'city-names', 'routes', 'roads'] })
       const region = map.queryRenderedFeatures(event.point, { layers: ['regions'] })[0]
       const name = region ? String(region.properties.police_region) : ''
-      const junction = near.find((feature) => feature.layer.id === 'junctions')
+      // Where small circles overlap a big one, the junction with the most accidents.
+      const [junction] = near.filter((feature) => feature.layer.id === 'junctions').sort((a, b) => a.properties.rank - b.properties.rank)
       const city = near.find((feature) => feature.layer.id.startsWith('cit'))
       const road = near.find((feature) => ['routes', 'roads'].includes(feature.layer.id) && feature.properties.number > 0)
       map.setFilter('selected-region', ['==', ['get', 'police_region'], view === 'regions' ? name : ''])
@@ -363,7 +366,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     }
     map.on('mousemove', describe)
     map.on('click', describe)
-    addPointLinks(map, () => latest.current)
+    closePointLinks.current = addPointLinks(map, () => latest.current)
     return () => {
       mapRef.current = null
       setReady(false)
@@ -528,6 +531,9 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     }
   }, [ready, file, result, view])
 
+  // The open links may be of an accident that the new filters leave out.
+  useEffect(() => closePointLinks.current?.(), [pointLinks, result])
+
   const junctionPlace = useMemo(() => (file ? junctionPlaces(file, localities) : []), [file, localities])
 
   const topJunctions = useMemo(() => {
@@ -627,6 +633,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     setShowRoutes(true)
     setShowRoads(false)
     setShowJunctions(false)
+    setPointLinks(false)
     setHovered(null)
     mapRef.current?.setFilter('selected-region', ['==', ['get', 'police_region'], ''])
     showCountry()
@@ -798,7 +805,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
           </FilterRow>
         </div>
         {/* On a phone, only with the open filters or when there is something to reset. */}
-        <div className={`flex flex-wrap gap-[8px] mb-[18px] ${filtersOpen || changed.length > 0 || filters.place || filters.road ? '' : 'max-ig-mobile:hidden'}`}>
+        <div className={`flex flex-wrap gap-[8px] mb-[18px] ${filtersOpen || changed.length > 0 || filters.place || filters.road || pointLinks ? '' : 'max-ig-mobile:hidden'}`}>
           <button type="button" className={buttonClass} onClick={showCountry}>
             <FilterIcon name="country" />
             חזרה לכל הארץ
@@ -807,6 +814,11 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
             <FilterIcon name="reset" />
             איפוס הכול
           </button>
+          <button type="button" className={buttonClass} aria-pressed={pointLinks} onClick={() => setPointLinks(!pointLinks)}>
+            <FilterIcon name="pin" />
+            Google Maps ו-Street View
+          </button>
+          {pointLinks && <p className="self-center m-0 text-[14px] text-ig-text-muted" role="status">לחצו על המפה, והקישורים ייפתחו ליד התאונה הקרובה ביותר.</p>}
           {filters.place && (
             <button type="button" className={buttonClass} aria-label={`הסרת הסינון: ${filters.place.name}`} onClick={() => setFilters({ ...filters, place: null })}>
               <FilterIcon name={filters.place.kind === 'city' ? 'cities' : 'regions'} />

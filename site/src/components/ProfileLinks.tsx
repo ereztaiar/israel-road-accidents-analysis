@@ -1,4 +1,4 @@
-const links = [
+export const links = [
   {
     label: 'Kaggle',
     url: 'https://www.kaggle.com/ereztaiar',

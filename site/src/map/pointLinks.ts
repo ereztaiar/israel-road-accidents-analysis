@@ -7,6 +7,8 @@ interface MapData {
   localities: Localities | null
   /** Positions of the accidents that the filters leave. */
   matching: number[]
+  /** The button above the map. */
+  pointLinks: boolean
 }
 
 /** How far from the pointer an accident can be, in pixels. */
@@ -64,19 +66,20 @@ function describe({ file, localities }: MapData, spot: number[], place: string) 
   return box
 }
 
-/** A hidden feature: it is on only when the address has ?maps, as in https://…/?maps or http://localhost:5174/?maps */
-const switchedOn = () => new URLSearchParams(window.location.search).has('maps')
-
-/** A click or a tap on the map opens links to Google Maps and Street View at the nearest accident. */
+/**
+ * While the button above the map is on, a click or a tap opens links to Google Maps and Street View at the nearest accident.
+ * Returns what closes them.
+ */
 export function addPointLinks(map: MapLibre, data: () => MapData) {
-  if (!switchedOn()) return
   const popup = new Popup({ closeOnClick: false, maxWidth: '290px', className: 'point-links' })
   map.on('click', ({ point }: MapMouseEvent) => {
     popup.remove()
+    if (!data().pointLinks) return
     const spot = spotAt(map, data(), point.x, point.y)
     const { file } = data()
     if (!spot || !file) return
     const [longitude, latitude] = [file.longitude[spot[0]] / 1e5, file.latitude[spot[0]] / 1e5]
     popup.setLngLat([longitude, latitude]).setDOMContent(describe(data(), spot, `${latitude},${longitude}`)).addTo(map)
   })
+  return () => { popup.remove() }
 }

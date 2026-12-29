@@ -23,6 +23,7 @@ const icons = {
   roads: <path d="M8 3L3.500 21M16 3l4.500 18M12 4v3M12 10.500v3M12 17v4" />,
   junctions: <path d="M9 2.500V9H2.500M15 2.500V9h6.500M9 21.500V15H2.500M15 21.500V15h6.500" />,
   country: <path d="M9 3.500H3.500V9M15 3.500h5.500V9M9 20.500H3.500V15M15 20.500h5.500V15" />,
+  pin: <><path d="M12 21.500c-4.500-5-7-8.500-7-12a7 7 0 0 1 14 0c0 3.500-2.500 7-7 12z" />{dot(12, 9.5, 2.4)}</>,
   reset: <path d="M4 4v5.500h5.500M4.600 9.500A8.250 8.250 0 1 1 4 14" />,
 } satisfies Record<string, ReactNode>
 
