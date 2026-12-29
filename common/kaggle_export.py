@@ -8,6 +8,7 @@ import requests
 
 from common.clean import COLUMNS
 from common.download import fetch_all, write_csv
+from common.map_layers import on_map
 
 OUT_DIR = Path("data/export/kaggle")
 ENGLISH = Path("config/english_labels.json")
@@ -107,6 +108,21 @@ def describe_file(path, description, columns):
     return {"path": path, "description": description, "schema": {"fields": fields}}
 
 
+def misplaced_table(table):
+    """A Markdown table of the accidents whose location is far from their locality, and how many there are.
+
+    Fails if the two codes in the table also fit other accidents, because readers use them to find the rows.
+    """
+    keys = ["locality_name", "locality_code", "urban_junction"]
+    wrong = table[table["x"].notna() & ~table.index.isin(on_map(table).index)]
+    rows = wrong.groupby(keys).size().rename("accidents").reset_index().sort_values(["accidents", "locality_name"], ascending=[False, True])
+    found = table.merge(rows[keys[1:]], on=keys[1:])
+    if len(found) != len(wrong):
+        raise ValueError(f"The codes fit {len(found)} accidents, not {len(wrong)}")
+    lines = [["Locality", "locality_code", "urban_junction", "Accidents"], ["---"] * 4, *rows.itertuples(index=False)]
+    return "\n".join("| " + " | ".join(str(value) for value in line) + " |" for line in lines), len(wrong)
+
+
 def export_kaggle(df):
     english = json.loads(ENGLISH.read_text(encoding="utf-8"))
     localities = read_localities(english["locality_fixes"])
@@ -120,11 +136,12 @@ def export_kaggle(df):
     columns.to_csv(OUT_DIR / "columns.csv", index=False, encoding="utf-8-sig")
     codebook.to_csv(OUT_DIR / "codebook.csv", index=False, encoding="utf-8-sig")
 
+    wrong_locations, misplaced = misplaced_table(table)
     values = {
         "years": f"{first}-{last}", "accidents": f"{len(df):,}", "column_count": table.shape[1],
         "fatal": f"{(df['severity'] == 1).sum():,}", "severe": f"{(df['severity'] == 2).sum():,}",
         "light": f"{(df['severity'] == 3).sum():,}", "exact": f"{(df['location_accuracy'] == 1).mean():.0%}",
-        "no_location": int(df["x"].isna().sum()), "source": SOURCE_URL, "license": LICENSE_URL,
+        "no_location": int(df["x"].isna().sum()), "misplaced": misplaced, "misplaced_table": wrong_locations, "source": SOURCE_URL, "license": LICENSE_URL,
     }
     description = DESCRIPTION.read_text(encoding="utf-8").format(**values)
     metadata = {

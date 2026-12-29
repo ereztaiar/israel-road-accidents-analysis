@@ -17,8 +17,17 @@ The yearly public use files of the Israel Central Bureau of Statistics (CBS) wer
 - **Only accidents reported to the police and investigated are included.** According to the CBS, changes in when the police open a case affect comparisons between years. 2020 was also a COVID-19 year.
 - **These are counts, not risk.** They are not adjusted for population or traffic.
 - **Location:** {exact} of the accidents have an exact location (`location_accuracy` = 1). The others sit on the middle of a street, road section or locality, so leave them out of heat maps. {no_location} have no location.
+- **Wrong locations:** {misplaced} more accidents have coordinates that don't match their locality, so filter them out before mapping. See the list below.
 - **Road numbers exist only outside localities.** -1 means there is no value.
 - `locality_type` keeps the official CBS grouping of localities by size, type and population group.
+
+## Accidents with a wrong location
+
+In the CBS files, {misplaced} accidents have coordinates far from their own locality. For example, some accidents in Eilat (spelled Elat in the data) are placed near Yehud, about 275 km away. The coordinates look wrong and not the locality. They were left as they are in the source, so `x`, `y`, `latitude`, `longitude`, `police_region` and `police_district` can't be trusted for these rows. The correct coordinates are not in the files.
+
+To find them, match both `locality_code` and `urban_junction`:
+
+{misplaced_table}
 
 ## What was changed
 

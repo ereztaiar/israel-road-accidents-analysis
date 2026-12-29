@@ -9,7 +9,7 @@ from common.clean import COLUMNS, LABEL_TABLES, add_hour, add_labels, column_map
 from common.columns import COLUMN_NOTES, column_overview
 from common.map_layers import UNKNOWN, add_regions, find_area, find_junctions, find_routes, merge_regions, write_accidents, write_geojson
 from common.download import fetch_all, write_csv
-from common.kaggle_export import title_case, translate
+from common.kaggle_export import misplaced_table, title_case, translate
 from common.llms_export import count_roads
 
 
@@ -235,6 +235,15 @@ def test_kaggle_labels_cover_every_known_code_and_fail_on_a_new_one():
     assert table["municipal_status_label"].tolist() == ["Outside localities", "Local council"]
     with pytest.raises(ValueError, match="severity"):
         translate(df.assign(severity=[1, 5]), english, {})
+
+
+def test_the_codes_of_wrong_locations_fit_only_them():
+    table = pd.DataFrame({"locality_name": "City", "locality_code": 7, "urban_junction": [1, 1, 2, 3], "x": [0.0, 0.0, 50_000.0, None], "y": 0.0})
+    text, count = misplaced_table(table)
+    assert count == 1 and text.splitlines()[2:] == ["| City | 7 | 2 | 1 |"]
+    table.loc[1, "urban_junction"] = 2
+    with pytest.raises(ValueError):
+        misplaced_table(table)
 
 
 def test_a_junction_of_two_roads_counts_for_both():
