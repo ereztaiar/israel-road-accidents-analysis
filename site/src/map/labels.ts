@@ -10,10 +10,8 @@ export interface LabelColors {
   border: string
 }
 
-function drawLabel(text: string, font: string, colors: LabelColors, framed: boolean) {
-  const canvas = document.createElement('canvas')
-  const context = canvas.getContext('2d')
-  if (!context) return null
+function drawLabel(context: CanvasRenderingContext2D, text: string, font: string, colors: LabelColors, framed: boolean) {
+  const { canvas } = context
   context.font = font
   const [padX, height] = framed ? [5, 17] : [4, 20]
   const width = Math.ceil(context.measureText(text).width) + padX * 2
@@ -42,12 +40,20 @@ function drawLabel(text: string, font: string, colors: LabelColors, framed: bool
   return context.getImageData(0, 0, canvas.width, canvas.height)
 }
 
-/** Add the images `<prefix>-<text>` to the map. Existing ones are kept. */
-export function addLabels(map: MapLibre, prefix: string, texts: string[], font: string, colors: LabelColors, framed: boolean) {
+/** Add the images `<prefix>-<text>` to the map. Existing ones are kept. Pauses now and then, so the page stays responsive. */
+export async function addLabels(map: MapLibre, prefix: string, texts: string[], font: string, colors: LabelColors, framed: boolean, cancelled: () => boolean) {
+  // Hundreds of labels are read back, one by one. Without this option each one waits for the graphics card.
+  const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
+  if (!context) return
+  let started = performance.now()
   for (const text of texts) {
     const id = `${prefix}-${text}`
     if (map.hasImage(id)) continue
-    const image = drawLabel(text, font, colors, framed)
-    if (image) map.addImage(id, image, { pixelRatio: SCALE })
+    map.addImage(id, drawLabel(context, text, font, colors, framed), { pixelRatio: SCALE })
+    if (performance.now() - started > 30) {
+      await new Promise((resolve) => setTimeout(resolve))
+      if (cancelled()) return
+      started = performance.now()
+    }
   }
 }

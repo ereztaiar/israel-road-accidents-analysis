@@ -420,6 +420,14 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
 
   useEffect(() => {
     const map = mapRef.current
+    if (!map || !ready || !cities || !routes) return
+    map.getSource<GeoJSONSource>('cities')?.setData(cities)
+    map.getSource<GeoJSONSource>('routes')?.setData(routes)
+  }, [ready, cities, routes])
+
+  // The circles and lines don't wait for the font, only the names do.
+  useEffect(() => {
+    const map = mapRef.current
     if (!map || !ready || !container.current || !cities || !routes) return
     const palette = palettes[theme]
     const family = getComputedStyle(container.current).fontFamily
@@ -428,18 +436,18 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     const numberColors = { text: '#fffaf0', background: theme === 'light' ? '#c0463f' : '#b8443f', border: '#fffaf0' }
     let cancelled = false
 
-    // The circles and lines don't wait for the font, only the names do.
-    map.getSource<GeoJSONSource>('cities')?.setData(cities)
-    map.getSource<GeoJSONSource>('routes')?.setData(routes)
-
     const cityFont = `600 14px ${family}`
     const roadFont = `600 11px ${family}`
     // Drawing before the font has loaded would fix the labels in a fallback font.
-    Promise.allSettled([document.fonts.load(cityFont, 'אב'), document.fonts.load(roadFont, '12')]).then(() => {
+    Promise.allSettled([document.fonts.load(cityFont, 'אב'), document.fonts.load(roadFont, '12')]).then(async () => {
       if (cancelled) return
-      addLabels(map, `city-${theme}`, cities.features.map((city) => city.properties.name), cityFont, colors, false)
-      addLabels(map, `road-${theme}`, routes.features.map((road) => String(road.properties.number)), roadFont, colors, true)
-      addLabels(map, `junction-${theme}`, Array.from({ length: listLength }, (_, i) => String(i + 1)), roadFont, numberColors, true)
+      const isCancelled = () => cancelled
+      await addLabels(map, `city-${theme}`, cities.features.map((city) => city.properties.name), cityFont, colors, false, isCancelled)
+      if (cancelled) return
+      await addLabels(map, `road-${theme}`, routes.features.map((road) => String(road.properties.number)), roadFont, colors, true, isCancelled)
+      if (cancelled) return
+      await addLabels(map, `junction-${theme}`, Array.from({ length: listLength }, (_, i) => String(i + 1)), roadFont, numberColors, true, isCancelled)
+      if (cancelled) return
       map.setLayoutProperty('junction-numbers', 'icon-image', ['concat', `junction-${theme}-`, ['to-string', ['get', 'number']]])
       map.setLayoutProperty('city-names', 'icon-image', ['concat', `city-${theme}-`, ['get', 'name']])
       map.setLayoutProperty('route-numbers', 'icon-image', ['concat', `road-${theme}-`, ['to-string', ['get', 'number']]])
@@ -483,11 +491,10 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     for (const id of ['routes', 'route-numbers']) map.setLayoutProperty(id, 'visibility', showRoutes ? 'visible' : 'none')
   }, [ready, showCities, showRoutes, filters.place])
 
+  // Apart from the points below, so a new theme changes only the colors.
   useEffect(() => {
     const map = mapRef.current
-    if (!map || !ready || !file || !result) return
-    map.setLayoutProperty('heat', 'visibility', view === 'regions' ? 'none' : 'visible')
-    if (view === 'regions') return
+    if (!map || !ready || view === 'regions') return
     const { ramp } = palettes[theme]
     const colors = view === 'hotspots' ? hotspotRamp : heatSteps.map((density, i): [number, string] => [density, ramp[i]])
     const [first, start] = colors[0]
@@ -495,6 +502,13 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     map.setPaintProperty('heat', 'heatmap-color', [
       'interpolate', ['linear'], ['heatmap-density'], 0, `${start}00`, first * 0.4, `${start}00`, ...colors.flat(),
     ] as ExpressionSpecification)
+  }, [ready, theme, view])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !ready || !file || !result) return
+    map.setLayoutProperty('heat', 'visibility', view === 'regions' ? 'none' : 'visible')
+    if (view === 'regions') return
     map.setPaintProperty('heat', 'heatmap-opacity', 0.9)
     map.setPaintProperty('heat', 'heatmap-weight', ['get', 'count'])
     const update = () => {
@@ -508,7 +522,7 @@ export function AccidentMap({ entry, labels, recorded }: AccidentMapProps) {
     return () => {
       map.off('zoomend', update)
     }
-  }, [ready, file, result, theme, view])
+  }, [ready, file, result, view])
 
   const junctionPlace = useMemo(() => (file ? junctionPlaces(file, localities) : []), [file, localities])
 
